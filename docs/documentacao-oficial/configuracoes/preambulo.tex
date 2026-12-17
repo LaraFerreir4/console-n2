@@ -1,8 +1,18 @@
-% Pacotes e ajustes gerais. Compilação: XeLaTeX + abntex2.
-\usepackage{fontspec}
-\setmainfont{TeX Gyre Termes}
-\setsansfont{TeX Gyre Heros}
-\setmonofont{TeX Gyre Cursor}[Scale=0.88]
+% Pacotes e ajustes gerais. Compilação: pdfLaTeX (padrão) ou XeLaTeX + abntex2.
+% As mesmas fontes TeX Gyre nos dois motores.
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{TeX Gyre Termes}
+  \setsansfont{TeX Gyre Heros}
+  \setmonofont{TeX Gyre Cursor}[Scale=0.88]
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{tgtermes}
+  \usepackage{tgheros}
+  \usepackage[scale=0.88]{tgcursor}
+\fi
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{xcolor}
