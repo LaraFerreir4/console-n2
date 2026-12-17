@@ -1,0 +1,86 @@
+# job: j025-seguranca-perfis.sh
+# sha256: C48ABE1C184A
+# inicio: 2026-12-16 11:44:48
+# duracao: 15s
+# codigo: 0
+# ---
+
+
+== 1. Sem sessao: toda rota interna exige login ==
+[OK]      15 rotas redirecionam para /login/ -> []
+[OK]      POST anonimo de controle de servico redireciona ao login
+
+== 2. Matriz de acesso por perfil (leitura) ==
+[OK]      Administrador abre as 10 paginas operacionais -> {}
+[OK]      Operador abre as 10 paginas operacionais -> {}
+[OK]      Leitor abre as 10 paginas operacionais -> {}
+[OK]      /perfis/: Admin/Operador/Leitor = (200, 302, 302) -> esperado (200, 302, 302)
+[OK]      /auditoria/: Admin/Operador/Leitor = (200, 200, 302) -> esperado (200, 200, 302)
+[OK]      acesso negado a /perfis/ e /auditoria/ fica registrado como 'negado'
+
+== 3. Escritas negadas ao Leitor e ao Operador (nada muda) ==
+[OK]      DNS inalterado
+[OK]      DHCP inalterado
+[OK]      nenhuma conta criada
+[OK]      hostname e MaxAuthTries intactos
+[OK]      cada tentativa negada virou evento na trilha (22 eventos)
+
+== 4. Visibilidade da auditoria: global para Admin, propria para Operador, nenhuma para Leitor ==
+[OK]      Admin exporta CSV com varios usuarios ['admin', 'aluno', 'leitor']
+[OK]      Operador so ve as proprias acoes, mesmo pedindo ?usuario=admin -> ['aluno']
+[OK]      Leitor nao acessa a trilha (302)
+
+== 5. T-AUD: operar, sair, entrar de novo e a trilha continua ==
+[OK]      acao do admin registrada (consulta DNS n2aud-03c844.empresa.test)
+          evento 101: instante=2026-12-16T14:44:58+00:00 perfil=ADMIN recurso=dns resultado=sucesso correlacao=850c2ecf origem=127.0.0.9
+[OK]      logout encerra a sessao e a trilha registra
+[OK]      depois do logout a rota interna pede login
+[OK]      nova sessao do admin ainda ve o evento anterior ao logout
+[OK]      o evento tem o mesmo id e conteudo (nada foi reescrito)
+[FALHA]   Operador nao ve o evento do admin
+[OK]      cadeia de hashes integra (104 eventos) -> None
+
+== 6. A trilha nao aceita edicao nem exclusao (testado dentro de uma transacao revertida) ==
+[OK]      QuerySet.update bloqueado pelo modelo
+[OK]      QuerySet.delete bloqueado pelo modelo
+[OK]      SQL direto bloqueado pelo gatilho do banco: UPDATE painel_eventoau...
+[OK]      SQL direto bloqueado pelo gatilho do banco: DELETE FROM painel_eve...
+[OK]      trilha intacta depois das tentativas (104 eventos)
+
+== 7. Segredos fora da trilha ==
+[OK]      nenhum dos 4 segredos configurados aparece na trilha
+[OK]      nenhum evento com palavras 'password=' ou 'senha=' no detalhe
+
+== 8. Login: hash, falhas repetidas, bloqueio e mensagem generica ==
+[OK]      senha guardada com hash forte (pbkdf2_sha256)
+[OK]      nenhuma senha em texto puro no banco
+WARNING django.request Too Many Requests: /login/
+          codigos: [200, 200, 200, 200, 200, 429]
+[OK]      apos 5 falhas o login e bloqueado (HTTP 429) -> [200, 200, 200, 200, 200, 429]
+[OK]      falhas e bloqueio registrados na autenticacao
+[OK]      a senha tentada nao foi gravada
+          limite: 5 falhas em 300 s; o bloqueio vale por usuario ou por origem
+
+== 9. Sessao: expiracao absoluta e por inatividade; cookies; CSRF ==
+[OK]      inatividade: SESSION_COOKIE_AGE = 30 min
+[OK]      limite absoluto: 8 h
+[OK]      sessao acima do limite absoluto e encerrada (302 para /login/)
+[OK]      expiracao registrada na trilha
+[OK]      a mesma sessao nao volta a funcionar
+[OK]      inatividade: expiracao gravada na sessao em ~29 min
+[OK]      cookie de sessao HttpOnly e SameSite=Lax
+[OK]      cookie Secure: False (depende do HTTPS; configuravel por CONSOLE_COOKIE_SECURE)
+[OK]      POST sem token CSRF recusado (403) e o Apache segue igual
+[FALHA]   cookie CSRF com SameSite=?
+
+== 10. Cabecalhos e erros ==
+[OK]      X-Frame-Options: DENY
+[OK]      X-Content-Type-Options: nosniff
+[OK]      X-Correlacao presente (369df680...)
+WARNING django.request Not Found: /rota-que-nao-existe-03c844/
+[OK]      404 sem pilha de execucao nem caminhos internos
+[OK]      DEBUG desligado
+
+== RESUMO ==
+conferencias OK: 48   FALHAS: 2
+__COD__=0

@@ -1,0 +1,65 @@
+{% extends "painel/base.html" %}
+{% block title %}Usuários e perfis{% endblock %}
+{% block heading %}Usuários e perfis de acesso{% endblock %}
+{% block subheading %}Administrador (tudo), Operador (executa) e Leitor (só consulta). As permissões são checadas no servidor, inclusive em acesso direto pela URL.{% endblock %}
+{% block content %}
+<section class="card">
+<div class="card-head"><h2>Usuários ({{ utilizadores|length }})</h2></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">ID</th><th scope="col">Usuário</th><th scope="col">E-mail</th><th scope="col">Perfil</th><th scope="col">Alterar perfil</th><th scope="col">Excluir</th></tr></thead>
+<tbody>
+{% for u in utilizadores %}
+<tr>
+<td>{{ u.id }}</td>
+<td><strong>{{ u.username }}</strong>{% if u.id == user.id %} <span class="status status-ok">você</span>{% endif %}</td>
+<td>{{ u.email|default:"—" }}</td>
+<td>{{ u.perfil.get_funcao_display|default:"Sem perfil" }}</td>
+<td>
+<form method="POST" action="{% url 'gerir_perfis' %}" class="inline actions">{% csrf_token %}<input type="hidden" name="acao" value="alterar_perfil"><input type="hidden" name="user_id" value="{{ u.id }}">
+<label class="sr-only" for="perfil-{{ u.id }}">Perfil de {{ u.username }}</label>
+<select id="perfil-{{ u.id }}" name="nova_funcao" class="fc" style="width:auto;min-height:2rem;padding:.3rem .5rem"><option value="ADMIN"{% if u.perfil.funcao == 'ADMIN' %} selected{% endif %}>Administrador</option><option value="OPERADOR"{% if u.perfil.funcao == 'OPERADOR' %} selected{% endif %}>Operador</option><option value="LEITOR"{% if u.perfil.funcao == 'LEITOR' %} selected{% endif %}>Leitor</option></select>
+<button type="submit" class="btn btn-secondary btn-sm" data-ocupado="Aplicando…">Aplicar</button>
+</form>
+</td>
+<td>{% if u.id != user.id %}
+<form method="POST" action="{% url 'gerir_perfis' %}" class="inline" data-confirmar="Excluir {{ u.username }} do painel e do Debian? A conta de sistema e a caixa de correio dela deixam de existir.">{% csrf_token %}<input type="hidden" name="acao" value="excluir"><input type="hidden" name="user_id" value="{{ u.id }}"><button type="submit" class="btn btn-danger btn-sm" data-rotulo="Excluir usuário" data-ocupado="Excluindo…">Excluir</button></form>
+{% else %}<span class="muted">—</span>{% endif %}</td>
+</tr>
+{% empty %}
+<tr><td colspan="6" class="empty">Nenhum usuário.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<div class="card-head"><h2>Criar usuário</h2></div>
+<form method="POST" action="{% url 'gerir_perfis' %}" class="form-grid">
+{% csrf_token %}<input type="hidden" name="acao" value="criar">
+<div class="field">
+<label for="f-username">Usuário <span class="req" aria-hidden="true">*</span></label>
+<input type="text" id="f-username" name="username" class="fc" required minlength="3" autocomplete="off" spellcheck="false" aria-describedby="f-username-dica">
+<span class="err">Use pelo menos 3 caracteres.</span>
+<span class="hint" id="f-username-dica">Mínimo de 3 caracteres.</span>
+</div>
+<div class="field">
+<label for="f-email">E-mail (opcional)</label>
+<input type="email" id="f-email" name="email" class="fc" autocomplete="off">
+<span class="err">Informe um e-mail válido ou deixe em branco.</span>
+</div>
+<div class="field">
+<label for="f-password">Senha <span class="req" aria-hidden="true">*</span></label>
+<input type="password" id="f-password" name="password" class="fc" autocomplete="new-password" required>
+<span class="err">Defina uma senha.</span>
+</div>
+<div class="field">
+<label for="f-funcao">Perfil</label>
+<select id="f-funcao" name="funcao" class="fc"><option value="LEITOR">Leitor</option><option value="OPERADOR">Operador</option><option value="ADMIN">Administrador</option></select>
+</div>
+<div class="form-actions"><button type="submit" class="btn btn-primary" data-ocupado="Criando…">Criar</button></div>
+</form>
+<p class="card-note">A conta é criada no painel, no Debian e na caixa de correio (Maildir) ao mesmo tempo.</p>
+</section>
+{% endblock %}

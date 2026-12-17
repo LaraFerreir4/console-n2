@@ -1,0 +1,284 @@
+################ PARTE A: inventario (somente leitura) ################
+--- sudoers: /etc/sudoers (sem comentarios) ---
+Defaults	env_reset
+Defaults	mail_badpass
+Defaults	secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Defaults	use_pty
+vboxuser ALL=(ALL) NOPASSWD: /bin/systemctl start *, /bin/systemctl stop *, /bin/systemctl restart *
+root	ALL=(ALL:ALL) ALL
+%sudo	ALL=(ALL:ALL) ALL
+vboxuser ALL=(ALL) NOPASSWD: /bin/systemctl *, /usr/bin/systemctl *, /usr/bin/hostnamectl *
+@includedir /etc/sudoers.d
+--- /etc/sudoers.d ---
+total 36
+drwxr-xr-x   2 root root  4096 Dec 14 11:18 .
+drwxr-xr-x 132 root root 12288 Dec 16 10:34 ..
+-r--r-----   1 root root    78 Dec 14 11:18 console-backup
+-r--r-----   1 root root   159 Dec 13 18:56 console-dhcp
+-r--r-----   1 root root   172 Dec 13 18:31 console-dns
+-r--r-----   1 root root   135 Nov 13 09:57 console-users
+-r--r-----   1 root root  1068 Apr 11  2026 README
+### /etc/sudoers.d/console-backup
+vboxuser ALL=(ALL) NOPASSWD: /usr/bin/tar, /usr/bin/chown, /usr/bin/systemctl
+### /etc/sudoers.d/console-dhcp
+vboxuser ALL=(root) NOPASSWD: /usr/bin/systemctl restart kea-dhcp4-server, /usr/bin/systemctl start kea-dhcp4-server, /usr/bin/systemctl stop kea-dhcp4-server
+### /etc/sudoers.d/console-dns
+vboxuser ALL=(root) NOPASSWD: /usr/sbin/rndc reload, /usr/sbin/rndc status, /usr/bin/systemctl restart named, /usr/bin/systemctl start named, /usr/bin/systemctl stop named
+### /etc/sudoers.d/console-users
+vboxuser ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/sbin/chpasswd, /usr/sbin/userdel, /usr/bin/mkdir, /usr/bin/chown, /usr/bin/chmod
+### /etc/sudoers.d/README
+--- sshd efetivo ---
+port 22
+listenaddress [::]:22
+listenaddress 0.0.0.0:22
+logingracetime 120
+maxauthtries 6
+maxsessions 10
+clientaliveinterval 0
+clientalivecountmax 3
+permitrootlogin without-password
+pubkeyauthentication yes
+passwordauthentication yes
+x11forwarding yes
+loglevel INFO
+total 8
+drwxr-xr-x 2 root root 4096 May  6  2026 .
+drwxr-xr-x 4 root root 4096 Oct  1 15:09 ..
+--- vsftpd.conf (ativo) ---
+listen=YES
+listen_ipv6=NO
+anonymous_enable=NO
+local_enable=YES
+write_enable=YES
+local_umask=002
+use_localtime=YES
+xferlog_enable=YES
+connect_from_port_20=YES
+chroot_local_user=YES
+allow_writeable_chroot=YES
+secure_chroot_dir=/var/run/vsftpd/empty
+pam_service_name=vsftpd
+pasv_enable=YES
+pasv_min_port=40000
+pasv_max_port=40100
+local_root=/srv/portal/arquivos
+--- postfix (postconf -n) ---
+postconf: warning: /etc/postfix/main.cf, line 89: overriding earlier entry: myhostname=DEBIAN-SERVIDOR.myguest.virtualbox.org
+postconf: warning: /etc/postfix/main.cf, line 90: overriding earlier entry: mydestination=$myhostname, empresa.test, DEBIAN-SERVIDOR.myguest.virtualbox.org, localhost.myguest.virtualbox.org, localhost
+alias_database = hash:/etc/aliases
+alias_maps = hash:/etc/aliases
+biff = no
+compatibility_level = 3.9
+cyrus_sasl_config_path = /etc/postfix/sasl
+home_mailbox = Maildir/
+inet_interfaces = all
+inet_protocols = all
+mailbox_command =
+mailbox_size_limit = 0
+mydestination = empresa.test, mail.empresa.test, localhost, localhost.localdomain, localhost
+myhostname = mail.empresa.test
+mynetworks = 127.0.0.0/8 [::ffff:127.0.0.0]/104 [::1]/128
+mynetworks_style = host
+myorigin = /etc/mailname
+recipient_delimiter = +
+relayhost =
+smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt
+smtp_tls_security_level = may
+smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache
+smtpd_banner = $myhostname ESMTP $mail_name (Debian)
+smtpd_relay_restrictions = permit_mynetworks permit_sasl_authenticated defer_unauth_destination
+smtpd_tls_cert_file = /etc/ssl/certs/ssl-cert-snakeoil.pem
+smtpd_tls_key_file = /etc/ssl/private/ssl-cert-snakeoil.key
+smtpd_tls_security_level = may
+--- dovecot (doveconf -n) ---
+# 2.4.1-4 (7d8c0e5759): /etc/dovecot/dovecot.conf
+# Pigeonhole version 2.4.1-4 (0a86619f)
+# OS: Linux 6.12.105+deb13-amd64 x86_64 Debian 13.6 
+# Hostname: DEBIAN-SERVIDOR.myguest.virtualbox.org
+# 4 default setting changes since version 2.4.0
+dovecot_config_version = 2.4.0
+auth_allow_cleartext = yes
+dovecot_storage_version = 2.4.0
+fts_autoindex = yes
+fts_autoindex_max_recent_msgs = 999
+fts_search_add_missing = yes
+mail_driver = maildir
+mail_path = ~/Maildir
+mail_privileged_group = mail
+protocols = imap pop3
+passdb pam {
+}
+userdb passwd {
+}
+namespace inbox {
+  inbox = yes
+  mailbox Drafts {
+    special_use = "\\Drafts"
+  }
+  mailbox Junk {
+    special_use = "\\Junk"
+  }
+  mailbox Trash {
+    special_use = "\\Trash"
+  }
+  mailbox Sent {
+    special_use = "\\Sent"
+  }
+  mailbox "Sent Messages" {
+    special_use = "\\Sent"
+  }
+}
+service imap-login {
+  inet_listener imap {
+  }
+  inet_listener imaps {
+  }
+}
+service pop3-login {
+  inet_listener pop3 {
+  }
+  inet_listener pop3s {
+  }
+}
+service submission-login {
+  inet_listener submission {
+  }
+  inet_listener submissions {
+  }
+}
+service lmtp {
+  unix_listener lmtp {
+  }
+}
+service imap {
+}
+service pop3 {
+}
+service submission {
+}
+service auth {
+  unix_listener auth-userdb {
+  }
+}
+service auth-worker {
+}
+service dict {
+  unix_listener dict {
+  }
+}
+ssl_server {
+  cert_file = /etc/dovecot/private/dovecot.pem
+  key_file = /etc/dovecot/private/dovecot.key
+}
+--- apache: sites ativos ---
+total 8
+drwxr-xr-x 2 root root 4096 Aug 30 20:11 .
+drwxr-xr-x 8 root root 4096 Aug 30 20:11 ..
+lrwxrwxrwx 1 root root   35 Aug 30 20:11 000-default.conf -> ../sites-available/000-default.conf
+### /etc/apache2/sites-enabled/000-default.conf
+<VirtualHost *:80>
+
+	ServerAdmin webmaster@localhost
+	DocumentRoot /var/www/html
+
+
+	ErrorLog ${APACHE_LOG_DIR}/error.log
+	CustomLog ${APACHE_LOG_DIR}/access.log combined
+
+</VirtualHost>
+--- portas em escuta (com processo) ---
+State  Recv-Q Send-Q  Local Address:Port Peer Address:PortProcess                                                                               
+LISTEN 0      10          127.0.0.1:53        0.0.0.0:*    users:(("named",pid=942,fd=30))                                                      
+LISTEN 0      10          127.0.0.1:53        0.0.0.0:*    users:(("named",pid=942,fd=28))                                                      
+LISTEN 0      10          127.0.0.1:53        0.0.0.0:*    users:(("named",pid=942,fd=26))                                                      
+LISTEN 0      5           127.0.0.1:953       0.0.0.0:*    users:(("named",pid=942,fd=39))                                                      
+LISTEN 0      10            0.0.0.0:8000      0.0.0.0:*    users:(("python",pid=5437,fd=3))                                                     
+LISTEN 0      4096        127.0.0.1:631       0.0.0.0:*    users:(("cupsd",pid=6732,fd=7))                                                      
+LISTEN 0      50            0.0.0.0:445       0.0.0.0:*    users:(("smbd",pid=1745,fd=30))                                                      
+LISTEN 0      100           0.0.0.0:143       0.0.0.0:*    users:(("dovecot",pid=1038,fd=33))                                                   
+LISTEN 0      50            0.0.0.0:139       0.0.0.0:*    users:(("smbd",pid=1745,fd=31))                                                      
+LISTEN 0      32            0.0.0.0:21        0.0.0.0:*    users:(("vsftpd",pid=958,fd=3))                                                      
+LISTEN 0      128           0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=1696,fd=6))                                                       
+LISTEN 0      100           0.0.0.0:25        0.0.0.0:*    users:(("master",pid=1875,fd=13))                                                    
+LISTEN 0      100           0.0.0.0:110       0.0.0.0:*    users:(("dovecot",pid=1038,fd=37))                                                   
+LISTEN 0      100           0.0.0.0:993       0.0.0.0:*    users:(("dovecot",pid=1038,fd=35))                                                   
+LISTEN 0      100           0.0.0.0:995       0.0.0.0:*    users:(("dovecot",pid=1038,fd=39))                                                   
+LISTEN 0      10     192.168.100.10:53        0.0.0.0:*    users:(("named",pid=942,fd=37))                                                      
+LISTEN 0      10     192.168.100.10:53        0.0.0.0:*    users:(("named",pid=942,fd=36))                                                      
+LISTEN 0      10     192.168.100.10:53        0.0.0.0:*    users:(("named",pid=942,fd=35))                                                      
+LISTEN 0      50               [::]:445          [::]:*    users:(("smbd",pid=1745,fd=28))                                                      
+LISTEN 0      5               [::1]:953          [::]:*    users:(("named",pid=942,fd=40))                                                      
+LISTEN 0      100              [::]:143          [::]:*    users:(("dovecot",pid=1038,fd=34))                                                   
+LISTEN 0      50               [::]:139          [::]:*    users:(("smbd",pid=1745,fd=29))                                                      
+LISTEN 0      4096            [::1]:631          [::]:*    users:(("cupsd",pid=6732,fd=6))                                                      
+LISTEN 0      128              [::]:22           [::]:*    users:(("sshd",pid=1696,fd=7))                                                       
+LISTEN 0      100              [::]:25           [::]:*    users:(("master",pid=1875,fd=14))                                                    
+LISTEN 0      511                 *:80              *:*    users:(("apache2",pid=6660,fd=4),("apache2",pid=6659,fd=4),("apache2",pid=1276,fd=4))
+LISTEN 0      100              [::]:110          [::]:*    users:(("dovecot",pid=1038,fd=38))                                                   
+LISTEN 0      100              [::]:993          [::]:*    users:(("dovecot",pid=1038,fd=36))                                                   
+LISTEN 0      100              [::]:995          [::]:*    users:(("dovecot",pid=1038,fd=40))                                                   
+--- firewall ---
+/tmp/sudo-s010-privop.sh: line 32: ufw: command not found
+/tmp/sudo-s010-privop.sh: line 32: iptables: command not found
+--- kea: permissoes ---
+drwxr-x--- 2 _kea _kea 4096 Dec 17 00:45 /var/lib/kea
+total 8
+-rw-r----- 1 _kea _kea 1159 Dec 17 01:07 kea-leases4.csv
+-rw-r----- 1 _kea _kea  244 Dec 17 00:45 kea-leases4.csv.2
+# file: /var/lib/kea
+# owner: _kea
+# group: _kea
+user::rwx
+group::r-x
+other::---
+
+--- rede ---
+127.0.0.1	localhost
+127.0.1.1	DEBIAN-SERVIDOR.myguest.virtualbox.org	DEBIAN-SERVIDOR
+
+# The following lines are desirable for IPv6 capable hosts
+::1     localhost ip6-localhost ip6-loopback
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+192.168.100.10 site.empresa.test mail.empresa.test
+ls: cannot access '/etc/netplan': No such file or directory
+/etc/network:
+if-down.d
+if-post-down.d
+if-pre-up.d
+if-up.d
+interfaces
+interfaces.d
+--- bind: zonas ---
+/etc/bind:
+total 40
+drwxr-sr-x   3 root     bind  4096 Dec 13 18:31 .
+drwxr-xr-x 132 root     root 12288 Dec 16 10:34 ..
+-rw-r--r--   1 root     bind   455 Oct 20 12:22 named.conf
+-rw-r--r--   1 root     bind   184 Dec 13 18:31 named.conf.local
+-rw-r--r--   1 root     bind   285 Dec 13 18:31 named.conf.options
+-rw-r--r--   1 root     bind   116 Oct 20 12:22 named.conf.root-hints
+-rw-r-----   1 root     bind   100 Dec 13 18:31 rndc.key
+drwxrwsr-x   3 vboxuser bind  4096 Dec 15 11:02 zones
+
+/etc/bind/zones:
+total 24
+drwxrwsr-x 3 vboxuser bind 4096 Dec 15 11:02 .
+drwxr-sr-x 3 root     bind 4096 Dec 13 18:31 ..
+drwxrwsr-x 2 vboxuser bind 4096 Dec 15 11:02 backups
+-rw-r--r-- 1 vboxuser bind  184 Dec 15 11:02 db.192.168.100
+-rw-r--r-- 1 vboxuser bind  286 Dec 15 11:02 db.empresa.test
+-rw-rw-r-- 1 vboxuser bind 1282 Dec 15 11:02 records_state.json
+
+################ PARTE B: helper privilegiado ################
+sha256 do helper no pacote: 1fb5e8df50a0358aa76d6be65f7e0ec6bf83817af8b156a7097b2762517f74bb
+instalado: -rwxr-xr-x 1 root root 18611 Dec 17 01:07 /usr/local/sbin/console-privop
+sha256 instalado:           1fb5e8df50a0358aa76d6be65f7e0ec6bf83817af8b156a7097b2762517f74bb
+regra de sudo instalada: /etc/sudoers.d/console-n2
+/etc/sudoers.d/console-dns: parsed OK
+/etc/sudoers.d/console-n2: parsed OK
+/etc/sudoers.d/console-users: parsed OK
+sudo -l para vboxuser agora inclui:
+11:    (root) NOPASSWD: /usr/local/sbin/console-privop *
+PARTE B CONCLUIDA
+__COD__=0

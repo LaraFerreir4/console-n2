@@ -1,0 +1,28 @@
+# job: j072-lab-tela-e-consumo-reais.sh
+# sha256: 32688C4FDFE0
+# inicio: 2026-12-17 09:47:16
+# duracao: 27s
+# codigo: 0
+# ---
+copia do lab_state.json: ~/console-bkp/lab_state-antes-20261217-094643.json
+== inicio 2026-12-17 09:46:43 ==
+
+== consumo pedido direto ao agente ==
+1a chamada: {'ok': True, 'msg': 'Consumo medido.', 'consumo': {}}
+2a chamada: {'ok': True, 'msg': 'Consumo medido.', 'consumo': {}}
+3a chamada: {'ok': True, 'msg': 'Consumo medido.', 'consumo': {}}
+
+== tela /lab/ (admin, sessao em memoria) ==
+GET /lab/ -> 200 | bytes: 45381
+capacidade: Capacidade do laboratório Memória reservada 1024 de 3072 MB vCPUs reservadas 1 de 4 Limite por usuário 2 VMs, 2048 MB, 2 vCPUs Instâncias 1 de 4 RAM do anfitrião (medida) 13,0 de 15,4 GB (84,0%) CPU do anfitrião (medida) 47,0% Reservado é o que foi atribuído às instâncias ligadas ou em criação; medido é o que o anfitrião mostra em uso. Desligar uma VM libera a reserva de CPU e memória, mas o disco continua ocupado at
+linha da VM: lab-teste02 Como acessar o desktop (RDP :3391) No computador físico: mstsc /v:localhost:3391 A partir do Ubuntu (abra um túnel pelo Debian e, em outro terminal, o cliente): ssh -N -L 3391:10.0.2.2:3391 vboxuser@192.168.100.10 xfreerdp /v:localhost:3391 /cert:ignore admin Leve (1 vCPU / 1024 MB) sem medição Disponível 2026-12-15 11:54 Ligada Ligar Desligar Snapshot Destruir
+recarrega sozinha (meta refresh): False
+instrucoes de acesso na tela: True | xfreerdp: True
+
+== lab_state.json depois ==
+chaves: ['agent_url', 'alocacoes', 'base_vm', 'tarefas', 'token']
+{'nome': 'lab-teste02', 'estado': 'disponivel', 'owner': 'admin', 'cpus': 1, 'ram': 1024, 'vrde_port': 3391, 'reserva_ativa': True, 'expira_em': '2026-12-15 11:54'}
+tarefas registradas: 0
+sha256 do lab_state.json antes/depois: d7f23767ac20710e / d7f23767ac20710e
+FIM
+__COD__=0

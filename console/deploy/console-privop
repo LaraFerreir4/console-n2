@@ -1,0 +1,425 @@
+#!/usr/bin/python3
+# -*- coding: utf-8 -*-
+"""Operações privilegiadas do Console N2.
+
+Instalado em /usr/local/sbin/console-privop (root:root, 0755) e liberado ao usuário
+do console por uma única linha em /etc/sudoers.d/console-n2. Substitui o sudo amplo
+(tar, chown, chmod, mkdir, useradd...) por operações fechadas, cada uma validando os
+próprios argumentos. Não lê variáveis de ambiente e não aceita caminhos livres.
+
+Uso:
+  console-privop ssh-config estado
+  console-privop ssh-config aplicar <1..10>
+  console-privop ssh-config restaurar
+  console-privop backup-criar <backup_n2_AAAAMMDD_HHMMSS.tar.gz>
+  console-privop backup-restaurar <backup_n2_AAAAMMDD_HHMMSS.tar.gz>
+  console-privop conta-provisionar <usuario>      (senha em uma linha na entrada padrão)
+  console-privop conta-remover <usuario>
+  console-privop servico <start|stop|restart> <servico da lista fechada>
+  console-privop rndc-reload
+  console-privop hostname-alterar <nome>
+  console-privop kea-concessoes
+Saída: uma linha JSON {"ok": bool, "msg": str, ...}. Código 0 em sucesso.
+"""
+import json
+import os
+import pwd
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+
+RAIZ = "/"
+LIMITE_RESTAURACAO = 200 * 1024 * 1024
+USUARIO_CONSOLE = "vboxuser"
+PASTA_CONSOLE = "/home/vboxuser/console"
+PASTA_TMP = PASTA_CONSOLE + "/backups_tmp"
+SSH_DROPIN = "/etc/ssh/sshd_config.d/10-console-n2.conf"
+SSH_VERSOES = "/var/lib/console-n2/ssh-versoes"
+RESTAURACAO_PREV = "/var/lib/console-n2/restore-prev"
+MARCA_CONTA = "console-n2"
+CONTAS_PROTEGIDAS = {
+    "root", "vboxuser", "aluno", "admin", "administrador", "suporte", "ftpuser",
+    "www-data", "daemon", "nobody", "postfix", "dovecot", "_kea", "bind", "sshd",
+}
+RE_ARQUIVO_BACKUP = re.compile(r"^backup_n2_[0-9]{8}_[0-9]{6}\.tar\.gz$")
+RE_USUARIO = re.compile(r"^[a-z][a-z0-9_-]{2,31}$")
+RE_HOSTNAME = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+SERVICOS = {"apache2", "postfix", "dovecot", "ssh", "vsftpd", "named", "kea-dhcp4-server"}
+ACOES_SERVICO = {"start", "stop", "restart"}
+LEASES_KEA = "/var/lib/kea/kea-leases4.csv"
+LIMITE_LEASES = 2 * 1024 * 1024
+FONTES_DIR = ["/etc/bind", "/etc/kea"]
+# o que a restauração pode escrever (caminhos relativos à raiz)
+RESTAURA_PREFIXOS = ("etc/bind/", "etc/kea/")
+NUNCA_NO_ARQUIVO = re.compile(r"(^|/)(rndc\.key|.*\.private|id_[a-z0-9]+|.*\.pem)$")
+
+
+def _rel(caminho):
+    """Caminho relativo à raiz, como vai dentro do pacote."""
+    return os.path.relpath(caminho, RAIZ)
+
+
+def _fontes_db():
+    return {"db.sqlite3": PASTA_CONSOLE + "/db.sqlite3", "auditoria.sqlite3": PASTA_CONSOLE + "/auditoria.sqlite3"}
+
+
+def _fontes_arq():
+    return [PASTA_CONSOLE + "/lab_state.json"]
+
+
+def _restaura_arquivos():
+    return {_rel(PASTA_CONSOLE + "/db.sqlite3"), _rel(PASTA_CONSOLE + "/lab_state.json")}
+
+
+def _ignorar_na_restauracao():
+    return {_rel(PASTA_CONSOLE + "/auditoria.sqlite3")}   # a trilha nunca volta no tempo
+
+
+def saida(ok, msg, **extra):
+    print(json.dumps(dict(ok=ok, msg=msg, **extra), ensure_ascii=False))
+    sys.exit(0 if ok else 2)
+
+
+def rodar(args, **kw):
+    return subprocess.run(args, capture_output=True, text=True, timeout=kw.pop("timeout", 30), **kw)
+
+
+# --------------------------------------------------------------------------- ssh-config
+def _sshd_valor():
+    r = rodar(["/usr/sbin/sshd", "-T"])
+    for linha in r.stdout.splitlines():
+        if linha.startswith("maxauthtries "):
+            return int(linha.split()[1])
+    return None
+
+
+def _versoes():
+    if not os.path.isdir(SSH_VERSOES):
+        return []
+    return sorted(os.listdir(SSH_VERSOES))
+
+
+def _escrever_atomico(caminho, conteudo, modo=0o644):
+    pasta = os.path.dirname(caminho)
+    fd, tmp = tempfile.mkstemp(dir=pasta, prefix=".tmp-")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(conteudo)
+    os.chmod(tmp, modo)
+    os.replace(tmp, caminho)
+
+
+def ssh_config(args):
+    if not args:
+        saida(False, "Subcomando ausente.")
+    sub = args[0]
+    if sub == "estado":
+        saida(True, "Estado lido.", maxauthtries=_sshd_valor(), arquivo=os.path.exists(SSH_DROPIN), versoes=_versoes())
+    if sub == "aplicar":
+        if len(args) != 2 or not re.fullmatch(r"[0-9]{1,2}", args[1]) or not (1 <= int(args[1]) <= 10):
+            saida(False, "MaxAuthTries deve ser um inteiro entre 1 e 10.")
+        novo = int(args[1])
+        os.makedirs(SSH_VERSOES, mode=0o700, exist_ok=True)
+        anterior = None
+        if os.path.exists(SSH_DROPIN):
+            with open(SSH_DROPIN, encoding="utf-8") as fa:
+                anterior = fa.read()
+            shutil.copy2(SSH_DROPIN, os.path.join(SSH_VERSOES, time.strftime("v%Y%m%d-%H%M%S") + ".conf"))
+        valor_antes = _sshd_valor()
+        _escrever_atomico(SSH_DROPIN, "# Gerado pelo Console N2. Para voltar: console-privop ssh-config restaurar\nMaxAuthTries %d\n" % novo)
+        teste = rodar(["/usr/sbin/sshd", "-t"])
+        efetivo = _sshd_valor() if teste.returncode == 0 else None
+        if teste.returncode != 0 or efetivo != novo:
+            # sintaxe inválida ou outro arquivo prevalece: volta ao que era e não recarrega
+            if anterior is None:
+                os.remove(SSH_DROPIN)
+            else:
+                _escrever_atomico(SSH_DROPIN, anterior)
+            motivo = (teste.stderr or teste.stdout).strip() or "outro arquivo de configuração define MaxAuthTries antes deste"
+            saida(False, "Configuração recusada pelo sshd (-t) e revertida: " + motivo, anterior=valor_antes)
+        rec = rodar(["/usr/bin/systemctl", "reload", "ssh"])
+        if rec.returncode != 0:
+            saida(False, "Configuração válida, mas o reload do ssh falhou: " + rec.stderr.strip(), anterior=valor_antes)
+        saida(True, "MaxAuthTries aplicado e ssh recarregado.", anterior=valor_antes, atual=novo)
+    if sub == "restaurar":
+        versoes = _versoes()
+        if versoes:
+            ultima = os.path.join(SSH_VERSOES, versoes[-1])
+            shutil.copy2(ultima, SSH_DROPIN)
+            os.remove(ultima)
+            origem = "versão " + versoes[-1]
+        elif os.path.exists(SSH_DROPIN):
+            os.remove(SSH_DROPIN)
+            origem = "padrão do sistema"
+        else:
+            saida(True, "Nada a restaurar: já está no padrão do sistema.", atual=_sshd_valor())
+        teste = rodar(["/usr/sbin/sshd", "-t"])
+        if teste.returncode != 0:
+            saida(False, "Após restaurar, o sshd -t acusou erro: " + teste.stderr.strip())
+        rodar(["/usr/bin/systemctl", "reload", "ssh"])
+        saida(True, "Configuração restaurada (%s)." % origem, atual=_sshd_valor())
+    saida(False, "Subcomando desconhecido.")
+
+
+# ------------------------------------------------------------------------------ backup
+def _uid_console():
+    p = pwd.getpwnam(USUARIO_CONSOLE)
+    return p.pw_uid, p.pw_gid
+
+
+def _abrir_saida(nome):
+    """Cria o arquivo de saída sem seguir link simbólico e sem sobrescrever."""
+    if os.path.islink(PASTA_TMP) or not os.path.isdir(PASTA_TMP):
+        saida(False, "Pasta temporária de backup inválida.")
+    st = os.stat(PASTA_TMP)
+    if st.st_uid != _uid_console()[0]:
+        saida(False, "A pasta temporária de backup não pertence ao usuário do console.")
+    try:
+        return os.open(os.path.join(PASTA_TMP, nome), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    except FileExistsError:
+        saida(False, "Já existe um arquivo com esse nome na pasta temporária; nada foi sobrescrito.")
+    except OSError as e:
+        saida(False, "Não foi possível criar o arquivo de saída: %s" % e.strerror)
+
+
+def backup_criar(args):
+    if len(args) != 1 or not RE_ARQUIVO_BACKUP.fullmatch(args[0]):
+        saida(False, "Nome de arquivo de backup inválido.")
+    nome = args[0]
+    uid, gid = _uid_console()
+    fd = _abrir_saida(nome)
+    incluidos = []
+    try:
+        with tempfile.TemporaryDirectory(prefix="bkp-") as tmp, os.fdopen(fd, "wb") as saida_f:
+            with tarfile.open(fileobj=saida_f, mode="w:gz") as tar:
+                for arc, origem in _fontes_db().items():
+                    if os.path.isfile(origem):
+                        snap = os.path.join(tmp, arc)
+                        src = sqlite3.connect("file:%s?mode=ro" % origem, uri=True)
+                        dst = sqlite3.connect(snap)
+                        src.backup(dst)   # cópia consistente, mesmo com o console gravando
+                        dst.close()
+                        src.close()
+                        ti = tar.gettarinfo(snap, arcname=_rel(PASTA_CONSOLE + "/" + arc))
+                        ti.uid = ti.gid = 0
+                        ti.uname = ti.gname = "root"
+                        with open(snap, "rb") as f:
+                            tar.addfile(ti, f)
+                        incluidos.append(ti.name)
+                for origem in _fontes_arq():
+                    if os.path.isfile(origem) and not os.path.islink(origem):
+                        tar.add(origem, arcname=_rel(origem), recursive=False)
+                        incluidos.append(_rel(origem))
+                for raiz in FONTES_DIR:
+                    if not os.path.isdir(raiz):
+                        continue
+                    tar.add(raiz, arcname=_rel(raiz), recursive=False)
+                    for pasta, dirs, arqs in os.walk(raiz, followlinks=False):
+                        dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(pasta, d))]
+                        for d in dirs:
+                            tar.add(os.path.join(pasta, d), arcname=_rel(os.path.join(pasta, d)), recursive=False)
+                        for a in arqs:
+                            caminho = os.path.join(pasta, a)
+                            if os.path.islink(caminho) or not os.path.isfile(caminho) or NUNCA_NO_ARQUIVO.search(caminho):
+                                continue
+                            tar.add(caminho, arcname=_rel(caminho), recursive=False)
+                            incluidos.append(_rel(caminho))
+    except Exception as e:
+        try:
+            os.remove(os.path.join(PASTA_TMP, nome))
+        except OSError:
+            pass
+        saida(False, "Falha ao empacotar: %s" % e)
+    os.chown(os.path.join(PASTA_TMP, nome), uid, gid)
+    saida(True, "Pacote criado.", arquivos=len(incluidos))
+
+
+def _normalizar(nome):
+    while nome.startswith("./"):
+        nome = nome[2:]
+    return nome
+
+
+def _membro_permitido(m):
+    nome = _normalizar(m.name)
+    if m.name.startswith("/") or ".." in nome.split("/") or "\x00" in nome:
+        return False
+    if not (m.isreg() or m.isdir()):
+        return False
+    if nome in _restaura_arquivos() or nome in _ignorar_na_restauracao():
+        return m.isreg()
+    if nome.rstrip("/") in {"etc/bind", "etc/kea"} and m.isdir():
+        return True
+    return nome.startswith(RESTAURA_PREFIXOS)
+
+
+def backup_restaurar(args):
+    if len(args) != 1 or not RE_ARQUIVO_BACKUP.fullmatch(args[0]):
+        saida(False, "Nome de arquivo de backup inválido.")
+    caminho = os.path.join(PASTA_TMP, args[0])
+    if os.path.islink(caminho) or not os.path.isfile(caminho):
+        saida(False, "Arquivo de backup não encontrado na pasta temporária.")
+    uid, gid = _uid_console()
+    inicio = time.time()
+    with tarfile.open(caminho, "r:gz") as tar:
+        membros = tar.getmembers()
+        recusados = [m.name for m in membros if not _membro_permitido(m)]
+        if sum(m.size for m in membros) > LIMITE_RESTAURACAO:
+            saida(False, "Restauração abortada: o pacote descompactado passa de %d MB." % (LIMITE_RESTAURACAO // (1024 * 1024)))
+        if recusados:
+            saida(False, "Restauração abortada: o pacote traz caminhos não permitidos (%s)." % ", ".join(recusados[:3]))
+        prev = os.path.join(RESTAURACAO_PREV, time.strftime("%Y%m%d-%H%M%S"))
+        os.makedirs(prev, mode=0o700, exist_ok=True)
+        restaurados = 0
+        for m in membros:
+            nome = _normalizar(m.name)
+            if nome in _ignorar_na_restauracao() or m.isdir():
+                continue
+            destino = os.path.join(RAIZ, nome)
+            os.makedirs(os.path.dirname(destino), exist_ok=True)
+            if os.path.exists(destino):
+                guarda = os.path.join(prev, nome)
+                os.makedirs(os.path.dirname(guarda), exist_ok=True)
+                shutil.copy2(destino, guarda)
+                st = os.stat(destino)
+                dono = (st.st_uid, st.st_gid)
+                modo = st.st_mode & 0o7777
+            elif nome.startswith(_rel(os.path.dirname(PASTA_CONSOLE)) + "/") or nome.startswith("home/"):
+                dono, modo = (uid, gid), 0o664
+            else:
+                st = os.stat(os.path.dirname(destino))
+                dono, modo = (st.st_uid, st.st_gid), 0o640
+            fd, tmp = tempfile.mkstemp(dir=os.path.dirname(destino), prefix=".restore-")
+            with os.fdopen(fd, "wb") as f:
+                shutil.copyfileobj(tar.extractfile(m), f)
+            os.chown(tmp, *dono)
+            os.chmod(tmp, modo)
+            os.replace(tmp, destino)
+            restaurados += 1
+    avisos = []
+    if os.path.isfile("/usr/bin/named-checkconf") and rodar(["/usr/bin/named-checkconf"]).returncode == 0:
+        r = rodar(["/usr/bin/systemctl", "reload", "named"])
+        if r.returncode != 0:
+            avisos.append("reload do named falhou")
+    else:
+        avisos.append("named-checkconf recusou a configuração restaurada; named não foi recarregado")
+    r = rodar(["/usr/bin/systemctl", "restart", "kea-dhcp4-server"])
+    if r.returncode != 0:
+        avisos.append("kea-dhcp4-server não reiniciou")
+    saida(True, "Restauração concluída.", arquivos=restaurados, segundos=round(time.time() - inicio, 2), copia_anterior=prev, avisos=avisos)
+
+
+# ------------------------------------------------------------------------------ contas
+def _gecos(usuario):
+    try:
+        return pwd.getpwnam(usuario).pw_gecos
+    except KeyError:
+        return None
+
+
+def conta_provisionar(args):
+    if len(args) != 1 or not RE_USUARIO.fullmatch(args[0]) or args[0] in CONTAS_PROTEGIDAS:
+        saida(False, "Nome de conta inválido ou protegido.")
+    usuario = args[0]
+    senha = sys.stdin.readline().rstrip("\n")
+    if len(senha) < 8 or ":" in senha or "\n" in senha:
+        saida(False, "Senha inválida (mínimo 8 caracteres, sem dois-pontos).")
+    gecos = _gecos(usuario)
+    if gecos is None:
+        r = rodar(["/usr/sbin/useradd", "-m", "-s", "/bin/bash", "-c", MARCA_CONTA, usuario])
+        if r.returncode != 0:
+            saida(False, "useradd falhou: " + r.stderr.strip())
+    elif gecos != MARCA_CONTA:
+        saida(False, "A conta já existe no sistema e não foi criada pelo console; não será alterada.")
+    r = rodar(["/usr/sbin/chpasswd"], input="%s:%s\n" % (usuario, senha))
+    if r.returncode != 0:
+        saida(False, "chpasswd falhou: " + r.stderr.strip())
+    p = pwd.getpwnam(usuario)
+    base = os.path.join(p.pw_dir, "Maildir")
+    for sub in ("cur", "new", "tmp"):
+        os.makedirs(os.path.join(base, sub), mode=0o700, exist_ok=True)
+    for pasta, dirs, arqs in os.walk(base):
+        os.chown(pasta, p.pw_uid, p.pw_gid)
+        os.chmod(pasta, 0o700)
+        for a in arqs:
+            os.chown(os.path.join(pasta, a), p.pw_uid, p.pw_gid)
+    saida(True, "Conta e Maildir prontos.")
+
+
+def conta_remover(args):
+    if len(args) != 1 or not RE_USUARIO.fullmatch(args[0]) or args[0] in CONTAS_PROTEGIDAS:
+        saida(False, "Nome de conta inválido ou protegido.")
+    gecos = _gecos(args[0])
+    if gecos is None:
+        saida(True, "A conta não existe no sistema.")
+    if gecos != MARCA_CONTA:
+        saida(True, "Conta do sistema preservada: não foi criada pelo console.", preservada=True)
+    r = rodar(["/usr/sbin/userdel", "-r", args[0]])
+    if r.returncode not in (0, 12):    # 12 = diretório inicial não removido por completo
+        saida(False, "userdel falhou: " + r.stderr.strip())
+    saida(True, "Conta removida.")
+
+
+def servico(args):
+    if len(args) != 2 or args[0] not in ACOES_SERVICO or args[1] not in SERVICOS:
+        saida(False, "Serviço ou ação fora da lista permitida.")
+    r = rodar(["/usr/bin/systemctl", args[0], args[1]], timeout=60)
+    atual = rodar(["/usr/bin/systemctl", "is-active", args[1]]).stdout.strip()
+    saida(r.returncode == 0, "%s %s: %s" % (args[0], args[1], "concluído" if r.returncode == 0 else (r.stderr.strip()[:300] or "falhou")),
+          estado=atual)
+
+
+def rndc_reload(args):
+    if args:
+        saida(False, "rndc-reload não recebe argumentos.")
+    r = rodar(["/usr/sbin/rndc", "reload"], timeout=15)
+    saida(r.returncode == 0, (r.stdout or r.stderr).strip()[:300] or "rndc reload")
+
+
+def hostname_alterar(args):
+    if len(args) != 1 or not RE_HOSTNAME.fullmatch(args[0]):
+        saida(False, "Nome de host inválido (letras, números e hífen; até 63 caracteres).")
+    r = rodar(["/usr/bin/hostnamectl", "set-hostname", args[0]], timeout=15)
+    saida(r.returncode == 0, "Nome do host alterado." if r.returncode == 0 else (r.stderr.strip()[:300] or "hostnamectl falhou"),
+          hostname=args[0])
+
+
+def kea_concessoes(args):
+    """Devolve o arquivo de concessões do Kea (somente leitura), que o usuário do console não alcança."""
+    if args:
+        saida(False, "kea-concessoes não recebe argumentos.")
+    try:
+        with open(LEASES_KEA, "rb") as f:
+            dados = f.read(LIMITE_LEASES + 1)
+    except FileNotFoundError:
+        saida(True, "Sem arquivo de concessões.", csv="")
+    except OSError as e:
+        saida(False, "Não foi possível ler as concessões: %s" % e.strerror)
+    if len(dados) > LIMITE_LEASES:
+        saida(False, "Arquivo de concessões maior que o limite de leitura.")
+    saida(True, "Concessões lidas.", csv=dados.decode("utf-8", errors="replace"))
+
+
+def principal(argv):
+    if os.geteuid() != 0:
+        saida(False, "Execute com sudo.")
+    if len(argv) < 2:
+        saida(False, "Uso: console-privop <operação> [argumentos]")
+    op, resto = argv[1], argv[2:]
+    tabela = {
+        "ssh-config": ssh_config, "backup-criar": backup_criar, "backup-restaurar": backup_restaurar,
+        "conta-provisionar": conta_provisionar, "conta-remover": conta_remover,
+        "servico": servico, "rndc-reload": rndc_reload, "hostname-alterar": hostname_alterar,
+        "kea-concessoes": kea_concessoes,
+    }
+    if op not in tabela:
+        saida(False, "Operação desconhecida.")
+    tabela[op](resto)
+
+
+if __name__ == "__main__":
+    principal(sys.argv)

@@ -1,0 +1,15 @@
+digraph G { rankdir=LR; bgcolor="white"; nodesep=0.12; ranksep=1.3;
+ node [fontname="Helvetica", fontsize=11, color="#4A6572"];
+ edge [color="#4A6572", arrowhead=none, penwidth=1.1];
+ node [shape=box, style="rounded,filled", fillcolor="#0E7C86", fontcolor="white", margin="0.2,0.1"];
+ adm [label="Administrador"]; ope [label="Operador"]; lei [label="Leitor"];
+ node [shape=ellipse, style=filled, fillcolor="#EAF2F3", fontcolor="black", margin="0.1,0.05"];
+ u1 [label="Entrar e sair"]; u2 [label="Consultar métricas, serviços e logs"]; u3 [label="Enviar e baixar arquivos (FTP)"]; u4 [label="Enviar e ler e-mail"];
+ u5 [label="Executar consultas por SSH"]; u6 [label="Controlar serviços"]; u7 [label="Gerenciar registros DNS"]; u8 [label="Gerenciar reservas DHCP"];
+ u9 [label="Criar e operar VMs do laboratório"]; u10 [label="Criar, enviar e verificar backup"]; u11 [label="Configurar agenda e restaurar backup"];
+ u12 [label="Alterar nome e configuração do SSH"]; u13 [label="Gerenciar usuários e perfis"]; u14 [label="Consultar auditoria (global ou própria)"];
+ lei -> u1; lei -> u2;
+ ope -> u1; ope -> u2; ope -> u3; ope -> u4; ope -> u5; ope -> u6; ope -> u9; ope -> u10; ope -> u14;
+ adm -> u1; adm -> u2; adm -> u3; adm -> u4; adm -> u5; adm -> u6; adm -> u7; adm -> u8; adm -> u9; adm -> u10; adm -> u11; adm -> u12; adm -> u13; adm -> u14;
+ {rank=same; adm; ope; lei}
+}

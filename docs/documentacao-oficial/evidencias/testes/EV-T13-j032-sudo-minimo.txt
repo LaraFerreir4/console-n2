@@ -1,0 +1,32 @@
+# job: j032-sudo-minimo.sh
+# sha256: 6431BE249574
+# inicio: 2026-12-17 01:29:59
+# duracao: 1s
+# codigo: 0
+# ---
+== sudo -n -l (somente linhas NOPASSWD) ==
+6:    (root) NOPASSWD: /usr/local/sbin/console-privop *
+[OK]      uma unica regra NOPASSWD para vboxuser
+[OK]      a unica regra e a do helper (console-privop *)
+== recusas esperadas (sem senha) ==
+[OK]      recusado sem senha: /usr/bin/systemctl restart ssh
+[OK]      recusado sem senha: /usr/bin/systemctl status console
+[OK]      recusado sem senha: /usr/bin/tar --version
+[OK]      recusado sem senha: /usr/bin/chown vboxuser /tmp
+[OK]      recusado sem senha: /usr/bin/chmod 755 /tmp
+[OK]      recusado sem senha: /usr/sbin/useradd --help
+[OK]      recusado sem senha: /usr/sbin/chpasswd --help
+[OK]      recusado sem senha: /usr/bin/hostnamectl status
+[OK]      recusado sem senha: /bin/bash -c id
+== helper continua funcionando ==
+{"ok": true, "msg": "Estado lido.", "maxauthtries": 6, "arquivo": false, "versoes": []}
+
+[OK]      helper responde sem senha (ssh-config estado)
+== arquivos de sudo atuais ==
+total 8
+-r--r----- 1 root root  225 Dec 17 01:07 console-n2
+-r--r----- 1 root root 1068 Apr 11  2026 README
+
+== RESUMO ==
+conferencias OK: 12   FALHAS: 0
+__COD__=0

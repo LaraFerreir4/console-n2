@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<script>try{if(localStorage.getItem("menu-recolhido")==="1"){document.documentElement.classList.add("nav-recolhido")}}catch(e){}</script>
+<title>{% block title %}Painel{% endblock %} - Console N2</title>
+{% include "painel/_estilo.html" %}
+{% block head %}{% endblock %}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-success" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+<symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+<symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+<symbol id="i-chevrons-left" viewBox="0 0 24 24"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></symbol>
+</defs>
+</svg>
+
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<div class="busybar" aria-hidden="true"></div>
+
+<div class="shell">
+<aside class="sidebar" id="menu-lateral">
+<div class="brand">
+<div class="brand-mark"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg></div>
+<div class="brand-txt"><strong>Console N2</strong><span>Serviços de rede</span></div>
+</div>
+<nav class="nav" aria-label="Menu principal">
+{% with rota=request.resolver_match.url_name %}
+<div class="nav-group">
+<div class="nav-label">Monitoramento</div>
+<ul>
+<li><a href="{% url 'dashboard' %}" data-tooltip="Visão geral"{% if rota == 'dashboard' or rota == 'home' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg><span class="nav-txt">Visão geral</span></a></li>
+<li><a href="{% url 'servicos' %}" data-tooltip="Serviços"{% if rota == 'servicos' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-activity"/></svg><span class="nav-txt">Serviços</span></a></li>
+<li><a href="{% url 'logs' %}" data-tooltip="Logs técnicos"{% if rota == 'logs' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nav-txt">Logs técnicos</span></a></li>
+{% if funcao == 'Administrador' or funcao == 'Operador' %}
+<li><a href="{% url 'auditoria' %}" data-tooltip="Auditoria"{% if rota == 'auditoria' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span class="nav-txt">Auditoria</span></a></li>
+{% endif %}
+</ul>
+</div>
+<div class="nav-group">
+<div class="nav-label">Serviços de rede</div>
+<ul>
+<li><a href="{% url 'arquivos' %}" data-tooltip="Arquivos (HTTP/FTP)"{% if rota == 'arquivos' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg><span class="nav-txt">Arquivos (HTTP/FTP)</span></a></li>
+<li><a href="{% url 'email' %}" data-tooltip="E-mail"{% if rota == 'email' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span class="nav-txt">E-mail</span></a></li>
+<li><a href="{% url 'terminal_ssh' %}" data-tooltip="Acesso SSH"{% if rota == 'terminal_ssh' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg><span class="nav-txt">Acesso SSH</span></a></li>
+<li><a href="{% url 'dns' %}" data-tooltip="DNS"{% if rota == 'dns' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span class="nav-txt">DNS</span></a></li>
+<li><a href="{% url 'dhcp' %}" data-tooltip="DHCP"{% if rota == 'dhcp' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span class="nav-txt">DHCP</span></a></li>
+</ul>
+</div>
+<div class="nav-group">
+<div class="nav-label">Infraestrutura</div>
+<ul>
+<li><a href="{% url 'lab' %}" data-tooltip="Laboratório VDI"{% if rota == 'lab' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span class="nav-txt">Laboratório VDI</span></a></li>
+<li><a href="{% url 'backup' %}" data-tooltip="Backup remoto"{% if rota == 'backup' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span class="nav-txt">Backup remoto</span></a></li>
+</ul>
+</div>
+{% if funcao == 'Administrador' %}
+<div class="nav-group">
+<div class="nav-label">Administração</div>
+<ul>
+<li><a href="{% url 'gerir_perfis' %}" data-tooltip="Usuários e perfis"{% if rota == 'gerir_perfis' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-txt">Usuários e perfis</span></a></li>
+</ul>
+</div>
+{% endif %}
+{% endwith %}
+</nav>
+<div class="sidebar-foot">
+<button type="button" class="nav-toggle" id="nav-toggle" aria-controls="menu-lateral" aria-expanded="true" aria-label="Recolher menu" data-tooltip="Recolher menu"><svg class="i" aria-hidden="true"><use href="#i-chevrons-left"/></svg><span class="nav-txt">Recolher menu</span></button>
+</div>
+</aside>
+
+<div class="main">
+<header class="topbar">
+<button type="button" class="menu-btn" id="menu-btn" aria-controls="menu-lateral" aria-expanded="false" aria-label="Abrir menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+<div class="topbar-title">
+<h1>{% block heading %}{% endblock %}</h1>
+<p class="subtitle">{% block subheading %}{% endblock %}</p>
+</div>
+<div class="topbar-side">
+{% block topextra %}{% endblock %}
+<span class="chip server" title="Servidor que este console administra"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg>Servidor: <strong>{{ request.get_host }}</strong></span>
+<span class="chip" title="Usuário e perfil desta sessão"><strong>{{ user.username }}</strong> · {{ funcao }}</span>
+<a href="{% url 'logout' %}" class="btn-logout">Sair</a>
+</div>
+</header>
+
+<main class="content" id="conteudo" tabindex="-1">
+<div class="msg msg-error" id="faixa-comunicacao" role="alert" hidden>
+<svg class="i" aria-hidden="true"><use href="#i-error"/></svg>
+<div class="msg-text" id="faixa-comunicacao-texto"></div>
+</div>
+{% for m in messages %}
+<div class="msg msg-{{ m.level_tag }}" role="{% if m.level_tag == 'error' %}alert{% else %}status{% endif %}">
+<svg class="i" aria-hidden="true"><use href="#i-{% if m.level_tag == 'success' or m.level_tag == 'error' or m.level_tag == 'warning' %}{{ m.level_tag }}{% else %}info{% endif %}"/></svg>
+<div class="msg-text">{{ m }}</div>
+<button type="button" class="msg-close" aria-label="Fechar aviso" data-fechar><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+</div>
+{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<dialog class="dialog" id="dlg-confirmar" aria-labelledby="dlg-titulo">
+<form method="dialog">
+<h2 id="dlg-titulo">Confirmar ação</h2>
+<p id="dlg-texto"></p>
+<div class="dialog-actions">
+<button type="submit" value="cancelar" class="btn btn-secondary">Cancelar</button>
+<button type="submit" value="ok" class="btn btn-danger" id="dlg-ok">Confirmar</button>
+</div>
+</form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var body = document.body;
+  var ICONES = { success: 'success', error: 'error', warning: 'warning', info: 'info' };
+
+  /* menu em telas pequenas */
+  var menuBtn = document.getElementById('menu-btn');
+  function fecharMenu() { body.classList.remove('nav-open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+  menuBtn.addEventListener('click', function () {
+    var aberto = body.classList.toggle('nav-open');
+    menuBtn.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { fecharMenu(); } });
+  document.addEventListener('click', function (e) {
+    if (body.classList.contains('nav-open') && !e.target.closest('.sidebar') && !e.target.closest('#menu-btn')) { fecharMenu(); }
+    var fechar = e.target.closest('[data-fechar]');
+    if (fechar) { var aviso = fechar.closest('.msg'); if (aviso) { aviso.remove(); } }
+  });
+
+  /* notificações (sucesso, falha, perda de comunicação) */
+  window.notificar = function (tipo, texto, fixo) {
+    var caixa = document.getElementById('toasts');
+    var el = document.createElement('div');
+    el.className = 'msg toast msg-' + tipo;
+    el.setAttribute('role', tipo === 'error' ? 'alert' : 'status');
+    el.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-' + (ICONES[tipo] || 'info') + '"/></svg><div class="msg-text"></div><button type="button" class="msg-close" aria-label="Fechar aviso" data-fechar><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>';
+    el.querySelector('.msg-text').textContent = texto;
+    caixa.appendChild(el);
+    if (!fixo && tipo !== 'error') { setTimeout(function () { if (el.parentNode) { el.remove(); } }, 7000); }
+    return el;
+  };
+  document.querySelectorAll('.msg-success[role=status]').forEach(function (m) {
+    setTimeout(function () { if (m.parentNode) { m.remove(); } }, 12000);
+  });
+
+  /* horário local legível */
+  window.horaLocal = function (d) {
+    d = d || new Date();
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+  };
+
+  /* chamadas à API com tempo limite e aviso de perda de comunicação */
+  var faixa = document.getElementById('faixa-comunicacao');
+  var faixaTexto = document.getElementById('faixa-comunicacao-texto');
+  var falhando = false;
+  var ultimoContato = null;
+  var avisoQueda = null;
+  window.ultimoContatoServidor = function () { return ultimoContato; };
+  function comunicacaoOk() {
+    ultimoContato = new Date();
+    if (falhando) {
+      falhando = false;
+      faixa.hidden = true;
+      if (avisoQueda && avisoQueda.parentNode) { avisoQueda.remove(); }
+      window.notificar('success', 'Comunicação com o servidor restabelecida às ' + window.horaLocal() + '.');
+    }
+  }
+  function comunicacaoFalhou(motivo) {
+    if (motivo && motivo.message === 'sessao') {
+      faixa.hidden = false;
+      faixaTexto.innerHTML = 'Sua sessão expirou. <a href="{% url 'login' %}">Entre novamente</a> para continuar.';
+      return;
+    }
+    var desde = ultimoContato ? window.horaLocal(ultimoContato) : 'o carregamento da página';
+    faixa.hidden = false;
+    faixaTexto.textContent = 'Sem comunicação com o servidor. Último contato: ' + desde + '. Os estados exibidos passam a ser tratados como desconhecidos até a conexão voltar.';
+    if (!falhando) {
+      falhando = true;
+      avisoQueda = window.notificar('error', 'Perda de comunicação com o servidor às ' + window.horaLocal() + '.', true);
+    }
+  }
+  window.chamarApi = function (url) {
+    var controle = ('AbortController' in window) ? new AbortController() : null;
+    var timer = controle ? setTimeout(function () { controle.abort(); }, 8000) : null;
+    var opcoes = { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } };
+    if (controle) { opcoes.signal = controle.signal; }
+    return fetch(url, opcoes).then(function (r) {
+      if (timer) { clearTimeout(timer); }
+      var tipo = r.headers.get('content-type') || '';
+      if (r.redirected || tipo.indexOf('json') === -1) { throw new Error('sessao'); }
+      if (!r.ok) { throw new Error('HTTP ' + r.status); }
+      return r.json();
+    }).then(function (dados) {
+      comunicacaoOk();
+      return dados;
+    }).catch(function (e) {
+      if (timer) { clearTimeout(timer); }
+      comunicacaoFalhou(e);
+      throw e;
+    });
+  };
+
+  /* confirmação em diálogo (substitui confirm()) */
+  var dlg = document.getElementById('dlg-confirmar');
+  var dlgTexto = document.getElementById('dlg-texto');
+  var dlgOk = document.getElementById('dlg-ok');
+  var aoConfirmar = null;
+  function pedirConfirmacao(texto, rotulo, acao) {
+    if (!dlg || typeof dlg.showModal !== 'function') { if (window.confirm(texto)) { acao(); } return; }
+    dlgTexto.textContent = texto;
+    dlgOk.textContent = rotulo || 'Confirmar';
+    dlg.returnValue = '';
+    aoConfirmar = acao;
+    dlg.showModal();
+  }
+  if (dlg) {
+    dlg.addEventListener('close', function () {
+      var acao = aoConfirmar; aoConfirmar = null;
+      if (dlg.returnValue === 'ok' && acao) { acao(); }
+    });
+  }
+
+  /* envio de formulários: confirmação, estado "em andamento" e trava de envio duplo */
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!(f instanceof HTMLFormElement) || (f.getAttribute('method') || '').toLowerCase() === 'dialog') { return; }
+    var sub = e.submitter || null;
+    if (f.dataset.confirmado === '1') {
+      f.dataset.confirmado = '';
+    } else {
+      var texto = (sub && sub.dataset.confirmar) || f.dataset.confirmar;
+      if (texto) {
+        e.preventDefault();
+        pedirConfirmacao(texto, sub ? (sub.dataset.rotulo || (sub.textContent || '').trim()) : 'Confirmar', function () {
+          f.dataset.confirmado = '1';
+          if (f.requestSubmit) { f.requestSubmit(sub || undefined); } else { f.submit(); }
+        });
+        return;
+      }
+    }
+    if (f.dataset.semOcupado !== undefined || (sub && sub.dataset.semOcupado !== undefined)) { return; }
+    if (f.dataset.enviando === '1') { e.preventDefault(); return; }
+    f.dataset.enviando = '1';
+    body.classList.add('is-busy');
+    if (sub) {
+      sub.classList.add('is-busy');
+      if (sub.dataset.ocupado) { sub.textContent = sub.dataset.ocupado; }
+    }
+    setTimeout(function () { f.dataset.enviando = ''; body.classList.remove('is-busy'); }, 180000);
+  }, true);
+  window.addEventListener('pageshow', function () {
+    body.classList.remove('is-busy');
+    document.querySelectorAll('form[data-enviando]').forEach(function (f) { f.dataset.enviando = ''; });
+    document.querySelectorAll('.btn.is-busy').forEach(function (b) { b.classList.remove('is-busy'); });
+  });
+
+
+  /* recolher o menu lateral (só ícones); lembra a escolha neste navegador */
+  (function () {
+    var raiz = document.documentElement;
+    var botao = document.getElementById('nav-toggle');
+    if (!botao) { return; }
+    function aplicar(recolhido) {
+      raiz.classList.toggle('nav-recolhido', recolhido);
+      var rotulo = recolhido ? 'Expandir menu' : 'Recolher menu';
+      botao.setAttribute('aria-expanded', recolhido ? 'false' : 'true');
+      botao.setAttribute('aria-label', rotulo);
+      botao.setAttribute('data-tooltip', rotulo);
+      botao.querySelector('.nav-txt').textContent = rotulo;
+    }
+    aplicar(raiz.classList.contains('nav-recolhido'));
+    botao.addEventListener('click', function () {
+      var novo = !raiz.classList.contains('nav-recolhido');
+      aplicar(novo);
+      try { localStorage.setItem('menu-recolhido', novo ? '1' : '0'); } catch (err) { /* sem armazenamento: vale só nesta página */ }
+    });
+  })();
+
+  /* abas acessíveis; lembra a última aba aberta em cada página */
+  document.querySelectorAll('[data-tabs]').forEach(function (lista) {
+    var abas = [].slice.call(lista.querySelectorAll('[role=tab]'));
+    if (!abas.length) { return; }
+    var chave = 'aba:' + location.pathname;
+    function ativar(aba, foco) {
+      abas.forEach(function (a) {
+        var ligada = a === aba;
+        a.setAttribute('aria-selected', ligada ? 'true' : 'false');
+        a.tabIndex = ligada ? 0 : -1;
+        var painel = document.getElementById(a.getAttribute('aria-controls'));
+        if (painel) { painel.hidden = !ligada; }
+      });
+      if (foco) { aba.focus(); }
+      try { sessionStorage.setItem(chave, aba.id); } catch (err) { /* armazenamento indisponível */ }
+    }
+    abas.forEach(function (a, i) {
+      a.addEventListener('click', function () { ativar(a, false); });
+      a.addEventListener('keydown', function (e) {
+        var alvo = null;
+        if (e.key === 'ArrowRight') { alvo = abas[(i + 1) % abas.length]; }
+        if (e.key === 'ArrowLeft') { alvo = abas[(i - 1 + abas.length) % abas.length]; }
+        if (e.key === 'Home') { alvo = abas[0]; }
+        if (e.key === 'End') { alvo = abas[abas.length - 1]; }
+        if (alvo) { e.preventDefault(); ativar(alvo, true); }
+      });
+    });
+    var inicial = abas[0];
+    try {
+      var salvo = sessionStorage.getItem(chave);
+      var achada = abas.filter(function (a) { return a.id === salvo; })[0];
+      if (achada) { inicial = achada; }
+    } catch (err) { /* ignora */ }
+    if (location.hash) {
+      var porHash = abas.filter(function (a) { return a.getAttribute('aria-controls') === location.hash.slice(1); })[0];
+      if (porHash) { inicial = porHash; }
+    }
+    ativar(inicial, false);
+  });
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,19 @@
+digraph G { rankdir=TB; bgcolor="white"; nodesep=0.35; ranksep=0.5;
+ node [shape=box, style="rounded,filled", fillcolor="#EAF2F3", color="#4A6572", fontname="Helvetica", fontsize=12, margin="0.14,0.09", width=1.5];
+ edge [fontname="Helvetica", fontsize=11, color="#4A6572", penwidth=1.4];
+ a [label="1 · Backup do console\ne dos bancos" ];
+ b [label="2 · Pacote novo\n(SHA-256 conferido)" ];
+ c [label="3 · Pasta nova;\na anterior fica" ];
+ d [label="4 · migrate\n(aditivo)" ];
+ e [label="5 · Reinício do\nconsole.service" fillcolor="#F2A93B"];
+ f [label="6 · Teste de saúde\n(login, páginas, trilha)" fillcolor="#0E7C86", fontcolor="white"];
+ { rank=same; a; b; c }
+ a -> b;
+ b -> c;
+ c -> d;
+ { rank=same; d; e; f }
+ e -> d [dir=back];
+ f -> e [dir=back];
+ g [label="Reprovado: volta à pasta\nanterior e ao banco\ndo backup" fillcolor="#F2C9C0"];
+ f -> g [style=dashed];
+}

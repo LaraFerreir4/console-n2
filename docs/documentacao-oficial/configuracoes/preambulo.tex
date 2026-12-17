@@ -1,0 +1,92 @@
+% Pacotes e ajustes gerais. Compilação: XeLaTeX + abntex2.
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{TeX Gyre Cursor}[Scale=0.88]
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{lastpage}
+\usepackage[alf]{abntex2cite}
+\usepackage{indentfirst}
+\usepackage{url}
+\hypersetup{hidelinks}
+\definecolor{petroleo}{HTML}{0E7C86}
+\definecolor{cinzaclaro}{HTML}{EAF2F3}
+\definecolor{alerta}{HTML}{C8553D}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\SingleSpacing
+\setlist{noitemsep,topsep=2pt,parsep=0pt,partopsep=0pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\captionnamefont{\small}\captiontitlefont{\small}
+% Legendas ABNT: título acima, fonte abaixo
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+% Código e comandos
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,breakatwhitespace=false,columns=fullflexible,
+  keepspaces=true,frame=single,rulecolor=\color{petroleo!60},backgroundcolor=\color{cinzaclaro!55},
+  xleftmargin=2pt,xrightmargin=2pt,aboveskip=4pt,belowskip=4pt,showstringspaces=false,upquote=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ã}{{\~a}}1 {õ}{{\~o}}1 {ç}{{\c c}}1 {â}{{\^a}}1 {ê}{{\^e}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Ã}{{\~A}}1 {Ç}{{\c C}}1}
+% Macros de redação
+\newcommand{\cmdlin}[1]{\texttt{#1}}
+\newcommand{\arq}[1]{\texttt{#1}}
+\newcommand{\fonteautoria}{\fonte{Elaborado pela autora (\anodoc).}}
+\newcommand{\nv}{\textit{não verificado}}
+% Marcador de lacuna: aparece em vermelho no rascunho e o verificador recusa a versão final se existir.
+\newcommand{\pendente}[1]{\textcolor{alerta}{\textbf{[PENDENTE: #1]}}}
+% Figuras de diagrama (PDF vetorial exportado de diagramas/fontes/*.dot)
+\newcommand{\diagrama}[4]{%
+  \begin{figure}[htbp]\centering
+  \caption{#2}\label{#1}
+  \includegraphics[width=#3\textwidth,height=#4\textheight,keepaspectratio]{diagramas/exportados/#1}\fonteautoria
+  \end{figure}}
+
+% Captura histórica (15/12/2026, versão de validação): recorte de figuras/historico/
+\newcommand{\capturahist}[4]{%
+  \begin{figure}[htbp]\centering
+  \caption{#2}\label{#1}
+  \includegraphics[width=#3\textwidth,keepaspectratio]{figuras/historico/#4}
+  \fonte{captura de tela de 15/12/2026, versão de validação (histórica); ver inventário no Apêndice~\ref{ap:evidencias}.}
+  \end{figure}}
+
+% Colunas X de tabularx alinhadas à esquerda (evita espaços alargados em colunas estreitas)
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Quebras de linha toleráveis em trechos de código e caminhos longos
+\emergencystretch=3em
+\renewcommand{\_}{\textunderscore\allowbreak}
+
+% Títulos de capítulo: menores, em negrito, sem hifenização
+\renewcommand{\ABNTEXchapterfontsize}{\LARGE\bfseries}
+\renewcommand{\chaptitlefont}{\ABNTEXchapterfont\ABNTEXchapterfontsize\raggedright\hyphenpenalty=10000 \exhyphenpenalty=10000 }
+\makeatletter
+\def\printchaptertitle#1{%
+  \chaptitlefont%
+  \ifthenelse{\boolean{abntex@innonumchapter}}{\centering\ABNTEXchapterupperifneeded{#1}}{%
+  \ifthenelse{\boolean{abntex@apendiceousecao}}{%
+      \centering%
+      \settowidth{\chapternamenumlength}{\printchaptername\printchapternum\afterchapternum}%
+      \ABNTEXchapterupperifneeded{#1}%
+    }{%
+      \settowidth{\chapternamenumlength}{\printchaptername\printchapternum\afterchapternum}%
+      \parbox[t]{\columnwidth-\chapternamenumlength}{\raggedright\hyphenpenalty=10000 \ABNTEXchapterupperifneeded{#1}}}%
+   }}
+\makeatother
+% Páginas só de flutuantes: conteúdo alinhado ao topo
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 1fil}
+\setlength{\@fpbot}{0pt plus 2fil}
+\makeatother
+
+% Sumário mais compacto, para manter o limite de páginas
+\AtBeginDocument{\setlength{\cftbeforechapterskip}{0em}}

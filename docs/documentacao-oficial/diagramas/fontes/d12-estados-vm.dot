@@ -1,0 +1,9 @@
+digraph G { rankdir=TB; bgcolor="white"; nodesep=0.5; ranksep=0.5;
+ node [shape=box, style="rounded,filled", fillcolor="#EAF2F3", color="#4A6572", fontname="Helvetica", fontsize=12, margin="0.14,0.09"];
+ edge [fontname="Helvetica", fontsize=11, color="#4A6572", penwidth=1.4];
+ rs [label="reservada\n(vaga e capacidade)"]; cl [label="clonando"]; pe [label="personalizando\n(identidade)"]; di [label="disponível", fillcolor="#0E7C86", fontcolor="white"]; ex [label="em execução", fillcolor="#0E7C86", fontcolor="white"]; ap [label="removida\n(registro apagado)"]; inc [label="incompleta\n(falha ou prazo de 330 s)", fillcolor="#F2C9C0"];
+ rs -> cl [label=" admissão OK"]; cl -> pe [label=" clone pronto"]; pe -> di [label=" identidade gravada"];
+ cl -> inc [label=" erro do agente"]; pe -> inc [label=" erro"];
+ di -> ex [label=" iniciar"]; ex -> di [label=" desligar"]; di -> ap [label=" destruir"]; ex -> ap [label=" destruir", style=dashed];
+ {rank=same; di; ex} {rank=same; ap; inc}
+}

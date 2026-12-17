@@ -1,0 +1,113 @@
+{% extends "painel/base.html" %}
+{% block title %}DNS interno{% endblock %}
+{% block heading %}DNS interno (BIND9){% endblock %}
+{% block subheading %}Zonas <strong>empresa.test</strong> e <strong>100.168.192.in-addr.arpa</strong> · serial atual: <strong>{{ serial_atual }}</strong>{% endblock %}
+{% block topextra %}{% if bind_ativo %}<span class="status status-ok">BIND9 ativo</span>{% else %}<span class="status status-bad">BIND9 parado</span>{% endif %}{% endblock %}
+{% block content %}
+<section class="card">
+<div class="tabs" role="tablist" aria-label="Seções do DNS" data-tabs>
+<button type="button" class="tab" role="tab" id="tab-registros" aria-controls="painel-registros" aria-selected="false">Registros <span class="count">{{ records|length }}</span></button>
+{% if is_admin %}<button type="button" class="tab" role="tab" id="tab-adicionar" aria-controls="painel-adicionar" aria-selected="false">Adicionar registro</button>{% endif %}
+<button type="button" class="tab" role="tab" id="tab-dig" aria-controls="painel-dig" aria-selected="false">Testar resolução</button>
+<button type="button" class="tab" role="tab" id="tab-snapshots" aria-controls="painel-snapshots" aria-selected="false">Snapshots <span class="count">{{ snapshots|length }}</span></button>
+<button type="button" class="tab" role="tab" id="tab-logs" aria-controls="painel-logs" aria-selected="false">Logs do BIND9</button>
+</div>
+
+<div role="tabpanel" id="painel-registros" aria-labelledby="tab-registros">
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">ID</th><th scope="col">Zona</th><th scope="col">Nome</th><th scope="col">Tipo</th><th scope="col">Valor</th><th scope="col">Prioridade</th>{% if is_admin %}<th scope="col">Ações</th>{% endif %}</tr></thead>
+<tbody>
+{% for r in records %}
+<tr>
+<td>{{ r.id }}</td><td>{{ r.zona }}</td><td><strong>{{ r.nome }}</strong></td><td>{{ r.tipo }}</td><td class="mono">{{ r.valor }}</td><td>{{ r.prioridade|default_if_none:"—" }}</td>
+{% if is_admin %}<td><div class="actions">
+<form method="POST" action="{% url 'dns' %}" class="inline" data-confirmar="Remover o registro {{ r.nome }} ({{ r.tipo }})? A zona é revalidada e recarregada em seguida.">{% csrf_token %}<input type="hidden" name="acao" value="remover"><input type="hidden" name="reg_id" value="{{ r.id }}"><button type="submit" class="btn btn-danger btn-sm" data-rotulo="Remover registro" data-ocupado="Removendo…">Remover</button></form>
+
+<details class="alterar"><summary class="btn btn-secondary btn-sm">Alterar</summary>
+<form method="POST" action="{% url 'dns' %}" class="stack" style="margin-top:.5rem">{% csrf_token %}<input type="hidden" name="acao" value="editar"><input type="hidden" name="reg_id" value="{{ r.id }}">
+<label class="sr-only" for="v-{{ r.id }}">Novo valor de {{ r.nome }}</label>
+<input type="text" id="v-{{ r.id }}" name="valor" class="fc" value="{{ r.valor }}" required autocomplete="off" spellcheck="false">
+{% if r.tipo == 'MX' %}<label class="sr-only" for="p-{{ r.id }}">Prioridade de {{ r.nome }}</label><input type="text" id="p-{{ r.id }}" name="prioridade" class="fc" value="{{ r.prioridade|default_if_none:'' }}" inputmode="numeric" autocomplete="off">{% endif %}
+<button type="submit" class="btn btn-primary btn-sm" data-ocupado="Aplicando…">Salvar alteração</button>
+</form></details>
+</div></td>{% endif %}
+</tr>
+{% empty %}
+<tr><td colspan="7" class="empty">Nenhum registro DNS.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+
+{% if is_admin %}
+<div role="tabpanel" id="painel-adicionar" aria-labelledby="tab-adicionar">
+<form method="POST" action="{% url 'dns' %}" class="form-grid">
+{% csrf_token %}<input type="hidden" name="acao" value="adicionar">
+<div class="field">
+<label for="f-zona">Zona</label>
+<select id="f-zona" name="zona" class="fc"><option value="DIRETA">Direta (empresa.test)</option><option value="REVERSA">Reversa (192.168.100.x)</option></select>
+</div>
+<div class="field">
+<label for="f-nome">Nome <span class="req" aria-hidden="true">*</span></label>
+<input type="text" id="f-nome" name="nome" class="fc" required autocomplete="off" spellcheck="false" aria-describedby="f-nome-dica">
+<span class="err">Informe o nome do registro.</span>
+<span class="hint" id="f-nome-dica">Ex.: www (zona direta) ou 30 (zona reversa).</span>
+</div>
+<div class="field">
+<label for="f-tipo">Tipo</label>
+<select id="f-tipo" name="tipo" class="fc"><option>A</option><option>CNAME</option><option>MX</option><option>TXT</option><option>PTR</option></select>
+</div>
+<div class="field">
+<label for="f-valor">Valor <span class="req" aria-hidden="true">*</span></label>
+<input type="text" id="f-valor" name="valor" class="fc" required autocomplete="off" spellcheck="false">
+<span class="err">Informe o valor do registro.</span>
+</div>
+<div class="field">
+<label for="f-prioridade">Prioridade (só MX)</label>
+<input type="number" id="f-prioridade" name="prioridade" class="fc" min="0" max="65535">
+</div>
+<div class="form-actions"><button type="submit" class="btn btn-primary" data-ocupado="Aplicando…">Adicionar e aplicar</button></div>
+</form>
+<p class="card-note">Cada alteração gera um snapshot, incrementa o serial, valida com <code>named-checkzone</code> e recarrega o BIND9.</p>
+</div>
+{% endif %}
+
+<div role="tabpanel" id="painel-dig" aria-labelledby="tab-dig">
+<form method="POST" action="{% url 'dns' %}" class="form-grid">
+{% csrf_token %}<input type="hidden" name="acao" value="testar_dig">
+<div class="field">
+<label for="f-fqdn">Nome ou IP</label>
+<input type="text" id="f-fqdn" name="fqdn" class="fc" value="site.empresa.test" autocomplete="off" spellcheck="false">
+</div>
+<div class="field">
+<label for="f-tipo-dig">Tipo</label>
+<select id="f-tipo-dig" name="tipo_dig" class="fc"><option>A</option><option>CNAME</option><option>MX</option><option>TXT</option><option>PTR</option></select>
+</div>
+<div class="form-actions"><button type="submit" class="btn btn-primary" data-ocupado="Consultando…">Consultar</button></div>
+</form>
+{% if resultado_dig %}<h2 style="font-size:.9rem;margin:1.1rem 0 .5rem;color:var(--muted)">Resultado</h2><pre class="pre">{{ resultado_dig }}</pre>{% endif %}
+</div>
+
+<div role="tabpanel" id="painel-snapshots" aria-labelledby="tab-snapshots">
+{% if snapshots %}
+<form method="POST" action="{% url 'dns' %}" class="form-grid" data-confirmar="Restaurar este snapshot? A zona atual será substituída.">
+{% csrf_token %}<input type="hidden" name="acao" value="restaurar">
+<div class="field">
+<label for="f-snapshot">Snapshot</label>
+<select id="f-snapshot" name="snapshot" class="fc">{% for s in snapshots %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+</div>
+{% if is_admin %}<div class="form-actions"><button type="submit" class="btn btn-warning" data-rotulo="Restaurar snapshot" data-ocupado="Restaurando…">Restaurar snapshot</button></div>{% endif %}
+</form>
+{% if not is_admin %}<p class="card-note">Somente o perfil Administrador restaura snapshots.</p>{% endif %}
+{% else %}
+<p class="empty">Ainda não há snapshots.</p>
+{% endif %}
+</div>
+
+<div role="tabpanel" id="painel-logs" aria-labelledby="tab-logs">
+<pre class="pre" tabindex="0">{{ logs_bind|default:"Sem entradas de log disponíveis." }}</pre>
+</div>
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+# Ambiente virtual, bytecode e arquivos estáticos gerados
+venv/
+.venv/
+__pycache__/
+*.pyc
+console/staticfiles/
+
+# Dados e estado que não vão para o Git
+*.sqlite3
+db.sqlite3
+lab_state.json
+backup_state.json
+backups_tmp/
+*.tar.gz
+*.tgz
+*.log
+backup_agendado.log
+
+# Segredos e chaves
+.env
+*.env
+!*.env.example
+*.key
+*.pem
+.secret_key
+known_hosts
+id_ed25519
+id_ed25519.pub
+id_rsa
+id_rsa.pub
+
+# Discos e exportações de VM
+*.vdi
+*.vmdk
+*.vhd
+*.ova
+*.ovf
+*.sav
+
+# Rascunhos e saídas de execução
+*.save*
+fila/saida/
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

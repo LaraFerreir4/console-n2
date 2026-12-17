@@ -1,0 +1,21 @@
+# job: j071-evidencia-rdp-do-ubuntu.sh
+# sha256: 78E488697B6D
+# inicio: 2026-12-17 09:45:54
+# duracao: 3s
+# codigo: 0
+# ---
+== inicio 2026-12-17 09:45:21 ==
+-- sessao SSH do Ubuntu (porta 22 do Debian) --
+0      0      192.168.100.10:22   192.168.100.20:50540
+-- conexao do Debian ao desktop remoto da lab-teste02 (10.0.2.2:3391) --
+0 0 10.0.2.15:35884 10.0.2.2:3391 
+-- processo do sshd dono do encaminhamento --
+  11468 Thu Dec 17 09:40:53 2026 sshd-session: vboxuser [priv]
+  11492 Thu Dec 17 09:40:54 2026 sshd-session: vboxuser
+  11571 Thu Dec 17 09:45:20 2026 sshd-session: vboxuser [priv]
+  11580 Thu Dec 17 09:45:20 2026 sshd-session: vboxuser@notty
+-- a VM continua como estava (agente, somente leitura) --
+
+[('lab-teste02', 'running')]
+FIM
+__COD__=0

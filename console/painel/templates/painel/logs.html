@@ -1,0 +1,104 @@
+{% extends "painel/base.html" %}
+{% block title %}Logs técnicos{% endblock %}
+{% block heading %}Logs técnicos{% endblock %}
+{% block subheading %}Fonte atual: <strong id="logs-fonte">{{ log_type }}</strong> | <span id="logs-hora">carregado agora</span>{% endblock %}
+{% block content %}
+<section class="card">
+<div class="toolbar">
+<div class="field"><label for="log-type">Fonte</label>
+<select id="log-type" class="fc">
+<option value="syslog"{% if log_type == 'syslog' %} selected{% endif %}>Sistema (syslog)</option>
+<option value="auth"{% if log_type == 'auth' %} selected{% endif %}>Autenticação (auth.log)</option>
+<option value="dpkg"{% if log_type == 'dpkg' %} selected{% endif %}>Pacotes (dpkg.log)</option>
+<option value="apache2"{% if log_type == 'apache2' %} selected{% endif %}>Apache</option>
+<option value="vsftpd"{% if log_type == 'vsftpd' %} selected{% endif %}>vsftpd (FTP)</option>
+<option value="postfix"{% if log_type == 'postfix' %} selected{% endif %}>Postfix (SMTP)</option>
+<option value="dovecot"{% if log_type == 'dovecot' %} selected{% endif %}>Dovecot (IMAP)</option>
+<option value="console"{% if log_type == 'console' %} selected{% endif %}>Console Django</option>
+<option value="ssh"{% if log_type == 'ssh' %} selected{% endif %}>OpenSSH (SSH)</option>
+<option value="named"{% if log_type == 'named' %} selected{% endif %}>BIND 9 (DNS)</option>
+<option value="kea-dhcp4-server"{% if log_type == 'kea-dhcp4-server' %} selected{% endif %}>Kea (DHCP)</option>
+</select></div>
+<div class="field"><label for="log-busca">Buscar texto</label><input type="text" id="log-busca" class="fc" placeholder="ex.: error, Failed, 192.168" autocomplete="off"></div>
+<div class="field estreito"><button type="button" class="btn btn-primary" id="btn-logs" onclick="carregarLogs()"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Atualizar</button></div>
+<div class="field estreito"><label class="checkline" for="log-auto"><input type="checkbox" id="log-auto"> Atualizar a cada 5 s</label></div>
+</div>
+</section>
+
+<section class="card">
+<div class="card-head"><h2>Entradas (<span id="logs-total">{{ log_lines|length }}</span>)</h2></div>
+<pre class="pre terminal" id="logs-saida" style="max-height:34rem;margin-top:0" tabindex="0" aria-live="off">{% for l in log_lines %}{{ l }}
+{% empty %}Sem entradas para esta fonte.{% endfor %}</pre>
+<p class="msg msg-error" id="logs-erro" role="alert" hidden style="margin-top:1rem"><svg class="i" aria-hidden="true"><use href="#i-error"/></svg><span class="msg-text" id="logs-erro-texto"></span></p>
+</section>
+{% endblock %}
+{% block scripts %}
+{{ log_lines|json_script:"dados-logs" }}
+<script>
+(function () {
+  'use strict';
+  var temporizador = null;
+  var saida = document.getElementById('logs-saida');
+
+  function classe(linha) {
+    var t = linha.toLowerCase();
+    if (/\b(error|erro|fail(ed|ure)?|fatal|denied|refused|critical|panic)\b/.test(t)) { return 'l-err'; }
+    if (/\b(warn(ing)?|aviso|timeout|invalid)\b/.test(t)) { return 'l-warn'; }
+    return '';
+  }
+  function desenhar(linhas) {
+    saida.textContent = '';
+    if (!linhas.length) { saida.textContent = 'Sem entradas para esta fonte.'; return; }
+    var frag = document.createDocumentFragment();
+    linhas.forEach(function (l) {
+      var s = document.createElement('span');
+      var c = classe(String(l));
+      if (c) { s.className = c; }
+      s.textContent = l + '\n';
+      frag.appendChild(s);
+    });
+    saida.appendChild(frag);
+    saida.scrollTop = saida.scrollHeight;
+  }
+
+  window.carregarLogs = function () {
+    var tipo = document.getElementById('log-type').value;
+    var busca = document.getElementById('log-busca').value;
+    var botao = document.getElementById('btn-logs');
+    var erro = document.getElementById('logs-erro');
+    botao.classList.add('is-busy');
+    return window.chamarApi("{% url 'api_logs' %}?type=" + encodeURIComponent(tipo) + "&busca=" + encodeURIComponent(busca))
+      .then(function (d) {
+        erro.hidden = true;
+        var linhas = Array.isArray(d.lines) ? d.lines : [];
+        desenhar(linhas);
+        document.getElementById('logs-total').textContent = (d.total !== undefined ? d.total : linhas.length);
+        document.getElementById('logs-hora').textContent = 'atualizado às ' + (d.hora || window.horaLocal());
+        document.getElementById('logs-fonte').textContent = tipo;
+      })
+      .catch(function (e) {
+        document.getElementById('logs-erro-texto').textContent = e && e.message === 'sessao'
+          ? 'A sessão expirou: entre novamente para ver os logs.'
+          : 'Não foi possível obter os logs agora. O conteúdo exibido pode estar desatualizado; o estado atual é desconhecido.';
+        erro.hidden = false;
+      })
+      .then(function () { botao.classList.remove('is-busy'); });
+  };
+
+  document.getElementById('log-type').addEventListener('change', window.carregarLogs);
+  document.getElementById('log-busca').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); window.carregarLogs(); }
+  });
+  document.getElementById('log-auto').addEventListener('change', function () {
+    if (this.checked) { temporizador = setInterval(window.carregarLogs, 5000); }
+    else { clearInterval(temporizador); temporizador = null; }
+  });
+
+  /* realça as linhas já entregues pelo servidor */
+  try {
+    var inicial = JSON.parse(document.getElementById('dados-logs').textContent);
+    if (Array.isArray(inicial) && inicial.length) { desenhar(inicial); }
+  } catch (e) { /* mantém o texto simples */ }
+})();
+</script>
+{% endblock %}

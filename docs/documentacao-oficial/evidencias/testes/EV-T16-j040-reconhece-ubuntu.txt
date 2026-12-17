@@ -1,0 +1,118 @@
+# job: j040-reconhece-ubuntu.sh
+# sha256: D2DE929DBC9A
+# inicio: 2026-12-17 01:43:47
+# duracao: 7s
+# codigo: 0
+# ---
+== Debian ==
+2026-12-17 01:43:36
+grupos: vboxuser adm sudo www-data users systemd-journal
+-- Kea: arquivos --
+ls: cannot open directory '/var/lib/kea/': Permission denied
+drwxr-x--- 2 _kea _kea 4096 Dec 13 18:56 /var/log/kea
+-- Kea: ultimas linhas do arquivo de leases --
+tail: cannot open '/var/lib/kea/kea-leases4.csv' for reading: Permission denied
+-- Kea: journal --
+Dec 17 01:31:08 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:31:08.098 INFO  [kea-dhcp4.dhcpsrv/9478.140302948243392] DHCPSRV_MEMFILE_DB opening memory file lease database: name=/var/lib/kea/kea-leases4.csv persist=tru
+Dec 17 01:31:08 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:31:08.099 INFO  [kea-dhcp4.dhcpsrv/9478.140302948243392] DHCPSRV_MEMFILE_LEASE_FILE_LOAD loading leases from file /var/lib/kea/kea-leases4.csv.2
+Dec 17 01:31:08 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:31:08.100 INFO  [kea-dhcp4.dhcpsrv/9478.140302948243392] DHCPSRV_MEMFILE_LEASE_FILE_LOAD loading leases from file /var/lib/kea/kea-leases4.csv
+Dec 17 01:31:08 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:31:08.100 INFO  [kea-dhcp4.dhcpsrv/9478.140302948243392] DHCPSRV_MEMFILE_EXTRACT_EXTENDED_INFO4 extracting extended info saw 1 leases, extended info sanity c
+Dec 17 01:31:08 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:31:08.100 INFO  [kea-dhcp4.dhcpsrv/9478.140302948243392] DHCPSRV_MEMFILE_LFC_SETUP setting up the Lease File Cleanup interval to 3600 sec
+Dec 17 01:31:08 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:31:08.115 INFO  [kea-dhcp4.dhcpsrv/9478.140302948243392] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 192.168.100.0/24
+Dec 17 01:31:08 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:31:08.116 WARN  [kea-dhcp4.dhcp4/9478.140302948243392] DHCP4_MULTI_THREADING_INFO enabled: yes, number of threads: 3, queue size: 64
+Dec 17 01:31:08 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:31:08.116 INFO  [kea-dhcp4.dhcp4/9478.140302948243392] DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+Dec 17 01:37:17 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:37:17.930 INFO  [kea-dhcp4.dhcp4/9478.140302895335104] DHCP4_QUERY_LABEL received query: [hwtype=1 08:00:27:7d:7e:fc], cid=[omitido]
+Dec 17 01:37:17 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:37:17.931 INFO  [kea-dhcp4.packets/9478.140302895335104] DHCP4_PACKET_RECEIVED [hwtype=1 08:00:27:7d:7e:fc], cid=[omitido]
+Dec 17 01:37:17 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:37:17.931 INFO  [kea-dhcp4.leases/9478.140302895335104] DHCP4_LEASE_ALLOC [hwtype=1 08:00:27:7d:7e:fc], cid=[omitido]
+Dec 17 01:37:17 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 01:37:17.931 INFO  [kea-dhcp4.packets/9478.140302895335104] DHCP4_PACKET_SEND [hwtype=1 08:00:27:7d:7e:fc], cid=[omitido]
+-- Kea: onde grava log e leases --
+8:    "lease-database": {
+10:      "persist": true,
+11:      "name": "/var/lib/kea/kea-leases4.csv"
+27:            "name": "domain-name-servers",
+31:            "name": "domain-name",
+
+== Ubuntu (SSH a partir do Debian) ==
+UBUNTU-CLIENTE
+2026-12-17 01:43:41
+grupos: vboxuser adm cdrom sudo dip plugdev users lpadmin lxd
+-- ferramentas --
+dig: /usr/bin/dig
+host: /usr/bin/host
+nslookup: /usr/bin/nslookup
+getent: /usr/bin/getent
+resolvectl: /usr/bin/resolvectl
+networkctl: /usr/bin/networkctl
+dhclient: ausente
+nmcli: /usr/bin/nmcli
+python3: /usr/bin/python3
+sudo: /usr/bin/sudo
+-- rede --
+lo               UNKNOWN        127.0.0.1/8 
+enp0s3           UP             192.168.100.20/24 metric 100 
+192.168.100.0/24 dev enp0s3 proto kernel scope link src 192.168.100.20 metric 100 
+192.168.100.10 dev enp0s3 proto dhcp scope link src 192.168.100.20 metric 100 
+-- resolvectl --
+Link 2 (enp0s3)
+    Current Scopes: DNS
+         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+Current DNS Server: 192.168.100.10
+       DNS Servers: 192.168.100.10
+     Default Route: yes
+-- networkctl --
+● 2: enp0s3
+                   Link File: /usr/lib/systemd/network/99-default.link
+                Network File: /run/systemd/network/10-netplan-enp0s3.network
+                       State: routable (configured)
+                Online state: online
+                        Type: ether
+                        Path: pci-0000:00:03.0
+                      Driver: e1000
+                      Vendor: Intel Corporation
+                       Model: 82540EM Gigabit Ethernet Controller (PRO/1000 MT Desktop Adapter)
+           Alternative Names: enx0800274c67d2
+            Hardware Address: 08:00:27:4c:67:d2 (PCS Systemtechnik GmbH)
+                         MTU: 1500 (min: 46, max: 16110)
+                       QDisc: fq_codel
+IPv6 Address Generation Mode: eui64
+    Number of Queues (Tx/Rx): 1/1
+            Auto negotiation: yes
+                       Speed: 1Gbps
+                      Duplex: full
+                        Port: tp
+                     Address: 192.168.100.20 (DHCPv4 via 192.168.100.10)
+                              fe80::a00:27ff:fe4c:67d2
+                         DNS: 192.168.100.10
+           Activation Policy: up
+         Required For Online: yes
+-- lease do networkd --
+total 4
+-rw-r--r-- 1 systemd-network systemd-network 258 Dec 17 01:31 2
+# This is private data. Do not parse.
+ADDRESS=192.168.100.20
+NETMASK=255.255.255.0
+SERVER_ADDRESS=192.168.100.10
+T1=15min
+T2=30min
+LIFETIME=1h
+DNS=192.168.100.10
+DOMAINNAME=empresa.test
+HOSTNAME=ubuntu-cliente
+CLIENTID=<omitido>
+-- /etc/hosts e resolv.conf --
+127.0.0.1 localhost
+127.0.1.1 UBUNTU-CLIENTE
+
+::1     ip6-localhost ip6-loopback
+fe00::0 ip6-localnet
+ff00::0 ip6-mcastprefix
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+192.168.100.10 site.empresa.test mail.empresa.test
+
+nameserver 127.0.0.53
+options edns0 trust-ad
+search .
+-- sudo no Ubuntu --
+sudo sem senha: nao
+__COD__=0

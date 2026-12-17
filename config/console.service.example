@@ -1,0 +1,14 @@
+# /etc/systemd/system/console.service
+# User, WorkingDirectory e ExecStart são os da VM; o restante é o padrão do systemd.
+[Unit]
+Description=Console N2
+After=network.target
+
+[Service]
+User=vboxuser
+WorkingDirectory=/home/vboxuser/console
+ExecStart=/home/vboxuser/console/venv/bin/python /home/vboxuser/console/manage.py runserver 0.0.0.0:8000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

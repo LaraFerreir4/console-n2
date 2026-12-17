@@ -1,0 +1,81 @@
+\chapter{Implantação e manual operacional}\label{cap:impl}
+
+\section{Quem executa o quê}
+A Tabela~\ref{tab:onde} separa as máquinas e os usuários dos comandos deste capítulo, como o enunciado pede \cite{ifce-final}. O usuário técnico do console é \texttt{vboxuser}; comandos de \emph{root} só aparecem na instalação do auxiliar.
+
+\begin{table}[htbp]\centering
+\caption{Máquina e usuário de cada procedimento}\label{tab:onde}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Máquina & Usuário & Procedimentos \\ \midrule
+Debian servidor & \texttt{vboxuser} & Instalar o console, migrar bancos, testar, reiniciar o serviço \\
+Debian servidor & \emph{root} (\texttt{sudo}) & Instalar o auxiliar \texttt{console-privop} e a regra de \emph{sudo} \\
+Ubuntu cliente & \texttt{vboxuser} & Receber backups; testar DNS, DHCP, HTTP e e-mail \\
+Computador físico (Windows) & Usuário do VirtualBox & Executar o agente do laboratório \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}
+
+\section{Implantação a partir do pacote}\label{sec:privop}
+Os comandos abaixo são executados no Debian, como \texttt{vboxuser}, na pasta \texttt{\textasciitilde/console}. O pacote tem o \texttt{manage.py} na raiz.
+
+\begin{lstlisting}
+sha256sum console-n2.tgz                  # conferir com o valor da entrega
+mkdir -p ~/console && tar -xzf console-n2.tgz -C ~/console
+cd ~/console && python3 -m venv venv
+venv/bin/pip install -r requirements.txt  # versoes fixadas
+install -m 600 /dev/null console.env      # preencher as variaveis (Tabela abaixo)
+venv/bin/python manage.py check
+venv/bin/python manage.py migrate
+venv/bin/python manage.py migrate --database auditoria
+venv/bin/python manage.py createsuperuser # nome e senha escolhidos no ato
+venv/bin/python manage.py shell -c "from django.contrib.auth.models import User; \
+ from painel.models import PerfilUsuario as P; \
+ P.objects.update_or_create(user=User.objects.get(username='admin'), defaults={'funcao':'ADMIN'})"
+\end{lstlisting}
+
+Não há atribuição automática de perfil ao superusuário; por isso o primeiro Administrador é criado pelo \emph{shell}, como acima, e os demais usuários pela página de perfis. As variáveis de \texttt{console.env} são nomes e valores por ambiente, nunca versionados: \texttt{CONSOLE\_SECRET\_KEY}, \texttt{CONSOLE\_ALLOWED\_HOSTS}, \texttt{CONSOLE\_FTP\_HOST}, \texttt{CONSOLE\_FTP\_USUARIO}, \texttt{CONSOLE\_FTP\_SENHA}, \texttt{CONSOLE\_IMAP\_SENHA}, \texttt{CONSOLE\_LAB\_TOKEN}, \texttt{CONSOLE\_SSH\_HOST}, \texttt{CONSOLE\_SSH\_USUARIO}, \texttt{CONSOLE\_SSH\_CHAVE}, \texttt{CONSOLE\_KNOWN\_HOSTS}, \texttt{CONSOLE\_COOKIE\_SECURE}, \texttt{CONSOLE\_ATRAS\_DE\_PROXY}, \texttt{CONSOLE\_CSRF\_ORIGINS}, \texttt{CONSOLE\_DEBUG}, \texttt{CONSOLE\_LOGIN\_MAX\_FALHAS}, \texttt{CONSOLE\_LOGIN\_JANELA\_S}, \texttt{CONSOLE\_SESSAO\_OCIOSA\_MIN} e \texttt{CONSOLE\_SESSAO\_MAXIMA\_H}.
+
+O auxiliar de privilégios é instalado como \emph{root}, com a regra de \emph{sudo} validada por \texttt{visudo} antes de ser copiada:
+
+\begin{lstlisting}
+sudo install -o root -g root -m 0755 deploy/console-privop /usr/local/sbin/console-privop
+echo 'vboxuser ALL=(root) NOPASSWD: /usr/local/sbin/console-privop *' > /tmp/console-n2
+sudo visudo -cf /tmp/console-n2 && sudo install -o root -g root -m 0440 /tmp/console-n2 /etc/sudoers.d/console-n2
+sudo mkdir -p /var/lib/console-n2 && sudo chmod 700 /var/lib/console-n2
+\end{lstlisting}
+
+O serviço \texttt{console.service} roda como \texttt{vboxuser}, na pasta do console, com reinício automático em 3 s. Ele usa o servidor de desenvolvimento do Django (\texttt{runserver 0.0.0.0:8000}), adequado ao laboratório; um ambiente de produção exigiria um servidor de aplicação (por exemplo Gunicorn) atrás do Apache, com HTTPS. Situação da instalação do auxiliar e da regra de \emph{sudo}: \rvPrivop.
+
+\section{Atualização e retorno}
+A atualização usada em 16/12/2026 segue o Diagrama~\ref{d16-atualizacao}: o pacote novo é conferido por SHA-256 e testado em uma cópia separada (74 testes do console e 24 do auxiliar; na de 17/12/2026, 120 e 24, com um teste ignorado, EV-T30); só então se faz a cópia de segurança do console, a troca dos arquivos, a migração, o reinício e o teste de saúde (\texttt{GET /login/}). Os dados (bancos, \texttt{lab\_state.json} e \texttt{backup\_state.json}) não fazem parte do pacote e permanecem. Se algum passo falha, o roteiro restaura a cópia anterior automaticamente. Depois da remoção das regras antigas de \emph{sudo}, o reinício do \texttt{console.service} que esse roteiro fazia sem senha passa a exigir a senha de administrador. As migrações do projeto são aditivas, o que preserva a compatibilidade do banco ao voltar de versão.
+
+\diagrama{d16-atualizacao}{Procedimento de atualização com retorno}{0.9}{0.35}
+
+\section{Manual operacional}
+A Tabela~\ref{tab:diag} reúne os diagnósticos mais comuns. A terceira coluna indica onde olhar; \texttt{journalctl -u console} mostra o registro do próprio console.
+
+\begin{table}[htbp]\centering
+\caption{Diagnóstico de falhas frequentes}\label{tab:diag}
+\small
+\begin{tabularx}{\textwidth}{@{}X X X@{}}
+\toprule
+Sintoma & Causa provável & Verificação e ação \\ \midrule
+Serviço em \emph{Desconhecido} & \texttt{systemctl} não respondeu em 5 s & \texttt{systemctl status <serviço>} no Debian; não equivale a parado \\
+Ação privilegiada falha & Auxiliar ausente ou regra de \emph{sudo} fora do padrão & \texttt{ls -l /usr/local/\allowbreak sbin/\allowbreak console-privop}; \texttt{sudo -n -l} \\
+DNS recusa a alteração & Zona inválida & Mensagem do \texttt{named-checkzone} na página; a versão anterior segue ativa \\
+DHCP não entrega endereço & Kea parado ou interface errada & \texttt{journalctl -u kea-dhcp4-server}; conferir interface em \texttt{dhcp\_state.json} \\
+Backup marcado como não íntegro & Falha de SSH ou de \emph{hash} no destino & Testar \texttt{ssh vboxuser@192.168.100.20}; reenviar o pacote \\
+Laboratório sem agente & Agente parado ou \emph{token} diferente & Reiniciar o agente no Windows; conferir \texttt{CONSOLE\_LAB\_TOKEN} \\
+Muitas falhas de login (429) & Bloqueio por 5 falhas em 300 s & Aguardar a janela; conferir a trilha de autenticação \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}
+
+Para parar o console, \texttt{sudo systemctl stop console}; para consultar o estado, \texttt{systemctl status console}. Restaurar configuração de DNS ou DHCP é feito pelas páginas, escolhendo um \emph{snapshot}; a restauração de pacote de backup é do Administrador e confere o \emph{hash} antes. Se o SSH for parado por engano, o acesso é recuperado pelo console gráfico da máquina virtual no VirtualBox. Os testes se repetem com \texttt{manage.py test painel} (74 testes) e \texttt{python3 -m unittest deploy/test\_privop.py} (24 testes).
+
+\section{Itens temporários do ambiente de teste}
+Durante a validação existem, e devem ser removidos ao final, um encaminhamento de porta no VirtualBox (porta 2222 do computador físico para a 22 do Debian) e uma chave SSH do executor de testes (identificada por \texttt{console-n2-lab}) em \texttt{authorized\_keys}. Ambos contrariam a condição de acesso da N1 \cite{ifce-n1}.

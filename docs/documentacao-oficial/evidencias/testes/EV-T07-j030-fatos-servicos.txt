@@ -1,0 +1,99 @@
+# job: j030-fatos-servicos.sh
+# sha256: 66ADFC1A36D0
+# inicio: 2026-12-17 01:01:47
+# duracao: 3s
+# codigo: 0
+# ---
+== DNS: arquivos e zonas ==
+total 16
+drwxrwsr-x 2 vboxuser bind 4096 Dec 15 11:02 backups
+-rw-r--r-- 1 vboxuser bind  184 Dec 15 11:02 db.192.168.100
+-rw-r--r-- 1 vboxuser bind  286 Dec 15 11:02 db.empresa.test
+-rw-rw-r-- 1 vboxuser bind 1282 Dec 15 11:02 records_state.json
+1:zone "empresa.test" {
+2:    type master;
+3:    file "/etc/bind/zones/db.empresa.test";
+6:zone "100.168.192.in-addr.arpa" {
+7:    type master;
+8:    file "/etc/bind/zones/db.192.168.100";
+4:    listen-on { 127.0.0.1; 192.168.100.10; };
+5:    listen-on-v6 { none; };
+7:    allow-query { localhost; 192.168.100.0/24; };
+8:    allow-recursion { localhost; 192.168.100.0/24; };
+-- registros (records_state.json) --
+serial 2026121502
+  DIRETA ns1 A 192.168.100.10 
+  DIRETA console A 192.168.100.10 
+  DIRETA site A 192.168.100.10 
+  DIRETA correio A 192.168.100.10 
+  DIRETA @ MX correio.empresa.test. 10
+  DIRETA cliente A 192.168.100.20 
+  REVERSA 10 PTR console.empresa.test. 
+  REVERSA 20 PTR cliente.empresa.test. 
+-- consultas dig --
+dig console.empresa.test A => 192.168.100.10 
+dig site.empresa.test A => 192.168.100.10 
+dig empresa.test MX => 10 correio.empresa.test. 
+dig -x 192.168.100.10 => console.empresa.test. 
+dig -x 192.168.100.20 => cliente.empresa.test. 
+
+== DHCP: Kea ==
+{
+ "interface": "enp0s8",
+ "subnet": "192.168.100.0/24",
+ "pool_inicio": "192.168.100.100",
+ "pool_fim": "192.168.100.150",
+ "valid_lifetime": 3600,
+ "dns_server": "192.168.100.10",
+ "domain_name": "empresa.test",
+ "reservations": [
+  {
+   "mac": "08:00:27:4c:67:d2",
+   "ip": "192.168.100.20",
+   "hostname": "ubuntu-cliente"
+  }
+ ]
+}
+interfaces: {'interfaces': ['enp0s8']} | lease-db: memfile | lifetime: 3600 renew 900 rebind 1800
+subnet 192.168.100.0/24 | pools [{'pool': '192.168.100.100 - 192.168.100.150'}] | opcoes [{'name': 'domain-name-servers', 'data': '192.168.100.10'}, {'name': 'domain-name', 'data': 'empresa.test'}] | reservas 1
+-- cliente Ubuntu --
+UBUNTU-CLIENTE
+lo               UNKNOWN        127.0.0.1/8 
+enp0s3           UP             192.168.100.20/24 metric 100 
+01-dhcp-lab.yaml
+       DNS Servers: 192.168.100.10
+backup_n2_20261214_142650.tar.gz
+backup_n2_20261214_142650.tar.gz.sha256
+
+== BACKUP remoto ==
+{'remote_user': 'vboxuser', 'remote_host': '192.168.100.20', 'remote_dir': '/home/vboxuser/backups_n2'}
+  {'arquivo': 'backup_n2_20261214_142650.tar.gz', 'tamanho_kb': 7.9, 'sha256': 'abe69f376d543fdf596c560c0f031a5bb41b7639ceee557fa735e968e41ec8dd', 'integridade': 'Verificado (SHA-256 OK)'}
+-- crontab --
+no crontab for vboxuser
+-- conteudo do ultimo pacote (nomes, sem extrair) --
+/home/vboxuser/backups_n2/backup_n2_20261214_142650.tar.gz
+home/vboxuser/console/db.sqlite3
+home/vboxuser/console/lab_state.json
+etc/bind/
+etc/bind/zones/
+etc/bind/zones/records_state.json
+etc/bind/zones/db.192.168.100
+etc/bind/zones/db.empresa.test
+etc/bind/zones/backups/
+etc/bind/named.conf.options
+etc/bind/rndc.key
+etc/bind/named.conf
+etc/bind/named.conf.local
+etc/bind/named.conf.root-hints
+etc/kea/
+etc/kea/dhcp_state.json
+etc/kea/backups/
+etc/kea/backups/kea_snap_20261213_191834.json
+etc/kea/kea-dhcp4.conf
+backup_n2_20261214_142650.tar.gz: OK
+
+== VDI: laboratorio ==
+agent_url: http://10.0.2.2:9090 | base_vm: BASE-LINUX-v1 | token: (definido, 17 caracteres)
+  {'nome': 'lab-teste02', 'owner': 'admin', 'perfil': 'Leve (1 vCPU / 1024 MB)', 'vrde_port': 3391, 'expira_em': '2026-12-15 11:54', 'estado': None}
+agente em 10.0.2.2:9090 -> HTTP 200 {"ok": true, "msg": "Agente VirtualBox N2 ativo.", "host_metrics": {"cpu_pct": 13.0, "ram_used_gb": 12.8, "ram_total_gb": 15.4, "ram_pct": 82.0, "disk_free_gb": 124.7, "disk_total_gb": 475.9}}
+__COD__=0

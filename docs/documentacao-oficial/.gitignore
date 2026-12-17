@@ -1,0 +1,18 @@
+# Temporários da compilação LaTeX
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.xdv
+*.fls
+*.fdb_latexmk
+*.idx
+*.ind
+*.ilg
+*.out
+*.synctex.gz
+main.pdf
+abntex2-local/

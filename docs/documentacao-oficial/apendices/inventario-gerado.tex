@@ -1,0 +1,71 @@
+{\scriptsize
+\begin{longtable}{@{}l l p{9.2cm} l@{}}
+\caption{Inventário de evidências}\label{tab:inventario}\\
+\toprule
+ID & Classe & Descrição & Data \\ \midrule \endfirsthead
+\toprule ID & Classe & Descrição & Data \\ \midrule \endhead
+\bottomrule \endlastfoot
+EV-H01 & histórica & DEB, /dashboard/ (abrir o painel): CPU 27,5\%, RAM 1,7/3,8 GB, disco 7,1/13,9 GB, HTTP 200 em 2,52 ms & 2026-12-15 \\
+EV-H02 & histórica & DEB, /servicos/ (abrir a página): cinco serviços monitorados, todos active & 2026-12-15 \\
+EV-H03 & histórica & DEB, /arquivos/ (abrir a página): quatro arquivos com tamanho e SHA-256 & 2026-12-15 \\
+EV-H04 & histórica & DEB, /dns/ (abrir a página): oito registros, serial 2026121301 & 2026-12-15 \\
+EV-H05 & histórica & DEB, /dns/ (rolar a página): formulários de registro e de dig; snapshots (0) & 2026-12-15 \\
+EV-H06 & histórica & DEB, /dns/ (consultar site.empresa.test tipo A): NOERROR, 192.168.100.10 & 2026-12-15 \\
+EV-H07 & histórica & DEB, /dhcp/ (abrir a página): pool .100 a .150, 3600 s, uma reserva; concessões (0) & 2026-12-15 \\
+EV-H08 & histórica & DEB, /dhcp/ (rolar a página): um snapshot de configuração disponível & 2026-12-15 \\
+EV-H09 & histórica & DEB, /lab/ (abrir a página): agente conectado, nenhuma VM, token mascarado & 2026-12-15 \\
+EV-H10 & histórica & DEB, /backup/ (abrir a página): backup de 14/12, 7,9 KB, "Verificado (SHA-256 OK)" & 2026-12-15 \\
+EV-H11 & histórica & DEB, /email/ (abrir a página): duas mensagens na entrada e duas na saída & 2026-12-15 \\
+EV-H12 & histórica & DEB, /ssh/ (abrir a página): campo de comando e formulário de hostname & 2026-12-15 \\
+EV-H13 & histórica & DEB, /ssh/ (uptime; hostname; ip -4 -br addr): "Comando bloqueado por motivos de segurança" (falso positivo de dd) & 2026-12-15 \\
+EV-H14 & histórica & DEB, /ssh/ (uptime; hostname): uptime e DEBIAN-SERVIDOR & 2026-12-15 \\
+EV-H15 & histórica & DEB, /logs/ (fonte syslog): Kea recebe DHCPREQUEST de 192.168.100.20 e aloca por 3600 s & 2026-12-15 \\
+EV-H16 & histórica & DEB, /perfis/ (abrir a página): admin, aluno (Operador), leitor (Leitor) & 2026-12-15 \\
+EV-H17 & histórica & DEB, /ssh/ (systemctl is-active dos oito serviços): oito active & 2026-12-15 \\
+EV-H18 & histórica & DEB, /ssh/ (named-checkconf, consultas ao BIND): configuração OK; site, cliente, MX e PTR corretos & 2026-12-15 \\
+EV-H19 & histórica & UBU (ip, resolvectl, getent, ping): 192.168.100.20/24, DNS 192.168.100.10, ping sem perda (média 0,797 ms) & 2026-12-15 \\
+EV-H20 & histórica & UBU (resolvectl query de cliente e correio): respostas "via protocol DNS"; mostra a linha de /etc/hosts & 2026-12-15 \\
+EV-H21 & histórica & UBU (ip -4 a, rota): endereço dynamic, validade 3385 s, rota proto dhcp & 2026-12-15 \\
+EV-H22 & histórica & DEB, /lab/ (criar lab-teste02, perfil Leve, 60 min): "VM lab-teste02 clonada (1 vCPU, 1024 MB, RDP :3391)", estado... & 2026-12-15 \\
+EV-H23 & histórica & DEB, /ssh/ (script do Django com login forçado): admin 200 em /perfis/; aluno e leitor redirecionados para /dashboard/ & 2026-12-15 \\
+EV-H24 & histórica & DEB, /dns/ (criar demo-n2 A 192.168.100.55): "Registo 'demo-n2' (A) criado. Zonas aplicadas (Serial 2026121501)" & 2026-12-15 \\
+EV-H25 & histórica & UBU (consultar demo-n2 e inexistente): 192.168.100.55 e "not found" & 2026-12-15 \\
+EV-H26 & histórica & DEB, /dns/ (restaurar snapshot): diálogo "Restaurar este snapshot? A zona atual será substituída." & 2026-12-15 \\
+EV-H27 & histórica & DEB, /dns/ (confirmar): "Snapshot ... restaurado! Zonas aplicadas (Serial 2026121502)", oito registros & 2026-12-15 \\
+EV-H28 & histórica & DEB, /ssh/ (dig demo-n2.empresa.test): status: NXDOMAIN, flag aa & 2026-12-15 \\
+EV-H29 & histórica & DEB (inventário do sistema): Debian 13, kernel 6.12.105, 3 vCPU, 3921 MB, disco 14 GB & 2026-12-15 \\
+EV-H30 & histórica & DEB (versões dos pacotes): BIND 9.20.30, Kea 2.6.3, Apache 2.4.68, Postfix 3.10.13, Dovecot 2.4.1, vsftpd 3.0.5 & 2026-12-15 \\
+EV-H31 & histórica & UBU (inventário do sistema): Ubuntu 26.04, kernel 7.0.0-34, 4 vCPU, 3398 MB & 2026-12-15 \\
+EV-H32 & histórica & DEB (named.conf.options, ss -tln): BIND restrito à rede lab; portas em escuta & 2026-12-15 \\
+EV-T01 & teste (versão final) & FTP com SHA-256, publicação Apache, download, exclusão, SMTP/IMAP/Enviados, recusas & 2026-12-16 \\
+EV-T02 & teste (versão final) & Trilha do envio de e-mail sem corpo nem assunto & 2026-12-16 \\
+EV-T03 & teste (versão final) & Rotas sem login, matriz por perfil, T-AUD, triggers, segredos, login, sessão, CSRF, cabeçalhos & 2026-12-16 \\
+EV-T04 & teste (versão final) & Visibilidade da trilha do Operador; cookie CSRF & 2026-12-16 \\
+EV-T05 & teste (versão final) & 74 testes do console e 24 do auxiliar em cópia isolada; troca do código; migração; teste de saúde & 2026-12-16 \\
+EV-T06 & teste (versão final) & Estado do console no Debian: unidade systemd, arquivos, usuários e perfis, estado de backup e laboratório & 2026-12-16 \\
+EV-T07 & teste (versão final) & Coleta de estado: zonas e consultas dig do BIND, configuração do Kea, rede do Ubuntu, pacote de backup de 14/12... & 2026-12-17 \\
+EV-T08 & teste (versão final) & Inventário de sudoers, sshd, vsftpd, Postfix, Dovecot, portas e firewall; instalação do auxiliar console-privop... & 2026-12-17 \\
+EV-T09 & teste (versão final) & Backup remoto: criação, SHA-256, restauração, arquivo adulterado, agendamento, retenção, carga de 1, 10 e 50 MB,... & 2026-12-17 \\
+EV-T10 & teste (versão final) & Controle de serviços por perfil, defeitos de FTP e Apache, SSH (chave, identidade, operações, MaxAuthTries,... & 2026-12-17 \\
+EV-T11 & teste (versão final) & Repetição da verificação de known\_hosts do console com o critério corrigido; 2 OK & 2026-12-17 \\
+EV-T12 & teste (versão final) & Remoção das regras antigas de sudo sem senha do vboxuser, com cópia de segurança; conferência: só o auxiliar segue... & 2026-12-17 \\
+EV-T13 & teste (versão final) & Conferência do sudo mínimo como vboxuser: uma regra sem senha, nove recusas, auxiliar ativo; 12 OK & 2026-12-17 \\
+EV-T14 & teste (versão final) & Repetição do j021 sem as regras antigas de sudo: serviços, SSH, MaxAuthTries e hostname; 57 OK, 1 falha de critério & 2026-12-17 \\
+EV-T15 & teste (versão final) & Repetição do j020 sem as regras antigas de sudo: backup, restauração, agendamento, retenção e carga de 1 a 50 MB;... & 2026-12-17 \\
+EV-T16 & teste (versão final) & Reconhecimento somente de leitura: rede do Ubuntu, resolvedor, ferramentas de DNS, arquivo de concessão do cliente... & 2026-12-17 \\
+EV-T17 & teste (versão final) & Eventos DHCP do Kea desde 15/12 (pacotes recebidos e concessões) e estado do cliente & 2026-12-17 \\
+EV-T18 & teste (versão final) & Consultas DNS feitas no Ubuntu: direto ao BIND, pelo resolvedor do sistema, getent, TCP, NXDOMAIN e transferência... & 2026-12-17 \\
+EV-T19 & teste (versão final) & Registro criado pela tela, consultado do Ubuntu e removido pela tela; auditoria e serviços; 17 OK & 2026-12-17 \\
+EV-T20 & teste (versão final) & Eventos DHCP depois da renovação do Ubuntu às 01:46:02 & 2026-12-17 \\
+EV-T21 & teste (versão final) & Kea e journal do Ubuntu entre 01:10 e 01:35, quando a renovação das 01:15 não apareceu & 2026-12-17 \\
+EV-T22 & teste (versão final) & Conferência, somente leitura, do backup que o cron executou de verdade às 02:00: log do cron, registro do console,... & 2026-12-17 \\
+EV-T23 & teste (versão final) & Primeira alteração de reserva DHCP pela tela: falha com PermissionError em dhcp\_state.json, que pertencia ao root & 2026-12-17 \\
+EV-T24 & teste (versão final) & Reserva adicionada, alterada, recusada (IP da reserva do Ubuntu, IP na faixa, reserva inexistente) e removida pela... & 2026-12-17 \\
+EV-T25 & teste (versão final) & Conexão do Debian ao desktop remoto da lab-teste02 (10.0.2.2:3391) por túnel SSH aberto pelo Ubuntu; a VM segue... & 2026-12-17 \\
+EV-T26 & teste (versão final) & Tela do laboratório com capacidade medida e instruções de acesso; consumo por VM vazio com o agente que usava as... & 2026-12-17 \\
+EV-T27 & teste (versão final) & Linhas da concessão dinâmica 192.168.100.100 no arquivo do Kea (validade positiva e linha de fechamento a cada 15... & 2026-12-17 \\
+EV-T28 & teste (versão final) & Criação da VM lab-n2v7 pela tela: estados clonando e disponível em 44,9 s, identidade gravada, reserva de capacidade & 2026-12-17 \\
+EV-T29 & teste (versão final) & Admissão do laboratório contra o estado real: quatro recusas e um aceite, sem alterar o lab\_state.json & 2026-12-17 \\
+EV-T30 & teste (versão final) & Cópia separada com 120 testes do console e 24 do auxiliar; troca do código; estado e agendamento do backup intactos & 2026-12-17 \\
+EV-T31 & teste (versão final) & Diagnóstico do defeito de EV-T23: dhcp\_state.json de dono root, kea-dhcp4.conf com a reserva nova e snapshot do... & 2026-12-17 \\
+\end{longtable}}

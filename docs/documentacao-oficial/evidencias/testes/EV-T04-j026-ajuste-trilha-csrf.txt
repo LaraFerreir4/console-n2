@@ -1,0 +1,22 @@
+# job: j026-ajuste-trilha-csrf.sh
+# sha256: 2A3C1E36D50C
+# inicio: 2026-12-16 11:46:03
+# duracao: 1s
+# codigo: 0
+# ---
+
+
+== A. Operador nao ve linhas de outros usuarios na trilha ==
+[OK]      evento de referencia do admin encontrado (id 101)
+[OK]      Admin enxerga a linha pelo id de correlacao 850c2ecf
+[OK]      Operador procurando o mesmo id nao encontra a linha
+[OK]      Operador com ?usuario=admin continua so com as proprias linhas
+[OK]      CSV do Operador: todas as 60 linhas sao dele
+
+== B. Cookie CSRF na tela de login (visitante) ==
+[OK]      cookie csrftoken emitido com SameSite=Lax, HttpOnly=False
+[OK]      login sem token CSRF recusado (403)
+
+== RESUMO ==
+conferencias OK: 7   FALHAS: 0
+__COD__=0

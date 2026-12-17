@@ -1,0 +1,65 @@
+# job: j023-arquivos-email.sh
+# sha256: D3D7FA4FFAE9
+# inicio: 2026-12-16 11:41:30
+# duracao: 7s
+# codigo: 0
+# ---
+
+
+== 1. Configuracao do FTP e do Apache (somente leitura) ==
+[OK]      conta FTP configurada fora do codigo (usuario aluno)
+[OK]      diretorio publicado existe: /srv/portal/arquivos
+[OK]      Apache serve /arquivos/ (HTTP 200)
+[OK]      tela de arquivos abre para o Operador
+
+== 2. Upload pelo painel: FTP, SHA-256 de ponta a ponta, publicacao no Apache ==
+          ["Arquivo 'teste_n2_f39e11.txt' enviado via FTP e validado via sha256sum!"]
+[OK]      upload aceito e validado por sha256sum -> ["Arquivo 'teste_n2_f39e11.txt' enviado via FTP e validado via sha256sum!"]
+[OK]      arquivo no disco do servidor (/srv/portal/arquivos)
+[OK]      SHA-256 origem = disco -> ba1cb06635e615be
+[OK]      publicado automaticamente no Apache (GET /arquivos/teste_n2_f39e11.txt = 200)
+[OK]      hash lido pelo Apache = hash enviado
+[OK]      trilha: upload registrado
+          arquivo teste_n2_f39e11.txt | sha256 ba1cb06635e615be00f716d23cda3126272282367ab7a18eb7d9a2424f0fc7c1
+
+== 3. Verificar hash, download e listagem ==
+[OK]      verificar hash (disco x FTP) confirma -> ["Integridade sha256sum confirmada para 'teste_n2_f39e11.txt'."]
+[OK]      download pelo FTP devolve o mesmo conteudo
+[OK]      Leitor ve a listagem com o arquivo e o SHA-256
+
+== 4. Recusas: perfil, nome, tipo, tamanho ==
+[OK]      Leitor nao envia arquivo -> ["Permissão negada: O perfil 'Leitor' não pode enviar arquivos."]
+[OK]      Leitor nao exclui arquivo -> ["Permissão negada: O perfil 'Leitor' não pode excluir arquivos."]
+[OK]      nomes e tipos fora da regra recusados (.sh, ;, .php, sem extensao) -> []
+[OK]      acima de 20 MB recusado -> ['Arquivo acima do limite de 20 MB.']
+[OK]      exclusao com caminho relativo nao sai do diretorio (/etc/passwd intacto)
+[OK]      recusas registradas na trilha (negado)
+
+== 5. Exclusao pelo painel (so o arquivo de teste) e despublicacao ==
+[OK]      exclusao pelo FTP -> ["Arquivo 'teste_n2_f39e11.txt' excluído via FTP."]
+[OK]      arquivo saiu do disco
+[OK]      Apache deixa de servir (HTTP 404)
+
+== 6. E-mail pelo painel: SMTP, IMAP, caixa de entrada e de saida ==
+          ['E-mail enviado de aluno@empresa.test para aluno@empresa.test!']
+[OK]      envio aceito pelo SMTP e copia salva em Enviados -> ['E-mail enviado de aluno@empresa.test para aluno@empresa.test!']
+[OK]      mensagem entregue na caixa de entrada (IMAP) -> ['Teste N2 f39e11', 'Teste N2 3c735f', 'fasd']
+[OK]      copia na caixa de saida (Enviados) -> ['Teste N2 f39e11', 'Teste N2 3c735f', 'fasd']
+[OK]      remetente e destinatario corretos -> {'remetente': 'aluno@empresa.test', 'destinatario': 'aluno@empresa.test', 'assunto': 'Teste N2 f39e11', 'data': 'Qua, 16 dez 2026 11:41'}
+[OK]      data legivel (formato do painel) -> Qua, 16 dez 2026 11:41
+[FALHA]   trilha registra o envio SEM o corpo da mensagem
+
+== 7. E-mail: perfis e entradas invalidas ==
+[OK]      Leitor nao envia e-mail -> ["Permissão negada: O perfil 'Leitor' não pode enviar e-mails."]
+[OK]      destinatarios com lista, cabecalho injetado ou formato invalido recusados
+[OK]      quebra de linha no assunto neutralizada (sem cabecalho Bcc injetado) -> ['Linha1  Bcc: x@y.z', 'Teste N2 f39e11']
+
+== 8. Servicos de apoio ==
+[OK]      vsftpd ativo
+[OK]      postfix ativo
+[OK]      dovecot ativo
+[OK]      apache2 ativo
+
+== RESUMO ==
+conferencias OK: 34   FALHAS: 1
+__COD__=0

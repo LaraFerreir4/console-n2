@@ -1,0 +1,101 @@
+# job: j045-dhcp-lacuna-0115.sh
+# sha256: 9B320363E133
+# inicio: 2026-12-17 01:50:55
+# duracao: 2s
+# codigo: 0
+# ---
+== Debian: Kea entre 01:10 e 01:32 (sem as linhas de pacotes enviados) ==
+2026-12-17 01:12:05 INFO COMMAND_RECEIVED Received command 'shutdown'
+Dec 17 01:12:05 DEBIAN-SERVIDOR systemd[1]: Stopping kea-dhcp4-server.service - Kea IPv4 DHCP daemon...
+2026-12-17 01:12:05 INFO DHCP4_SHUTDOWN server shutdown
+Dec 17 01:12:05 DEBIAN-SERVIDOR systemd[1]: kea-dhcp4-server.service: Deactivated successfully.
+Dec 17 01:12:05 DEBIAN-SERVIDOR systemd[1]: Stopped kea-dhcp4-server.service - Kea IPv4 DHCP daemon.
+Dec 17 01:12:05 DEBIAN-SERVIDOR systemd[1]: kea-dhcp4-server.service: Consumed 1.771s CPU time, 20.5M memory peak.
+Dec 17 01:12:05 DEBIAN-SERVIDOR systemd[1]: Started kea-dhcp4-server.service - Kea IPv4 DHCP daemon.
+Dec 17 01:12:05 DEBIAN-SERVIDOR (ea-dhcp4)[7247]: kea-dhcp4-server.service: ConfigurationDirectory 'kea' already exists but the mode is different. (File system: 775 ConfigurationDirectoryMode: 755)
+2026-12-17 01:12:05 INFO DHCP4_STARTING Kea DHCPv4 server version 2.6.3 (stable) starting
+2026-12-17 01:12:05 INFO COMMAND_RECEIVED Received command 'config-set'
+2026-12-17 01:12:05 INFO HOSTS_BACKENDS_REGISTERED the following host backend types are available: mysql postgresql
+2026-12-17 01:12:05 WARN DHCPSRV_MT_DISABLED_QUEUE_CONTROL disabling dhcp queue control when multi-threading is enabled.
+2026-12-17 01:12:05 WARN DHCP4_RESERVATIONS_LOOKUP_FIRST_ENABLED Multi-threading is enabled and host reservations lookup is always performed first.
+2026-12-17 01:12:05 INFO DHCPSRV_CFGMGR_NEW_SUBNET4 a new subnet has been added to configuration: 192.168.100.0/24 with params: t1=900, t2=1800, valid-lifetime=3600
+2026-12-17 01:12:05 INFO DHCPSRV_CFGMGR_SOCKET_TYPE_SELECT using socket type raw
+2026-12-17 01:12:05 INFO DHCPSRV_CFGMGR_ADD_IFACE listening on interface enp0s8
+2026-12-17 01:12:05 INFO DHCPSRV_CFGMGR_SOCKET_TYPE_DEFAULT "dhcp-socket-type" not specified , using default socket type raw
+2026-12-17 01:12:05 INFO DHCP4_CONFIG_COMPLETE DHCPv4 server has completed configuration: added IPv4 subnets: 1; DDNS: disabled
+2026-12-17 01:12:05 INFO DHCPSRV_MEMFILE_DB opening memory file lease database: name=/var/lib/kea/kea-leases4.csv persist=true type=memfile universe=4
+2026-12-17 01:12:05 INFO DHCPSRV_MEMFILE_LEASE_FILE_LOAD loading leases from file /var/lib/kea/kea-leases4.csv.2
+2026-12-17 01:12:05 INFO DHCPSRV_MEMFILE_LEASE_FILE_LOAD loading leases from file /var/lib/kea/kea-leases4.csv
+2026-12-17 01:12:05 INFO DHCPSRV_MEMFILE_EXTRACT_EXTENDED_INFO4 extracting extended info saw 1 leases, extended info sanity checks modified 0 / updated 0 leases and 0 leases have relay or remote id
+2026-12-17 01:12:05 INFO DHCPSRV_MEMFILE_LFC_SETUP setting up the Lease File Cleanup interval to 3600 sec
+2026-12-17 01:12:05 INFO DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 192.168.100.0/24
+2026-12-17 01:12:05 WARN DHCP4_MULTI_THREADING_INFO enabled: yes, number of threads: 3, queue size: 64
+2026-12-17 01:12:05 INFO DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+2026-12-17 01:22:17 INFO DHCP4_PACKET_RECEIVED [hwtype=1 08:00:27:7d:7e:fc], tid=0x4fd23eec: DHCPREQUEST (type 3) received from 192.168.100.100 to 192.168.100.10 on interface enp0s8
+2026-12-17 01:22:17 INFO DHCP4_LEASE_ALLOC [hwtype=1 08:00:27:7d:7e:fc], tid=0x4fd23eec: lease 192.168.100.100 has been allocated for 3600 seconds
+2026-12-17 01:31:01 INFO DHCP4_PACKET_RECEIVED [hwtype=1 08:00:27:4c:67:d2], tid=0x5b0efb6f: DHCPDISCOVER (type 1) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-17 01:31:01 INFO DHCP4_LEASE_OFFER [hwtype=1 08:00:27:4c:67:d2], tid=0x5b0efb6f: lease 192.168.100.20 will be offered
+2026-12-17 01:31:01 INFO DHCP4_PACKET_RECEIVED [hwtype=1 08:00:27:4c:67:d2], tid=0x5b0efb6f: DHCPREQUEST (type 3) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-17 01:31:01 INFO DHCP4_LEASE_ALLOC [hwtype=1 08:00:27:4c:67:d2], tid=0x5b0efb6f: lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-17 01:31:07 INFO COMMAND_RECEIVED Received command 'shutdown'
+Dec 17 01:31:07 DEBIAN-SERVIDOR systemd[1]: Stopping kea-dhcp4-server.service - Kea IPv4 DHCP daemon...
+2026-12-17 01:31:07 INFO DHCP4_SHUTDOWN server shutdown
+Dec 17 01:31:07 DEBIAN-SERVIDOR systemd[1]: kea-dhcp4-server.service: Deactivated successfully.
+Dec 17 01:31:07 DEBIAN-SERVIDOR systemd[1]: Stopped kea-dhcp4-server.service - Kea IPv4 DHCP daemon.
+Dec 17 01:31:07 DEBIAN-SERVIDOR systemd[1]: Started kea-dhcp4-server.service - Kea IPv4 DHCP daemon.
+Dec 17 01:31:08 DEBIAN-SERVIDOR (ea-dhcp4)[9478]: kea-dhcp4-server.service: ConfigurationDirectory 'kea' already exists but the mode is different. (File system: 775 ConfigurationDirectoryMode: 755)
+2026-12-17 01:31:08 INFO DHCP4_STARTING Kea DHCPv4 server version 2.6.3 (stable) starting
+2026-12-17 01:31:08 INFO COMMAND_RECEIVED Received command 'config-set'
+2026-12-17 01:31:08 INFO HOSTS_BACKENDS_REGISTERED the following host backend types are available: mysql postgresql
+2026-12-17 01:31:08 WARN DHCPSRV_MT_DISABLED_QUEUE_CONTROL disabling dhcp queue control when multi-threading is enabled.
+2026-12-17 01:31:08 WARN DHCP4_RESERVATIONS_LOOKUP_FIRST_ENABLED Multi-threading is enabled and host reservations lookup is always performed first.
+2026-12-17 01:31:08 INFO DHCPSRV_CFGMGR_NEW_SUBNET4 a new subnet has been added to configuration: 192.168.100.0/24 with params: t1=900, t2=1800, valid-lifetime=3600
+2026-12-17 01:31:08 INFO DHCPSRV_CFGMGR_SOCKET_TYPE_SELECT using socket type raw
+2026-12-17 01:31:08 INFO DHCPSRV_CFGMGR_ADD_IFACE listening on interface enp0s8
+2026-12-17 01:31:08 INFO DHCPSRV_CFGMGR_SOCKET_TYPE_DEFAULT "dhcp-socket-type" not specified , using default socket type raw
+2026-12-17 01:31:08 INFO DHCP4_CONFIG_COMPLETE DHCPv4 server has completed configuration: added IPv4 subnets: 1; DDNS: disabled
+2026-12-17 01:31:08 INFO DHCPSRV_MEMFILE_DB opening memory file lease database: name=/var/lib/kea/kea-leases4.csv persist=true type=memfile universe=4
+2026-12-17 01:31:08 INFO DHCPSRV_MEMFILE_LEASE_FILE_LOAD loading leases from file /var/lib/kea/kea-leases4.csv.2
+2026-12-17 01:31:08 INFO DHCPSRV_MEMFILE_LEASE_FILE_LOAD loading leases from file /var/lib/kea/kea-leases4.csv
+2026-12-17 01:31:08 INFO DHCPSRV_MEMFILE_EXTRACT_EXTENDED_INFO4 extracting extended info saw 1 leases, extended info sanity checks modified 0 / updated 0 leases and 0 leases have relay or remote id
+2026-12-17 01:31:08 INFO DHCPSRV_MEMFILE_LFC_SETUP setting up the Lease File Cleanup interval to 3600 sec
+2026-12-17 01:31:08 INFO DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 192.168.100.0/24
+2026-12-17 01:31:08 WARN DHCP4_MULTI_THREADING_INFO enabled: yes, number of threads: 3, queue size: 64
+2026-12-17 01:31:08 INFO DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+
+== Debian: mensagens do kernel sobre a interface interna, 01:00 a 01:35 ==
+(fim do trecho do kernel)
+
+== Ubuntu ==
+agora: 2026-12-17 01:50:48   ligado desde: 2026-12-16 20:27:37
+networkd iniciado em: Thu Dec 17 01:31:05 2026
+-- journal entre 01:00 e 01:35 (networkd, interface, relogio, suspensao) --
+Dec 17 01:06:37 UBUNTU-CLIENTE kernel: Modules linked in: isofs snd_seq_dummy snd_hrtimer qrtr vboxsf intel_rapl_msr intel_rapl_common snd_intel8x0 snd_ac97_codec ac97_bus snd_pcm snd_seq_midi snd_seq
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: systemd-networkd.service: Watchdog timeout (limit 3min)!
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: systemd-networkd.service: Killing process 8306 (systemd-network) with signal SIGABRT.
+Dec 17 01:31:05 UBUNTU-CLIENTE kernel: Modules linked in: isofs snd_seq_dummy snd_hrtimer qrtr vboxsf intel_rapl_msr intel_rapl_common snd_intel8x0 snd_ac97_codec ac97_bus snd_pcm snd_seq_midi snd_seq
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: Stopping systemd-networkd-persistent-storage.service - Enable Persistent Storage in systemd-networkd...
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: systemd-networkd.service: Main process exited, code=dumped, status=6/ABRT
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: systemd-networkd.service: Failed with result 'watchdog'.
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: systemd-networkd.service: Scheduled restart job, restart counter is at 4.
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: Starting systemd-networkd.service - Network Management...
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd-networkd[11485]: lo: Link UP
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd-networkd[11485]: lo: Gained carrier
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd-networkd[11485]: enp0s3: Link UP
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd-networkd[11485]: enp0s3: Gained carrier
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd-networkd[11485]: enp0s3: Gained IPv6LL
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: Started systemd-networkd.service - Network Management.
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd-networkd[11485]: enp0s3: Configuring with /run/systemd/network/10-netplan-enp0s3.network.
+Dec 17 01:31:05 UBUNTU-CLIENTE avahi-daemon[799]: Withdrawing address record for 192.168.100.20 on enp0s3.
+Dec 17 01:31:05 UBUNTU-CLIENTE avahi-daemon[799]: Leaving mDNS multicast group on interface enp0s3.IPv4 with address 192.168.100.20.
+Dec 17 01:31:05 UBUNTU-CLIENTE avahi-daemon[799]: Interface enp0s3.IPv4 no longer relevant for mDNS.
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: systemd-networkd-persistent-storage.service: Deactivated successfully.
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: Starting systemd-networkd-persistent-storage.service - Enable Persistent Storage in systemd-networkd...
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd-networkd[11485]: enp0s3: DHCPv4 address 192.168.100.20/24 acquired from 192.168.100.10
+Dec 17 01:31:05 UBUNTU-CLIENTE avahi-daemon[799]: Joining mDNS multicast group on interface enp0s3.IPv4 with address 192.168.100.20.
+Dec 17 01:31:05 UBUNTU-CLIENTE dbus-daemon[806]: [system] Activating via systemd: service name='org.freedesktop.hostname1' unit='dbus-org.freedesktop.hostname1.service' requested by ':1.249' (uid=998 
+Dec 17 01:31:05 UBUNTU-CLIENTE avahi-daemon[799]: New relevant interface enp0s3.IPv4 for mDNS.
+Dec 17 01:31:05 UBUNTU-CLIENTE avahi-daemon[799]: Registering new address record for 192.168.100.20 on enp0s3.IPv4.
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd[1]: Finished systemd-networkd-persistent-storage.service - Enable Persistent Storage in systemd-networkd.
+(fim do journal do Ubuntu)
+__COD__=0

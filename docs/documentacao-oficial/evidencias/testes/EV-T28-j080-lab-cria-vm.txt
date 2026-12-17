@@ -1,0 +1,23 @@
+# job: j080-lab-cria-vm-n2v7.sh
+# sha256: BAC384223A1B
+# inicio: 2026-12-17 10:05:11
+# duracao: 49s
+# codigo: 0
+# ---
+== inicio 2026-12-17 10:04:38 ==
+
+VMs no anfitriao antes: [('DEBIAN-SERVIDOR', 'running'), ('UBUNTU-CLIENTE', 'running'), ('BASE-LINUX-v1', 'poweroff'), ('lab-teste02', 'running')]
+reservado antes (vCPU, MB): (1, 1024) | limites: {'vms_total': 4, 'vms_usuario': 2, 'ram_mb': 3072, 'vcpus': 4, 'ram_mb_usuario': 2048, 'vcpus_usuario': 2, 'margem_ram_mb': 1024}
+host antes: {'cpu_pct': 29.0, 'ram_used_gb': 12.9, 'ram_total_gb': 15.4, 'ram_pct': 84.0, 'disk_free_gb': 123.2}
+POST criar_vm -> HTTP 302 (/lab/) em 0.1 s
+   mensagem: Solicitacao aceita: Capacidade reservada para lab-n2v7. A clonagem segue em segundo plano; acompanhe o estado na tabela.
+  [  0.1 s] estado da instancia: clonando
+  [ 44.9 s] estado da instancia: disponivel
+sequencia de estados vista: clonando -> disponivel
+alocacao: {'nome': 'lab-n2v7', 'owner': 'admin', 'perfil': 'Leve (1 vCPU / 1024 MB)', 'cpus': 1, 'ram': 1024, 'vrde_port': 3392, 'estado': 'disponivel', 'reserva_ativa': True, 'identidade_gravada': True, 'expira_em': '2026-12-17 10:34'}
+identidade enviada ao agente: {'hostname': 'lab-n2v7', 'instance_id': '3b513a38-10c7-4577-945c-4693f0f260ba'}
+tarefa: {'tipo': 'criar', 'estado': 'disponivel', 'inicio': '2026-12-17 10:04:40', 'fim': '2026-12-17 10:05:24', 'msg': 'VM lab-n2v7 clonada (1 vCPU, 1024 MB, RDP :3392).'}
+VMs no anfitriao depois: [('DEBIAN-SERVIDOR', 'running'), ('UBUNTU-CLIENTE', 'running'), ('BASE-LINUX-v1', 'poweroff'), ('lab-teste02', 'running'), ('lab-n2v7', 'poweroff')]
+reservado depois (vCPU, MB): (2, 2048)
+FIM
+__COD__=0

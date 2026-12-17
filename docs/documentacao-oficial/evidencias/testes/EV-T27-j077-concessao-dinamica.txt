@@ -1,0 +1,38 @@
+# job: j077-concessao-dinamica-100.sh
+# sha256: 26F1C74E7F65
+# inicio: 2026-12-17 09:57:04
+# duracao: 1s
+# codigo: 0
+# ---
+== inicio 2026-12-17 09:56:31 ==
+
+  192.168.100.100 valid_lifetime=3600 expire=1797512445 (10:00:45) state=0 hostname=ubuntu-cliente
+  192.168.100.100 valid_lifetime=0 expire=1797508845 (09:00:45) state=0 hostname=ubuntu-cliente
+  192.168.100.100 valid_lifetime=3600 expire=1797513345 (10:15:45) state=0 hostname=ubuntu-cliente
+  192.168.100.100 valid_lifetime=0 expire=1797509745 (09:15:45) state=0 hostname=ubuntu-cliente
+  192.168.100.100 valid_lifetime=3600 expire=1797514244 (10:30:44) state=0 hostname=ubuntu-cliente
+  192.168.100.100 valid_lifetime=0 expire=1797510644 (09:30:44) state=0 hostname=ubuntu-cliente
+  192.168.100.100 valid_lifetime=3600 expire=1797515145 (10:45:45) state=0 hostname=ubuntu-cliente
+  192.168.100.100 valid_lifetime=0 expire=1797511545 (09:45:45) state=0 hostname=ubuntu-cliente
+-- eventos do Kea para o MAC 08:00:27:7d:7e:fc desde 09:00 --
+
+Dec 17 09:00:45 DHCP4_QUERY_LABEL 
+Dec 17 09:00:45 DHCP4_PACKET_RECEIVED 
+Dec 17 09:00:45 DHCP4_LEASE_ALLOC 
+Dec 17 09:00:45 DHCP4_PACKET_SEND 
+Dec 17 09:15:45 DHCP4_QUERY_LABEL 
+Dec 17 09:15:45 DHCP4_PACKET_RECEIVED 
+Dec 17 09:15:45 DHCP4_LEASE_ALLOC 
+Dec 17 09:15:45 DHCP4_PACKET_SEND 
+Dec 17 09:30:44 DHCP4_QUERY_LABEL 
+Dec 17 09:30:44 DHCP4_PACKET_RECEIVED 
+Dec 17 09:30:44 DHCP4_LEASE_ALLOC 
+Dec 17 09:30:44 DHCP4_PACKET_SEND 
+Dec 17 09:45:45 DHCP4_QUERY_LABEL 
+Dec 17 09:45:45 DHCP4_PACKET_RECEIVED 
+Dec 17 09:45:45 DHCP4_LEASE_ALLOC 
+Dec 17 09:45:45 DHCP4_PACKET_SEND
+-- eventos de liberacao/recusa de qualquer cliente hoje --
+(fim da lista de liberacoes)
+FIM
+__COD__=0

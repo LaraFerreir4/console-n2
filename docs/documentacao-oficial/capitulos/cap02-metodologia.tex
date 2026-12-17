@@ -1,0 +1,63 @@
+\chapter{Metodologia e evolução do projeto}\label{cap:metodo}
+
+\section{Abordagem}
+O desenvolvimento foi incremental e sempre sobre a infraestrutura existente. Cada incremento seguiu a mesma sequência: leitura do enunciado, desenho da operação (o que o usuário pede, o que o sistema valida, o que é aplicado), implementação, teste automatizado e, quando possível, execução no Debian real. As fontes de requisitos são três documentos da disciplina: o enunciado da N1 \cite{ifce-n1}, o da N2 Parte~1 \cite{ifce-n2p1} e o do projeto final \cite{ifce-final}.
+
+\section{Ambiente de desenvolvimento e validação}
+O ambiente é composto por um computador com Windows~11 e VirtualBox~7.2.16, duas máquinas virtuais ativas e uma imagem-base desligada para o laboratório virtual (Tabela~\ref{tab:ambiente}). A rede interna \texttt{lab} liga as duas máquinas; o Debian também tem uma interface NAT, usada para pacotes e para o agente do VirtualBox no computador físico.
+
+\begin{table}[htbp]\centering
+\caption{Ambiente de validação}\label{tab:ambiente}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Item & Debian servidor & Ubuntu cliente \\ \midrule
+Sistema & Debian 13 (\emph{trixie}), núcleo 6.12.105 & Ubuntu 26.04 LTS, núcleo 7.0.0-34 \\
+Recursos & 3 vCPU, 3.921 MB de RAM, 14 GB de disco & 4 vCPU, 3.398 MB de RAM, 15 GB de disco \\
+Rede & \texttt{enp0s3} NAT 10.0.2.15; \texttt{enp0s8} 192.168.100.10/24 & 192.168.100.20/24, por DHCP com reserva \\
+Software relevante & BIND 9.20.30, Kea 2.6.3, Apache 2.4.68, Postfix 3.10.13, Dovecot 2.4.1-4, vsftpd 3.0.5, OpenSSH 10.0p2, Python 3.13.5, Django 6.1 & Cliente de teste (navegador, \texttt{dig}, SSH, IMAP) \\
+\bottomrule
+\end{tabularx}
+\fonte{levantamento de 15/12/2026 no Debian e no Ubuntu (relatório de validação do projeto).}
+\end{table}
+
+O computador físico tem 15,4 GB de RAM; com as duas máquinas ativas o uso ficou próximo de 68\%, o que limita o laboratório virtual a poucas instâncias simultâneas.
+
+\section{Etapas e fontes}
+A Tabela~\ref{tab:etapas} resume as etapas. Para a N1 só há o enunciado; os relatórios e as fichas de verificação das subetapas N1.1 e N1.2 não estavam disponíveis a esta documentação e, por isso, o que ocorreu nelas é tratado como não verificado.
+
+\begin{table}[htbp]\centering
+\caption{Etapas do trabalho, fontes e situação da verificação}\label{tab:etapas}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X l@{}}
+\toprule
+Etapa & Entrega prevista & Fonte disponível & Situação \\ \midrule
+N1 & Servidores Linux integrados (Apache, vsftpd, Postfix, Dovecot, OpenSSH) em duas VMs & Enunciado da N1 & Enunciado verificado; execução \nv{} \\
+N1.1 e N1.2 & Subetapas de relatório e checklist & Nenhuma & \nv{} \\
+N2 Parte 1 & Console web integrado aos cinco serviços, métricas e logs & Enunciado; código; testes & Código e testes verificados \\
+N2 Final & Auditoria, DNS, DHCP, laboratório virtual e serviço exclusivo & Enunciado; código; testes; relatório de 15/12 & Parcial (Cap.~\ref{cap:testes}) \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}
+
+\section{Linha do tempo}
+A Tabela~\ref{tab:linhadotempo} registra as datas que a documentação do projeto sustenta. Em 14/12/2026 já existia um pacote de backup no Ubuntu (\arq{backup\_n2\_20261214\_142650.tar.gz}, 7,9 KB). Em 15/12/2026 a versão de validação (Console~v1) foi exercitada no ambiente real, gerando o relatório e 32 capturas de tela. Em 16/12/2026 a versão final (Console~v3) foi instalada no Debian e passou pela bateria de testes descrita no Capítulo~\ref{cap:testes}. Em 17/12/2026, depois da instalação do auxiliar de privilégios, rodaram os testes ao vivo de backup, serviços e SSH; em seguida as regras antigas de \emph{sudo} foram removidas, e os testes foram repetidos. Por fim, DNS e DHCP foram exercitados a partir do Ubuntu.
+
+\begin{table}[htbp]\centering
+\caption{Linha do tempo documentada do projeto}\label{tab:linhadotempo}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Data & Marco \\ \midrule
+14/12/2026 & Pacote de backup anterior presente no Ubuntu \\
+15/12/2026 & Validação do Console v1 no ambiente real; relatório e 32 capturas; correção de 12 modelos de página, do agente do VirtualBox e da permissão do estado do DNS \\
+16/12/2026 & Instalação do Console v3 no Debian; 74 testes automatizados e testes de execução em arquivos, e-mail, perfis, trilha, sessão e CSRF \\
+17/12/2026 & Instalação do auxiliar de privilégios e remoção das regras antigas de \emph{sudo}; testes ao vivo de backup, serviços, SSH, DNS e DHCP; Console v4 a v8 (reserva de DHCP editável, laboratório em segundo plano com admissão por memória e vCPU, agente com consumo por processo; 120 testes); elaboração desta documentação \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}
+
+\section{Método de verificação}
+Três fontes sustentam as afirmações: a suíte de testes automatizados do console (74 em 16/12 e 120 em 17/12), as saídas de execução no Debian arquivadas em \arq{evidencias/} e as capturas de tela. As capturas de 15/12/2026 vêm da interface da versão de validação e são usadas apenas como evidência histórica (Capítulo~\ref{cap:servicos}). Nenhum resultado foi inferido: quando um teste não foi executado, a tabela correspondente diz isso.

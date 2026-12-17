@@ -1,0 +1,9 @@
+digraph G { rankdir=TB; bgcolor="white"; nodesep=0.3; ranksep=0.45;
+ node [shape=box, style="rounded,filled", fillcolor="#EAF2F3", color="#4A6572", fontname="Helvetica", fontsize=11, margin="0.12,0.07"];
+ edge [fontname="Helvetica", fontsize=10, color="#4A6572"];
+ subgraph cluster_z0 { label="Zona 0 · não confiável: navegador e rede lab"; style="rounded,dashed"; color="#C8553D"; fontname="Helvetica"; u [label="Usuários e clientes"]; }
+ subgraph cluster_z1 { label="Zona 1 · console (usuário vboxuser, sem root)"; style="rounded"; color="#0E7C86"; fontname="Helvetica"; c [label="Django: autenticação, perfis,\nvalidação, trilha", fillcolor="#0E7C86", fontcolor="white"]; }
+ subgraph cluster_z2 { label="Zona 2 · privilégio fechado"; style="rounded"; color="#F2A93B"; fontname="Helvetica"; h [label="console-privop (root)\noperações fechadas, argumentos validados", fillcolor="#F2A93B"]; s [label="Serviços e arquivos do sistema"]; }
+ subgraph cluster_z3 { label="Zona 3 · host físico"; style="rounded"; color="#4A6572"; fontname="Helvetica"; a [label="Agente VirtualBox\n(token, lista de VMs, sem shell)"]; }
+ u -> c [label="HTTP :8000"]; c -> h [label="sudo -n, 1 comando"]; h -> s; c -> a [label="HTTP + token"]; 
+}

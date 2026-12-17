@@ -1,0 +1,43 @@
+# job: j065-diagnostica-estado-kea.sh
+# sha256: 3438C7154167
+# inicio: 2026-12-17 09:20:29
+# duracao: 1s
+# codigo: 0
+# ---
+== inicio 2026-12-17 09:19:55 ==
+usuario deste job: uid=1000(vboxuser) gid=1000(vboxuser) groups=1000(vboxuser),4(adm),27(sudo),33(www-data),100(users),999(systemd-journal)
+-- servico console --
+User=vboxuser
+WorkingDirectory=/home/vboxuser/console
+ExecStart=/home/vboxuser/console/venv/bin/python /home/vboxuser/console/manage.py runserver 0.0.0.0:8000
+-- permissoes em /etc/kea --
+drwxrwxr-x 3 vboxuser root 4096 Dec 17 09:18 /etc/kea
+drwxrwxr-x 2 vboxuser root 4096 Dec 17 09:18 /etc/kea/backups
+-rw-rw-r-- vboxuser:vboxuser 2026-12-17 09:18:05.664079075 -0300 /etc/kea/kea-dhcp4.conf
+-rw-rw-r-- root:root 2026-12-17 01:31:07.785261950 -0300 /etc/kea/dhcp_state.json
+total 12
+drwxrwxr-x 2 vboxuser root     4096 2026-12-17 09:18 backups
+-rw-rw-r-- 1 root     root      357 2026-12-17 01:31 dhcp_state.json
+-rw-rw-r-- 1 vboxuser vboxuser 1087 2026-12-17 09:18 kea-dhcp4.conf
+-- arquivos em /etc/kea/backups (ultimos 8) --
+total 8
+-rw-r--r-- 1 root     root     243 2026-12-17 01:31 kea_snap_20261213_191834.json
+-rw-rw-r-- 1 vboxuser vboxuser 357 2026-12-17 09:18 kea_snap_20261217_091805.json
+-- reservas no estado (dhcp_state.json) --
+[('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente')]
+pool 192.168.100.100 192.168.100.150 | valid_lifetime 3600
+-- reservas no kea-dhcp4.conf (o que esta em disco) --
+[('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente'), ('02:4e:32:00:00:a1', '192.168.100.60', 'teste-dhcp')]
+renew-timer 900 rebind-timer 1800
+-- snapshot criado pelo teste (estado ANTES do teste) --
+[('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente')]
+-- o conf em disco passa na validacao do Kea? --
+2026-12-17 09:19:55.937 INFO  [kea-dhcp4.dhcpsrv/10803.140419063138240] DHCPSRV_CFGMGR_SOCKET_TYPE_SELECT using socket type raw
+2026-12-17 09:19:55.938 INFO  [kea-dhcp4.dhcpsrv/10803.140419063138240] DHCPSRV_CFGMGR_ADD_IFACE listening on interface enp0s8
+2026-12-17 09:19:55.938 INFO  [kea-dhcp4.dhcpsrv/10803.140419063138240] DHCPSRV_CFGMGR_SOCKET_TYPE_DEFAULT "dhcp-socket-type" not specified , using default socket type raw
+-- servico Kea: quando foi iniciado pela ultima vez (a config em memoria e a dessa hora) --
+ActiveState=active
+ActiveEnterTimestamp=Thu 2026-12-17 01:31:07 -03
+-- quem mexeu por ultimo no estado: restauracao de backup grava como root? --
+FIM
+__COD__=0

@@ -1,0 +1,161 @@
+\chapter{Testes, experimentos e auditorias}\label{cap:testes}
+
+\section{Estratégia}
+A verificação tem três camadas: testes automatizados do console e do auxiliar de privilégios; roteiros de integração executados no Debian real, com serviços reais e saída arquivada; e a matriz de testes de aceitação do enunciado (T-*) \cite{ifce-final}. A seção 11 do enunciado classifica esses testes como optativos para quem está antes do sexto semestre; eles foram usados porque dão uma estrutura comum às evidências. Cada evidência indica versão, ambiente, ação e resultado. A versão testada em 16 e 17/12/2026 é o pacote do Console~v3 (SHA-256 \texttt{f7e1005a\ldots}); em 17/12/2026 foi instalado, além dele, o auxiliar de privilégios.
+
+\section{Testes automatizados}
+A suíte do console tem 120 testes em 14 classes (Tabela~\ref{tab:classes-teste}), e o auxiliar tem 24. Ambas passaram no Debian, em uma cópia separada, antes da troca do código: em 16/12, 74 e 24 testes (38,5 s e 0,07 s); em 17/12, 120 testes do console em 45,8 s, com um ignorado (o que exige \emph{root}), e 24 do auxiliar em 0,08 s (EV-T30). O agente do VirtualBox tem 11 testes, rodados fora do Debian com um \texttt{VBoxManage} de mentira; eles não provam a saída real do PowerShell nem o efeito de \texttt{guestproperty} em uma VM real. Os testes do console usam login forçado de contas existentes e banco temporário; não alteram o servidor.
+
+\begin{table}[htbp]\centering
+\caption{Classes de teste automatizado do console}\label{tab:classes-teste}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Classe & Assunto \\ \midrule
+\texttt{AuditoriaPersistenteTests} & Gravação, encadeamento, bloqueio de alteração e verificação da cadeia \\
+\texttt{LoginESessaoTests} & Login, bloqueio por falhas, expiração absoluta e por inatividade \\
+\texttt{AutorizacaoETrilhaTests} & Permissões por perfil e eventos \emph{negado} \\
+\texttt{ServicosTests} & Estado, ações permitidas e verificação posterior \\
+\texttt{DnsEdicaoTests} & Validação, criação, edição e restauração de registros \\
+\texttt{DnsDhcpPrivilegiosTests} & Escrita de DNS e DHCP restrita ao Administrador \\
+\texttt{DhcpReservaTests} & Validação, alteração e remoção de reservas e avisos de concessão ativa \\
+\texttt{DhcpAplicarTests} & Gravação atômica dos dois arquivos, restauração e falha do Kea \\
+\texttt{SshTests} & Operações predefinidas, hostname e configuração \\
+\texttt{BackupTests} & Pacote, \emph{hash}, retenção, agenda e restauração \\
+\texttt{LabTests} & Admissão por cota, memória e vCPU, estados, reconciliação, identidade, consumo, dono da instância e agente \\
+\texttt{ArquivosEEmailTests} & Validação de arquivos, e-mail e cabeçalhos \\
+\texttt{ContasETelasTests} & Criação de contas e abertura das telas \\
+\texttt{SegredosForaDoCodigoTests} & Ausência de segredos no código \\
+\bottomrule
+\end{tabularx}
+\fonte{\arq{painel/tests.py}.}
+\end{table}
+
+\section{Execuções no Debian em 16 e 17/12/2026}
+A Tabela~\ref{tab:testes} lista os roteiros executados no Debian pelo \emph{executor} do laboratório, com o resultado impresso em cada um. As quatro verificações que falharam nos roteiros j021, j023 e j025 eram defeito do critério do próprio roteiro, e não do console; os roteiros j024, j026 e j031 repetiram as mesmas verificações com o critério corrigido, e todas passaram (no j021, o critério procurava o campo \texttt{conhecido}, e o painel entrega o campo \texttt{registrada}; a falha se repetiu no j033). Os roteiros s010, que instala o auxiliar de privilégios, e s020, que remove as regras antigas de \emph{sudo}, foram os únicos que exigiram senha de administrador, digitada pela autora. O roteiro j022 foi a primeira tentativa de arquivos e e-mail e foi substituído pelo j023 depois da correção do roteiro.
+
+{\footnotesize
+\begin{longtable}{@{}l l >{\raggedright\arraybackslash}p{7.4cm} >{\raggedright\arraybackslash}p{2.7cm}@{}}
+\caption{Roteiros de integração executados no Debian}\label{tab:testes}\\
+\toprule
+ID & Horário & Conteúdo & Resultado \\ \midrule \endfirsthead
+\toprule ID & Horário & Conteúdo & Resultado \\ \midrule \endhead
+\bottomrule \endlastfoot
+EV-T05 (j013) & 16/12 11:37 & 74 e 24 testes em cópia; troca do código; migração; teste de saúde & Aprovado \\
+EV-T01 (j023) & 16/12 11:41 & FTP com SHA-256 ponta a ponta, publicação no Apache, download, exclusão; SMTP, IMAP e Enviados; recusas por perfil, nome, tipo, tamanho e cabeçalho & 34 OK, 1 falha de critério \\
+EV-T02 (j024) & 16/12 11:42 & Trilha do e-mail sem corpo nem assunto & 4 OK \\
+EV-T03 (j025) & 16/12 11:44 & Rotas sem login, matriz por perfil, escritas negadas, auditoria, T-AUD, \emph{triggers}, segredos, login, sessão, CSRF, cabeçalhos & 48 OK, 2 falhas de critério \\
+EV-T04 (j026) & 16/12 11:46 & Visibilidade da trilha do Operador; cookie CSRF & 7 OK \\
+EV-T07 (j030) & 17/12 01:01 & Coleta de estado: BIND, Kea, rede do Ubuntu, pacote de backup e agente do VirtualBox & Coletado \\
+EV-T08 (s010) & 17/12 01:07 & Inventário de configuração do servidor; instalação do auxiliar e da regra de \emph{sudo} & Instalado \\
+EV-T09 (j020) & 17/12 01:12 & Backup, SHA-256, restauração, arquivo adulterado, agendamento, retenção e carga de 1 a 50 MB & 39 OK \\
+EV-T10 (j021) & 17/12 01:13 & Serviços por perfil, defeitos de FTP e Apache, SSH, \texttt{MaxAuthTries} e \emph{hostname} & 57 OK, 1 falha de critério \\
+EV-T11 (j031) & 17/12 01:15 & Identidade do host em \texttt{known\_hosts}, com o critério corrigido & 2 OK \\
+EV-T12 (s020) & 17/12 01:28 & Remoção das regras antigas de \emph{sudo} sem senha, com cópia de segurança & Aplicado \\
+EV-T13 (j032) & 17/12 01:30 & \emph{Sudo} mínimo: uma regra sem senha, nove recusas, auxiliar ativo & 12 OK \\
+EV-T14 (j033) & 17/12 01:30 & Repetição do j021 sem as regras antigas & 57 OK, 1 falha de critério \\
+EV-T15 (j034) & 17/12 01:31 & Repetição do j020 sem as regras antigas & 39 OK \\
+EV-T16 (j040) & 17/12 01:43 & Reconhecimento do Ubuntu e do Kea (somente leitura) & Coletado \\
+EV-T17 (j041) & 17/12 01:46 & Eventos DHCP do Kea desde 15/12 e estado do cliente & Coletado \\
+EV-T18 (j042) & 17/12 01:46 & Consultas DNS feitas no Ubuntu contra o BIND & Respostas esperadas \\
+EV-T19 (j043) & 17/12 01:49 & Registro criado pela tela, consultado do Ubuntu e removido & 17 OK \\
+EV-T20 (j044) & 17/12 01:49 & Eventos DHCP depois da renovação das 01:46 & Coletado \\
+EV-T21 (j045) & 17/12 01:50 & Kea e \emph{journal} do Ubuntu entre 01:10 e 01:35 & Coletado \\
+EV-T22 (j046) & 17/12 02:01 & Backup agendado que o \emph{cron} executou às 02:00 & Conferido \\
+EV-T23 (j063) & 17/12 09:18 & Primeira alteração de reserva pela tela: \texttt{PermissionError} em \texttt{dhcp\_state.json}, de dono \emph{root} & Defeito encontrado \\
+EV-T24 (j068) & 17/12 09:26 & Reserva adicionada, alterada, recusada (3 casos) e removida pela tela; Kea, estado e auditoria coerentes & Aprovado \\
+EV-T25 (j071) & 17/12 09:45 & Conexão ao desktop remoto da \texttt{lab-teste02} por túnel SSH aberto pelo Ubuntu & Conectado \\
+EV-T26 (j072) & 17/12 09:47 & Tela do laboratório e consumo por VM com o agente anterior & Consumo vazio \\
+EV-T27 (j077) & 17/12 09:57 & Linhas da concessão dinâmica no arquivo do Kea e eventos do MAC & Coletado \\
+EV-T28 (j080) & 17/12 10:05 & Criação de \texttt{lab-n2v7} pela tela, em segundo plano & Aprovado \\
+EV-T29 (j081) & 17/12 10:08 & Admissão: quatro recusas e um aceite, sem alterar o estado & Aprovado \\
+EV-T30 (j082) & 17/12 10:12 & 120 e 24 testes em cópia; troca do código com o estado preservado & Aprovado \\
+EV-T31 (j065) & 17/12 09:19 & Diagnóstico do defeito do EV-T23: estado do console de dono \emph{root} e arquivo do Kea com a reserva nova & Causa localizada \\
+\end{longtable}}
+\fonte{saídas arquivadas em \arq{evidencias/testes/}.}
+
+Os resultados mais relevantes do EV-T03 são os seguintes. Quinze rotas internas redirecionam ao login sem sessão. As escritas de DNS, DHCP, contas e SSH feitas pelo Leitor e pelo Operador não alteram nada, e cada tentativa vira um evento \emph{negado} (22 eventos). O Operador vê apenas as próprias linhas, mesmo pedindo outro usuário. Depois de operar, sair e entrar de novo, o evento anterior continua com o mesmo identificador e conteúdo, e a cadeia de \emph{hashes} confere em 104 eventos. As tentativas de \texttt{UPDATE} e \texttt{DELETE} foram bloqueadas pelo modelo e pelos \emph{triggers} do banco, dentro de uma transação revertida. Cinco falhas de login levaram ao HTTP 429. Uma sessão acima de 8 horas é encerrada, e o evento fica na trilha. Um \texttt{POST} sem \emph{token} CSRF retorna 403. No EV-T01, o arquivo de teste foi enviado por FTP, publicado em \texttt{/arquivos/} com o mesmo SHA-256, baixado, excluído e deixou de ser servido (HTTP 404); arquivos \texttt{.sh}, \texttt{.php}, sem extensão ou com caractere de controle foram recusados, e um arquivo acima de 20 MB também.
+
+\subsection{DHCP e laboratório na versão de 17/12/2026}
+O primeiro ensaio de alteração de reserva pela tela falhou com \texttt{PermissionError} (EV-T23). O \texttt{dhcp\_state.json} pertencia ao \emph{root}, sem causa apurada, e, como o arquivo do Kea já tinha sido gravado com a reserva nova, os dois ficaram em desacordo (EV-T31). A correção troca os arquivos de forma atômica e os restaura em caso de falha (\texttt{DhcpAplicarTests}). Depois do reparo, o ensaio seguinte (EV-T24) passou: adição, alteração, uma resposta \emph{nada a alterar}, três recusas e remoção, com sete eventos de auditoria, o Kea ativo e a reserva do Ubuntu intacta.
+No laboratório, a criação de \texttt{lab-n2v7} levou 44,9 s; na amostragem a cada 2 s só se viram \emph{clonando} e \emph{disponível} (EV-T28). A admissão deu quatro recusas (cota por usuário, duas vezes; memória reservável de 3.072 MB; margem de 1.024 MB livres no anfitrião, esta com uso de memória hipotético) e um aceite, sem gravar nada (EV-T29). O consumo por VM veio vazio com o agente da época, que usava as métricas do VirtualBox (EV-T26); o agente atual lê os processos do Windows, e esse caminho ainda não foi visto funcionando na tela.
+
+\subsection{Instalação do auxiliar e inventário do servidor}
+O roteiro \texttt{s010} rodou às 01:07 de 17/12/2026. Ele instalou o auxiliar \arq{console-privop} em \texttt{/usr/local/sbin}, com o mesmo SHA-256 do pacote (\texttt{1fb5e8df\ldots}), e criou \arq{/etc/sudoers.d/console-n2}, validada por \texttt{visudo}; o \texttt{sudo -l} do \texttt{vboxuser} passou a listar a regra (EV-T08). A parte de inventário do mesmo roteiro, somente de leitura, trouxe quatro achados sobre o servidor. As regras antigas de \emph{sudo} ainda estavam ativas (e foram removidas depois, na Seção~\ref{sec:sudo-min}): \texttt{systemctl} com qualquer argumento, \texttt{hostnamectl}, \texttt{tar}, \texttt{chown}, \texttt{chmod}, \texttt{chpasswd}, \texttt{useradd} e \texttt{userdel}, todas sem senha. O SSH aceita senha e permite \emph{root} por chave. Não há \texttt{ufw} nem \texttt{iptables}. E há Samba (portas 139 e 445) e Dovecot (que aceita senha em texto claro nas portas 143 e 110) em escuta em todas as interfaces. Os demais achados seguem para a Seção~\ref{sec:limites}.
+
+\subsection{Backup remoto}\label{sec:carga-backup}
+O \texttt{j020} fez 39 conferências em 22 s, todas aprovadas. O \emph{backup} manual pela tela gerou \arq{backup\_n2\_20261217\_011200.tar.gz} (38,5 KB) em 1,28 s e o enviou em 0,46 s; a requisição inteira levou 1,37 s. O SHA-256 no Ubuntu foi igual ao registrado no console, o arquivo e o \texttt{.sha256} ficaram com modo 600, e o pacote não contém chave privada, \texttt{rndc.key} nem arquivo \texttt{.pem}. Depois de criar o registro DNS de teste \texttt{bkptest} (192.168.100.77, série 2026121701), a restauração (15 arquivos, 0,69 s) removeu o registro, e BIND e Kea seguiram ativos. Os três usuários do painel foram preservados, e a trilha passou de 144 para 145 eventos, com a cadeia de \emph{hashes} íntegra. Um arquivo adulterado no destino foi detectado pela verificação e removido pela tela.
+
+O agendamento diário às 02:00 gravou o bloco no \emph{crontab}, e a linha do \emph{cron}, executada com ambiente mínimo, criou um pacote com origem \emph{agendado} (39,9 KB; 1,24 s para gerar e 0,41 s para enviar). A retenção de 2, numa pasta de teste, removeu os dois pacotes mais antigos. O agendamento ficou ativo no \emph{crontab} do \texttt{vboxuser} e rodou de verdade às 02:00:01 do mesmo dia, pelo \emph{cron}: o pacote \arq{backup\_n2\_20261217\_020002.tar.gz} (61,5 KB) foi gerado em 1,2 s e enviado em 0,43 s, a criação passou pelo auxiliar \texttt{console-privop}, o registro do console e a trilha trazem a origem \emph{agendado}, e o SHA-256 conferiu no Ubuntu (EV-T22).
+
+Para a carga controlada, a hipótese escrita no roteiro era que o tempo é um custo fixo mais o tamanho dividido pela vazão. O envio de arquivos de 1, 10 e 50 MB ao mesmo destino levou 0,44, 0,77 e 2,05 s (2,3, 12,9 e 24,4 MB/s). O ajuste linear das três medidas dá um custo fixo de 0,42 s e 0,033 s por MB (cerca de 31 MB/s), com resíduos abaixo de 0,02 s. Para o pacote real de 38,5 KB, o envio de 0,46 s é quase todo custo fixo, e a geração do pacote (1,28 s) pesa mais que o envio. Cada tamanho foi medido duas vezes (EV-T09 e EV-T15, a segunda depois do \texttt{s020}), com diferença de até 0,07 s entre as rodadas; não houve comparação entre configurações, e por isso a análise da seção 8.5 do enunciado fica incompleta.
+
+\subsection{Serviços e SSH}
+O \texttt{j021} fez 58 conferências em 25 s: 57 aprovadas e uma falha de critério, repetida com sucesso no \texttt{j031} (EV-T11). O Leitor não consegue reiniciar o Apache, e o Operador não consegue parar o SSH; nomes com injeção ou fora da lista foram recusados, e um GET não executa ação (405). O Operador reiniciou o Apache de verdade (PID 1276 para 7358), e a página inicial respondeu 200. Dois defeitos da N1 foram provocados e diagnosticados pela tela. Com o vsftpd parado, a conexão FTP foi recusada e a tela mostrou o serviço inativo. Com o Apache parado, o teste HTTP do painel acusou \emph{Servidor Indisponível}. Nos dois casos, iniciar pela tela restabeleceu o serviço.
+
+No SSH, o teste por chave levou 193 ms, a impressão digital da chave do servidor coincidiu com a do arquivo, as dez operações predefinidas funcionaram e uma operação fora da lista (\texttt{rm -rf /}) foi recusada. O auxiliar alterou o \texttt{MaxAuthTries} de 6 para 3, uma nova conexão por chave foi confirmada em 201 ms, e a restauração devolveu o valor 6. Valores inválidos (0, 11, \texttt{abc} e \texttt{3;id}) foram recusados, e o Operador não alterou a configuração. O \emph{hostname} foi trocado para \texttt{DEBIAN-TESTE} e restaurado para \texttt{DEBIAN-SERVIDOR}. No fim, os oito serviços estavam ativos, e a cadeia de \emph{hashes} da auditoria estava íntegra (191 eventos).
+
+\subsection{Remoção das regras antigas de \emph{sudo}}\label{sec:sudo-min}
+O roteiro \texttt{s020} rodou às 01:28. Ele conferiu que o auxiliar estava instalado, que o \texttt{vboxuser} continua no grupo \texttt{sudo} (com senha) e que exatamente duas linhas sairiam do \texttt{/etc/sudoers}. Depois guardou as regras antigas em \texttt{/var/lib/\allowbreak console-n2}, removeu essas duas linhas e os quatro arquivos de \texttt{/etc/sudoers.d} e validou o resultado com \texttt{visudo} (EV-T12); o roteiro \texttt{s021} devolve a cópia. O \texttt{j032} conferiu, sem senha e como \texttt{vboxuser}, que sobrou uma única regra sem senha, a do auxiliar, que nove comandos de teste (como \texttt{systemctl}, \texttt{tar}, \texttt{useradd} e \texttt{bash}) são recusados e que o auxiliar responde (12 conferências, EV-T13).
+
+Os testes de serviços e SSH (\texttt{j033}) e de \emph{backup} (\texttt{j034}) foram repetidos em seguida e passaram como antes: 57 OK mais a falha de critério já explicada, e 39 OK sem falhas (EV-T14, EV-T15). Na segunda rodada, o pacote de 59,0 KB foi gerado em 1,45 s e enviado em 0,52 s, a restauração levou 0,88 s (16 arquivos) e a carga de 1, 10 e 50 MB deu 0,42, 0,83 e 2,08 s. Com as duas rodadas, o ajuste linear dá um custo fixo de 0,43 s e 0,033 s por MB (cerca de 31 MB/s). A criação de contas Linux pelo auxiliar não foi repetida.
+
+\subsection{DNS e DHCP a partir do Ubuntu}\label{sec:dns-dhcp-ubuntu}
+Estes roteiros rodam no Debian e chegam ao Ubuntu (192.168.100.20) por SSH, com a chave que o console já usa para o \emph{backup}. Os comandos de consulta executam no Ubuntu, e a saída traz o nome \texttt{UBUNTU-CLIENTE} e o endereço de onde partiram (EV-T16, EV-T19).
+
+\noindent\emph{DNS.} O Ubuntu recebe do DHCP o servidor de nomes 192.168.100.10 e consulta o BIND pelo resolvedor local (127.0.0.53). O \texttt{j042} fez oito consultas diretas ao servidor (cinco registros A, o MX e duas reversas), e todas responderam o esperado; um nome inexistente retornou NXDOMAIN, a consulta por TCP respondeu e a transferência de zona falhou. Nas três consultas feitas pelo resolvedor do sistema, as respostas foram as mesmas (EV-T18). O nome curto \texttt{console} não resolve: o domínio chega pelo DHCP, mas o Ubuntu não o usa como domínio de busca. O nome \texttt{site.empresa.test} não serve de prova, porque também está no \texttt{/etc/hosts} do Ubuntu, como a N1 manda.
+
+O \texttt{j043} fez 17 conferências, todas aprovadas. Como Administrador, ele criou pela tela o registro \texttt{ubuteste.empresa.test} (A, 192.168.100.77; série de 2026121502 para 2026121701). O Ubuntu, sem resposta antes, passou a resolver o nome pelo BIND, pelo resolvedor do sistema e por \texttt{getent hosts}. Depois da remoção pela tela (série 2026121702), o BIND respondeu NXDOMAIN ao Ubuntu, mas o resolvedor do Ubuntu ainda devolveu o endereço antigo, por \emph{cache} (TTL de 300 s). Os serviços seguiram ativos, a cadeia de \emph{hashes} da auditoria ficou íntegra (244 eventos) e nenhum registro de teste sobrou (EV-T19).
+
+\noindent\emph{DHCP.} O Ubuntu usa o \texttt{systemd-networkd} (\emph{netplan}) e recebeu por DHCP o endereço 192.168.100.20/24, o DNS 192.168.100.10, o domínio \texttt{empresa.test} e o nome \texttt{ubuntu-cliente}, com concessão de 1 h, renovação aos 15 min e reassociação aos 30 min (EV-T16). O usuário do console não lê o arquivo de concessões do Kea, e por isso as concessões foram conferidas no \emph{journal} do serviço. Ele mostra o Ubuntu renovando a concessão sozinho, com \texttt{DHCPREQUEST} direto ao servidor, a cada 15 min (00:00, 00:15, 00:30, 00:45, 01:00 e 01:46:02 de 17/12), sempre com o endereço reservado, por 3600 s (EV-T17, EV-T20). Nas três vezes em que o Ubuntu refez o processo completo no trecho lido (\texttt{DHCPDISCOVER} em 16/12 às 11:44 e 23:45 e em 17/12 às 01:31), o Kea ofereceu o endereço reservado. Um equipamento sem reserva (MAC 08:00:27:7d:7e:fc) recebeu 192.168.100.100, o primeiro da faixa, às 00:07 de 17/12 e o renova a cada 15 min; o \emph{log} não diz qual é.
+
+A renovação das 01:15 não aparece no \emph{log} do Kea. No Ubuntu, o \texttt{systemd-networkd} foi encerrado às 01:31:05 pelo \emph{watchdog} do systemd (limite de 3 min, contador de reinícios em 4), e o Ubuntu refez o processo completo e recebeu o endereço reservado. Os reinícios do Kea às 01:12 e 01:31 coincidem com a restauração de \emph{backup} dos roteiros \texttt{j020} e \texttt{j034}, e o Kea não registrou erro (EV-T21). A causa da parada do serviço de rede do Ubuntu não foi investigada. A liberação e a obtenção forçadas da concessão, que exigem \emph{sudo} no Ubuntu (pede senha), e o conflito de reserva ao vivo não foram testados.
+
+\section{Matriz de aceitação}
+A Tabela~\ref{tab:taceitacao} aplica os testes T-* do enunciado à situação real. As colunas de evidência usam os identificadores do Apêndice~\ref{ap:evidencias}; EV-H são capturas históricas de 15/12/2026.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{7.3cm} >{\raggedright\arraybackslash}p{3.5cm}@{}}
+\caption{Testes de aceitação (T-*) e situação}\label{tab:taceitacao}\\
+\toprule
+Teste & Situação & Evidência \\ \midrule \endfirsthead
+\toprule Teste & Situação & Evidência \\ \midrule \endhead
+\bottomrule \endlastfoot
+T-BASE & HTTP, FTP, publicação, e-mail e SSH comprovados no Debian; defeitos de FTP e Apache provocados e recuperados pela tela & EV-T01, EV-T02, EV-T10, EV-T11, EV-T14 \\
+T-DNS-01 & Histórico: criar e consultar do Ubuntu (15/12). Versão final: registro criado pela tela e consultado do Ubuntu pelo BIND, pelo resolvedor do sistema e por \texttt{getent}; 17 conferências & EV-H24, EV-H25, EV-T18, EV-T19 \\
+T-DNS-02 & Histórico: NXDOMAIN e restauração. Versão final: NXDOMAIN para o Ubuntu depois da remoção pela tela; a restauração remove o registro de teste e o BIND segue ativo; entrada inválida em teste automatizado & EV-H27, EV-H28, EV-T09, EV-T19 \\
+T-DHCP-01 & Histórico: Ubuntu recebeu endereço e DNS do servidor. Versão final: o Ubuntu recebe o endereço reservado, o DNS e o domínio, renova a concessão sozinho a cada 15 min (última às 01:46) e recebe a reserva em novo \texttt{DHCPDISCOVER} & EV-H07, EV-H19, EV-H21, EV-T16, EV-T17, EV-T20 \\
+T-DHCP-02 & Conflito de reserva em teste automatizado. Versão final: renovação pelo cliente observada; reserva duplicada, IP na faixa dinâmica e reserva inexistente recusados ao vivo pela tela; liberação e obtenção forçadas sem teste ao vivo & EV-T17, EV-T20, EV-T24 \\
+T-EXT-01, T-EXT-02 & Versão final comprovada: backup com SHA-256, restauração, arquivo adulterado detectado, retenção, agendamento e carga de 1 a 50 MB; destino indisponível não testado & EV-T09, EV-T15, EV-T22; EV-H10 (histórico) \\
+T-VDI-01 & Parcial: VM clonada com recursos corretos e RDP na porta 3391 (histórico); versão final: clone criado em segundo plano (RDP na 3392) e desktop remoto da \texttt{lab-teste02} aberto a partir do Ubuntu por túnel SSH; consumo por VM sem prova ao vivo & EV-H22, EV-T25, EV-T26, EV-T28 \\
+T-VDI-02 & Cota por usuário, memória reservável e margem do anfitrião: recusas e aceite ao vivo, sem alterar o estado; nome repetido recusado em teste automatizado & EV-T29; \texttt{LabTests} \\
+T-VDI-03 & Parcial: reconciliação por tempo (330 s) e desfazer a reserva em falha, em teste automatizado; queda real do agente ou do console não provocada & \texttt{LabTests} \\
+T-VDI-04 & Dono ou Administrador por instância em teste automatizado; o agente protege a base e as VMs anteriores & \texttt{LabTests} \\
+T-SEG & Comprovado no Debian; \emph{sudo} sem senha reduzido ao auxiliar & EV-T03, EV-T04, EV-T10, EV-T12, EV-T13 \\
+T-AUD & Comprovado no Debian & EV-T03 \\
+T-DEP & Parcial: implantação em cópia isolada com testes e teste de saúde (74 e 24 em 16/12; 120 e 24 em 17/12, com estado e agendamento preservados); auxiliar instalado e regras antigas de \emph{sudo} removidas em 17/12; clone limpo do repositório \nv & EV-T05, EV-T08, EV-T12, EV-T30 \\
+\end{longtable}}
+
+\emph{Sem teste ao vivo} indica o que não foi repetido na versão final: a liberação e a obtenção forçadas de concessão DHCP no Ubuntu, ligar, desligar e destruir uma VM do laboratório pela tela, o HTTPS, a criação de contas Linux pelo auxiliar e a implantação a partir de um clone limpo. Depois da remoção das regras antigas de \emph{sudo} (Seção~\ref{sec:privop}), os testes de serviços, SSH e \emph{backup} passaram, o que mostra que o console opera só com o auxiliar para essas ações.
+
+\section{Rastreabilidade}
+A Tabela~\ref{tab:rastr} fecha a cadeia requisito, componente, teste e evidência pedida pelo enunciado \cite{ifce-final}. A coluna \emph{Versão} indica o pacote do console: v1 (15/12/2026), v3 (16/12) ou v8 (17/12); o \emph{commit} e a \emph{tag} do repositório remoto são \nv{}.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{1.2cm}@{}}
+\caption{Rastreabilidade: requisito, teste e evidência}\label{tab:rastr}\\
+\toprule
+Requisito & Teste & Evidência & Versão \\ \midrule \endfirsthead
+\toprule Requisito & Teste & Evidência & Versão \\ \midrule \endhead
+\bottomrule \endlastfoot
+RF-01, RF-02, RNF-04 & T-SEG, T-AUD & EV-T03, EV-T04 & v3 \\
+RF-03, RF-08, RF-09, RF-10 & T-BASE & Teste automatizado & v3 \\
+RF-04, RF-05, RNF-08 & T-BASE & EV-T01, EV-T02 & v3 \\
+RF-06, RF-07, RF-12 & T-BASE & Teste automatizado; EV-T10, EV-T11 & v3 \\
+RF-11 & T-AUD & EV-T03 & v3 \\
+RF-13 & T-DNS-01, T-DNS-02 & EV-H24--H28; EV-T09, EV-T19 & v1 e v3 \\
+RF-14 & T-DHCP-01, T-DHCP-02 & EV-H07, EV-H21; EV-T07, EV-T17, EV-T20, EV-T24 & v1, v3 e v8 \\
+RF-15 & T-VDI-01 a T-VDI-04 & EV-H22; EV-T25, EV-T28, EV-T29; \texttt{LabTests} & v1 e v8 \\
+RF-16 & T-EXT-01, T-EXT-02 & EV-T09, EV-T15, EV-T22; EV-H10 (histórico) & v1 e v3 \\
+RNF-01, RNF-02, RNF-03 & T-SEG & EV-T03, EV-T12, EV-T13; \texttt{SegredosForaDoCodigoTests} & v3 \\
+\end{longtable}}

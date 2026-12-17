@@ -1,0 +1,99 @@
+# job: j063-dhcp-teste-alterar-reserva.sh
+# sha256: F3FA5CE72078
+# inicio: 2026-12-17 09:18:39
+# duracao: 1s
+# codigo: 0
+# ---
+== inicio 2026-12-17 09:18:05 ==
+ERROR django.request Internal Server Error: /dhcp/
+Traceback (most recent call last):
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/contrib/auth/decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+  File "/home/vboxuser/console/painel/views.py", line 1174, in dhcp_view
+    ok_a, msg_a = aplicar_estado_dhcp(est, True)
+                  ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/vboxuser/console/painel/dhcp_engine.py", line 102, in aplicar_estado_dhcp
+    json.dump(novo_estado, open(STATE_FILE, "w", encoding="utf-8"), indent=2)
+                           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/etc/kea/dhcp_state.json'
+
+reservas antes: [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente')]
+[7] reserva de teste ja ausente; nada a remover
+Traceback (most recent call last):
+  File "/home/vboxuser/console/manage.py", line 22, in <module>
+    main()
+    ~~~~^^
+  File "/home/vboxuser/console/manage.py", line 18, in main
+    execute_from_command_line(sys.argv)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/core/management/__init__.py", line 443, in execute_from_command_line
+    utility.execute()
+    ~~~~~~~~~~~~~~~^^
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/core/management/__init__.py", line 437, in execute
+    self.fetch_command(subcommand).run_from_argv(self.argv)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/core/management/base.py", line 422, in run_from_argv
+    self.execute(*args, **cmd_options)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/core/management/base.py", line 466, in execute
+    output = self.handle(*args, **options)
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/core/management/commands/shell.py", line 261, in handle
+    exec(options["command"], {**globals(), **self.get_namespace(**options)})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 42, in <module>
+  File "<string>", line 33, in passo
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/test/client.py", line 1157, in post
+    response = super().post(
+        path,
+    ...<5 lines>...
+        **extra,
+    )
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/test/client.py", line 499, in post
+    return self.generic(
+           ~~~~~~~~~~~~^
+        "POST",
+        ^^^^^^^
+    ...<6 lines>...
+        **extra,
+        ^^^^^^^^
+    )
+    ^
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/test/client.py", line 671, in generic
+    return self.request(**r)
+           ~~~~~~~~~~~~^^^^^
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/test/client.py", line 1091, in request
+    self.check_exception(response)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/test/client.py", line 805, in check_exception
+    raise exc_value
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/home/vboxuser/console/venv/lib/python3.13/site-packages/django/contrib/auth/decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+  File "/home/vboxuser/console/painel/views.py", line 1174, in dhcp_view
+    ok_a, msg_a = aplicar_estado_dhcp(est, True)
+                  ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/vboxuser/console/painel/dhcp_engine.py", line 102, in aplicar_estado_dhcp
+    json.dump(novo_estado, open(STATE_FILE, "w", encoding="utf-8"), indent=2)
+                           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/etc/kea/dhcp_state.json'
+
+== journal do Kea (ultimas linhas) ==
+Dec 17 09:09:30 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 09:09:30.534 INFO  [kea-dhcp4.dhcp4/9478.140302886942400] DHCP4_QUERY_LABEL received query: [hwtype=1 08:00:27:4c:67:d2], cid=[ff:e2:34:3f:3
+Dec 17 09:09:30 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 09:09:30.534 INFO  [kea-dhcp4.packets/9478.140302886942400] DHCP4_PACKET_RECEIVED [hwtype=1 08:00:27:4c:67:d2], cid=[ff:e2:34:3f:3e:00:02:00
+Dec 17 09:09:30 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 09:09:30.535 INFO  [kea-dhcp4.leases/9478.140302886942400] DHCP4_LEASE_ALLOC [hwtype=1 08:00:27:4c:67:d2], cid=[ff:e2:34:3f:3e:00:02:00:00:a
+Dec 17 09:09:30 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 09:09:30.535 INFO  [kea-dhcp4.packets/9478.140302886942400] DHCP4_PACKET_SEND [hwtype=1 08:00:27:4c:67:d2], cid=[ff:e2:34:3f:3e:00:02:00:00:
+Dec 17 09:15:45 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 09:15:45.334 INFO  [kea-dhcp4.dhcp4/9478.140302903727808] DHCP4_QUERY_LABEL received query: [hwtype=1 08:00:27:7d:7e:fc], cid=[ff:e2:34:3f:3
+Dec 17 09:15:45 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 09:15:45.335 INFO  [kea-dhcp4.packets/9478.140302903727808] DHCP4_PACKET_RECEIVED [hwtype=1 08:00:27:7d:7e:fc], cid=[ff:e2:34:3f:3e:00:02:00
+Dec 17 09:15:45 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 09:15:45.335 INFO  [kea-dhcp4.leases/9478.140302903727808] DHCP4_LEASE_ALLOC [hwtype=1 08:00:27:7d:7e:fc], cid=[ff:e2:34:3f:3e:00:02:00:00:a
+Dec 17 09:15:45 DEBIAN-SERVIDOR kea-dhcp4[9478]: 2026-12-17 09:15:45.335 INFO  [kea-dhcp4.packets/9478.140302903727808] DHCP4_PACKET_SEND [hwtype=1 08:00:27:7d:7e:fc], cid=[ff:e2:34:3f:3e:00:02:00:00:
+== snapshots criados hoje ==
+kea_snap_20261217_091805.json
+FIM
+__COD__=0

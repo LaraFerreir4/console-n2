@@ -1,0 +1,233 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}Visão geral{% endblock %}
+{% block heading %}Visão geral do servidor{% endblock %}
+{% block subheading %}Métricas reais do host, atualizadas a cada 5 s. Última atualização: <strong id="timestamp-label">--:--:--</strong>{% endblock %}
+{% block topextra %}<span class="status status-unk" id="estado-coleta">Aguardando coleta</span>{% endblock %}
+{% block content %}
+<div class="msg msg-warning" id="aviso-dados" role="status" hidden>
+<svg class="i" aria-hidden="true"><use href="#i-warning"/></svg>
+<div class="msg-text" id="aviso-dados-texto"></div>
+</div>
+
+<section class="stats" id="painel-metricas" aria-label="Métricas do servidor">
+<article class="stat">
+<div class="stat-top"><span>Uso de CPU</span><span id="cpu-percent-label">&nbsp;</span></div>
+<div class="stat-value" id="cpu-value">—</div>
+<div class="bar" role="img" aria-label="Uso de CPU"><i id="cpu-bar"></i></div>
+<p class="muted" style="margin-top:.5rem"><span class="status status-unk" id="cpu-nivel">Sem leitura</span></p>
+</article>
+<article class="stat">
+<div class="stat-top"><span>Memória RAM</span><span id="ram-details">— / — GB</span></div>
+<div class="stat-value" id="ram-value">—</div>
+<div class="bar" role="img" aria-label="Uso de memória"><i class="alt" id="ram-bar"></i></div>
+<p class="muted" style="margin-top:.5rem"><span class="status status-unk" id="ram-nivel">Sem leitura</span></p>
+</article>
+<article class="stat">
+<div class="stat-top"><span>Disco (/)</span><span id="disk-details">— / — GB</span></div>
+<div class="stat-value" id="disk-value">—</div>
+<div class="bar" role="img" aria-label="Uso de disco"><i id="disk-bar"></i></div>
+<p class="muted" style="margin-top:.5rem"><span class="status status-unk" id="disk-nivel">Sem leitura</span></p>
+</article>
+<article class="stat">
+<div class="stat-top"><span>Tempo ligado</span><span>{{ request.get_host }}</span></div>
+<div class="stat-value" id="uptime-value">—</div>
+<p class="muted" style="margin-top:2rem"><span class="status status-unk" id="uptime-estado">Desconhecido</span></p>
+</article>
+</section>
+
+<section class="card">
+<div class="card-head">
+<h2>CPU e memória nas últimas amostras</h2>
+<span class="muted" id="grafico-nota">Aguardando amostras…</span>
+</div>
+<div class="chart-box">
+<canvas id="graficoMetricas" role="img" aria-label="Gráfico de linha com o uso de CPU (linha contínua) e de memória (linha tracejada) em porcentagem"></canvas>
+</div>
+<p class="msg msg-warning" id="grafico-erro" role="status" hidden style="margin-top:1rem"><svg class="i" aria-hidden="true"><use href="#i-warning"/></svg><span class="msg-text">O arquivo local do gráfico (chart.js) não foi carregado. As métricas acima continuam atualizando.</span></p>
+</section>
+
+<div class="split">
+<section class="card">
+<div class="card-head">
+<h2>Apache: resposta HTTP</h2>
+<button type="button" class="btn btn-primary btn-sm" id="btn-http" onclick="atualizarTesteHTTP()">Testar agora</button>
+</div>
+<dl class="facts">
+<div><dt>Código HTTP</dt><dd><span id="http-status" class="status {% if teste_http.sucesso %}status-ok{% elif teste_http %}status-bad{% else %}status-unk{% endif %}">{{ teste_http.status_texto|default:"Aguardando" }}</span></dd></div>
+<div><dt>Duração</dt><dd><span id="http-latencia">{{ teste_http.latencia_ms|default:"—" }}</span> ms</dd></div>
+<div><dt>Instante do teste</dt><dd id="http-instante" style="font-size:.95rem">{{ teste_http.instante|default:"—" }}</dd></div>
+</dl>
+<p class="card-note">O teste é uma requisição HTTP feita pelo próprio servidor ao Apache. Rode-o junto com um acesso pelo navegador do cliente e compare o código e o tempo.</p>
+<p class="actions" style="margin-top:.75rem">
+<a class="btn btn-secondary btn-sm" id="link-site" href="/" target="_blank" rel="noopener">Abrir o site</a>
+<a class="btn btn-secondary btn-sm" id="link-arquivos" href="/arquivos/" target="_blank" rel="noopener">Abrir /arquivos/</a>
+</p>
+</section>
+
+<section class="card">
+<div class="card-head"><h2>Operações recentes desta sessão</h2></div>
+<div class="table-wrap" style="max-height:16rem">
+<table class="tbl">
+<thead><tr><th scope="col">Hora</th><th scope="col">Operação</th><th scope="col">Resultado</th></tr></thead>
+<tbody>
+{% for o in operacoes_recentes %}
+<tr>
+<td class="mono nowrap">{{ o.hora }}</td>
+<td>{{ o.descricao }}</td>
+<td><span class="status {% if o.status == 'sucesso' %}status-ok{% elif o.status == 'andamento' or o.status == 'em andamento' %}status-warn{% else %}status-bad{% endif %}">{{ o.status|capfirst }}</span></td>
+</tr>
+{% empty %}
+<tr><td colspan="3" class="empty">Nenhuma operação registrada nesta sessão.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'painel/js/chart.js' %}"></script>
+<script>
+(function () {
+  'use strict';
+  var INTERVALO = 5000;          /* referência do enunciado: métricas a cada 5 s */
+  var LIMITE_DESATUALIZADO = 15000;
+  var MAX_PONTOS = 24;
+  var ultimaLeitura = null;
+  var grafico = null;
+
+  function el(id) { return document.getElementById(id); }
+  function num(v) { if (v === null || v === undefined || v === '') { return null; } var n = Number(v); return isFinite(n) ? n : null; }
+  function pct(v) { var n = num(v); return n === null ? '—' : n.toFixed(1) + '%'; }
+  function gb(v) { var n = num(v); return n === null ? '—' : String(n); }
+  function tempoLigado(h) {
+    var n = num(h);
+    if (n === null) { return '—'; }
+    if (n < 1) { return Math.round(n * 60) + ' min'; }
+    if (n < 24) { return n.toFixed(1).replace('.', ',') + ' h'; }
+    var d = Math.floor(n / 24);
+    return d + ' d ' + Math.floor(n - d * 24) + ' h';
+  }
+  function pill(id, classe, texto) {
+    var e = el(id);
+    e.className = 'status ' + classe;
+    e.textContent = texto;
+  }
+  function barra(idBarra, idNivel, valor) {
+    var n = num(valor);
+    var b = el(idBarra);
+    if (n === null) { b.style.width = '0'; pill(idNivel, 'status-unk', 'Sem leitura'); return; }
+    b.style.width = Math.max(0, Math.min(100, n)) + '%';
+    b.classList.toggle('danger', n >= 85);
+    if (n >= 85) { pill(idNivel, 'status-bad', 'Uso alto'); }
+    else if (n >= 70) { pill(idNivel, 'status-warn', 'Atenção'); }
+    else { pill(idNivel, 'status-ok', 'Normal'); }
+  }
+  function marcarDesconhecido() {
+    ['cpu', 'ram', 'disk'].forEach(function (k) { el(k + '-value').textContent = '—'; barra(k + '-bar', k + '-nivel', null); });
+    el('ram-details').textContent = '— / — GB';
+    el('disk-details').textContent = '— / — GB';
+    el('cpu-percent-label').textContent = 'sem leitura';
+    el('uptime-value').textContent = '—';
+    pill('uptime-estado', 'status-unk', 'Desconhecido');
+    pill('estado-coleta', 'status-unk', 'Estado desconhecido');
+  }
+
+  function lerMetricas() {
+    return window.chamarApi("{% url 'api_metrics' %}").then(function (d) {
+      ultimaLeitura = Date.now();
+      el('cpu-value').textContent = pct(d.cpu_percent);
+      el('cpu-percent-label').textContent = 'carga atual';
+      barra('cpu-bar', 'cpu-nivel', d.cpu_percent);
+      el('ram-value').textContent = pct(d.ram_percent);
+      el('ram-details').textContent = gb(d.ram_used) + ' / ' + gb(d.ram_total) + ' GB';
+      barra('ram-bar', 'ram-nivel', d.ram_percent);
+      el('disk-value').textContent = pct(d.disk_percent);
+      el('disk-details').textContent = gb(d.disk_used) + ' / ' + gb(d.disk_total) + ' GB';
+      barra('disk-bar', 'disk-nivel', d.disk_percent);
+      el('uptime-value').textContent = tempoLigado(d.uptime_hours);
+      pill('uptime-estado', 'status-ok', 'Respondendo');
+      pill('estado-coleta', 'status-ok', 'Coleta ativa');
+      el('timestamp-label').textContent = d.timestamp || window.horaLocal();
+    }).catch(function () { marcarDesconhecido(); });
+  }
+
+  function lerAmostra() {
+    return window.chamarApi("{% url 'api_metricas' %}").then(function (d) {
+      if (!grafico) { return; }
+      grafico.data.labels.push(d.hora);
+      grafico.data.datasets[0].data.push(d.cpu);
+      grafico.data.datasets[1].data.push(d.ram);
+      while (grafico.data.labels.length > MAX_PONTOS) {
+        grafico.data.labels.shift();
+        grafico.data.datasets[0].data.shift();
+        grafico.data.datasets[1].data.shift();
+      }
+      grafico.update('none');
+      var n = grafico.data.labels.length;
+      el('grafico-nota').textContent = n + (n === 1 ? ' amostra real' : ' amostras reais') + ', a mais recente às ' + d.hora;
+    }).catch(function () { el('grafico-nota').textContent = 'Sem amostras novas: servidor sem resposta.'; });
+  }
+
+  window.atualizarTesteHTTP = function () {
+    var botao = el('btn-http');
+    botao.classList.add('is-busy');
+    return window.chamarApi("{% url 'api_teste_http' %}").then(function (d) {
+      pill('http-status', d.sucesso ? 'status-ok' : 'status-bad', d.status_texto);
+      el('http-latencia').textContent = d.latencia_ms;
+      el('http-instante').textContent = d.instante;
+    }).catch(function () {
+      pill('http-status', 'status-unk', 'Desconhecido');
+      el('http-latencia').textContent = '—';
+      el('http-instante').textContent = window.horaLocal() + ' (falha ao consultar)';
+    }).then(function () { botao.classList.remove('is-busy'); });
+  };
+
+  function verificarDesatualizado() {
+    var aviso = el('aviso-dados');
+    var caixa = el('painel-metricas');
+    var passou = ultimaLeitura === null ? null : Date.now() - ultimaLeitura;
+    if (passou !== null && passou > LIMITE_DESATUALIZADO) {
+      aviso.hidden = false;
+      el('aviso-dados-texto').textContent = 'Dados desatualizados: a última leitura bem-sucedida foi às ' + window.horaLocal(new Date(ultimaLeitura)) + ' (há ' + Math.round(passou / 1000) + ' s). Os valores abaixo podem não refletir o servidor.';
+      caixa.classList.add('is-stale');
+    } else {
+      aviso.hidden = true;
+      caixa.classList.remove('is-stale');
+    }
+  }
+
+  function criarGrafico() {
+    if (typeof Chart === 'undefined') { el('grafico-erro').hidden = false; return; }
+    var grade = 'rgba(148,163,184,.18)';
+    var texto = '#a3b3cc';
+    grafico = new Chart(el('graficoMetricas').getContext('2d'), {
+      type: 'line',
+      data: { labels: [], datasets: [
+        { label: 'CPU (%)', data: [], borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,.12)', borderWidth: 2, tension: .3, fill: true, pointStyle: 'circle', pointRadius: 3 },
+        { label: 'Memória (%)', data: [], borderColor: '#4ade9a', backgroundColor: 'rgba(74,222,154,.08)', borderWidth: 2, borderDash: [7, 4], tension: .3, fill: false, pointStyle: 'rectRot', pointRadius: 4 }
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, animation: false,
+        scales: {
+          y: { beginAtZero: true, max: 100, grid: { color: grade }, ticks: { color: texto, callback: function (v) { return v + '%'; } }, title: { display: true, text: 'Uso (%)', color: texto } },
+          x: { grid: { color: grade }, ticks: { color: texto, maxTicksLimit: 8 }, title: { display: true, text: 'Horário da amostra', color: texto } }
+        },
+        plugins: { legend: { labels: { color: '#e8eef9', usePointStyle: true } } } }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var base = location.protocol + '//' + location.hostname;
+    el('link-site').href = base + '/';
+    el('link-arquivos').href = base + '/arquivos/';
+    criarGrafico();
+    window.atualizarTesteHTTP();
+    lerAmostra();
+    lerMetricas();
+    setInterval(function () { lerAmostra(); lerMetricas(); }, INTERVALO);
+    setInterval(verificarDesatualizado, 1000);
+  });
+})();
+</script>
+{% endblock %}

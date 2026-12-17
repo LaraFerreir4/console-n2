@@ -1,0 +1,81 @@
+\chapter{Requisitos e rastreabilidade}\label{cap:req}
+
+\section{Origem e codificação}
+Os três enunciados descrevem exigências em texto corrido e não numeram requisitos; o projeto final traz apenas um código de exemplo (RF-DNS-01) para explicar a rastreabilidade. Os códigos RF (funcionais) e RNF (não funcionais) da Tabela~\ref{tab:rf} foram atribuídos pela autora para permitir a rastreabilidade; a coluna \emph{Fonte} indica a seção do enunciado de origem (N2P1 é a Parte~1 da N2; PF é o projeto final). A coluna \emph{Situação} usa as classes da Tabela~\ref{tab:classes}.
+
+\section{Requisitos funcionais}
+A Tabela~\ref{tab:rf} relaciona cada requisito ao módulo que o implementa. A situação de teste é detalhada no Capítulo~\ref{cap:testes}; aqui aparece apenas a classe mais forte que a evidência permite afirmar.
+
+{\small
+\begin{longtable}{@{}l >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3.3cm}@{}}
+\caption{Requisitos funcionais e rastreabilidade}\label{tab:rf}\\
+\toprule
+ID & Requisito & Fonte & Módulo & Situação \\ \midrule \endfirsthead
+\toprule ID & Requisito & Fonte & Módulo & Situação \\ \midrule \endhead
+\bottomrule \endlastfoot
+RF-01 & Login, sessão com expiração e saída & N2P1 2.1; PF 4 & \arq{views}, \arq{middleware} & Implementado; testado no Debian \\
+RF-02 & Perfis Administrador, Operador e Leitor, verificados no servidor & N2P1 2.1; PF 7 & \arq{views} (\arq{requerer\_perfil}) & Implementado; testado no Debian \\
+RF-03 & Teste HTTP com código, duração e instante & N2P1 2.2 & \arq{views}, \arq{api/\allowbreak teste-http} & Implementado; teste automatizado \\
+RF-04 & FTP: envio, listagem, download, publicação HTTP e conferência de integridade & N2P1 2.3 & \arq{views}, vsftpd, Apache & Implementado; testado no Debian \\
+RF-05 & E-mail: envio SMTP, leitura IMAP, pasta Enviados e distinção entre falhas & N2P1 2.4 & \arq{views}, Postfix, Dovecot & Implementado; testado no Debian \\
+RF-06 & SSH: consultas predefinidas e alteração reversível do nome do host & N2P1 2.5 & \arq{ssh\_ops}, \arq{privop} & Implementado; testado no Debian (EV-T10) \\
+RF-07 & Estado dos serviços; iniciar, parar e reiniciar com verificação posterior & N2P1 3; PF 5 & \arq{views}, \arq{privop} & Implementado; testado no Debian (EV-T10) \\
+RF-08 & CPU, memória, disco e uptime com gráfico e aviso de dados desatualizados & N2P1 3; PF 4 & \arq{metrics}, \arq{dashboard} & Implementado \\
+RF-09 & Logs técnicos com seleção de serviço e limite de linhas & N2P1 3 & \arq{views} (\arq{api/logs}) & Implementado \\
+RF-10 & Operações recentes e mensagens de resultado & N2P1 3 & \arq{audit}, \arq{dashboard} & Implementado \\
+RF-11 & Auditoria persistente, global para o administrador e própria para o operador & PF 7.3 & \arq{models}, \arq{audit} & Implementado; testado no Debian \\
+RF-12 & Configuração do SSH com campos autorizados, validação e restauração & PF 5 & \arq{console-\allowbreak privop} & Implementado; testado no Debian (EV-T10) \\
+RF-13 & DNS: registros, validação, versões, restauração e consulta & PF 8.1 & \arq{dns\_engine} & Implementado; histórico (15/12); versão final: criação e remoção pela tela, consultadas do Ubuntu (EV-T19), e restauração (EV-T09) \\
+RF-14 & DHCP: sub-rede, faixa, reservas, concessões, validação e restauração & PF 8.2 & \arq{dhcp\_engine} & Implementado; histórico (15/12); versão final: renovação da concessão observada no \emph{log} do Kea (EV-T17, EV-T20) e reservas adicionadas, alteradas, recusadas e removidas pela tela (EV-T24) \\
+RF-15 & Laboratório virtual: catálogo, perfis, cota, instâncias, acesso & PF 8.3 & \arq{lab\_engine}, agente & Parcial (Seção~\ref{sec:lab}) \\
+RF-16 & Backup remoto com integridade, retenção, agendamento e restauração & PF 8.4 & \arq{backup\_engine} & Implementado; testado no Debian (EV-T09) \\
+RF-17 & Criação de usuários e atribuição de perfis & PF 7 & \arq{views} (\arq{perfis}) & Implementado; teste automatizado \\
+\end{longtable}}
+
+\section{Requisitos não funcionais}
+A Tabela~\ref{tab:rnf} traz os requisitos de qualidade e segurança. Os itens HTTPS e fila de tarefas são exigências do projeto final que não foram atendidas na entrega; a Seção~\ref{sec:limites} retoma o assunto.
+
+{\small
+\begin{longtable}{@{}l >{\raggedright\arraybackslash}p{6.0cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{3.8cm}@{}}
+\caption{Requisitos não funcionais e situação}\label{tab:rnf}\\
+\toprule
+ID & Requisito & Fonte & Situação \\ \midrule \endfirsthead
+\toprule ID & Requisito & Fonte & Situação \\ \midrule \endhead
+\bottomrule \endlastfoot
+RNF-01 & Aplicação sem \emph{root} e sem \emph{sudo} irrestrito; privilégios por operações fechadas & N2P1 5; PF 7.1 & Atendido no Debian desde 17/12/2026 (EV-T12, EV-T13) \\
+RNF-02 & Validação de entrada e listas fechadas; sem concatenação em \emph{shell} & N2P1 5; PF 7.2 & Implementado; teste automatizado \\
+RNF-03 & Segredos fora do código, do Git e da trilha & N2P1 5; PF 7.1 & Implementado; testado no Debian \\
+RNF-04 & Senhas com \emph{hash}, bloqueio por tentativas, cookie \texttt{HttpOnly} e \texttt{SameSite}, CSRF, expiração absoluta e por inatividade & PF 7.1 & Implementado; testado no Debian \\
+RNF-05 & HTTPS no painel & PF 7.1 & Não atendido; cookie \texttt{Secure} previsto por variável de ambiente \\
+RNF-06 & Tempos limite e tratamento de falhas & N2P1 5 & Implementado (SSH, HTTP, \emph{rsync}) \\
+RNF-07 & Interface acessível: rótulos, estados por texto, adaptação a telas menores & N2P1 4.2; PF 4 & Implementado; teclado não testado formalmente \\
+RNF-08 & Preservar o site e a publicação de arquivos da N1 & N2P1 1.1 & Testado no Debian \\
+RNF-09 & Tarefas com fila, estados e reconciliação após falha & PF 6; PF 8.3 & Parcial: a criação de VM roda em segundo plano, com estados e reconciliação (EV-T28); as demais operações são síncronas \\
+RNF-10 & Repositório Git, README e evidências & N2P1 8.1; PF 10 & README e evidências presentes; repositório remoto \nv \\
+\end{longtable}}
+
+\section{Casos de uso}
+O Diagrama~\ref{d04-casos-de-uso} mostra os atores e as funções. O Administrador é o único que altera DNS, DHCP, configuração do SSH e perfis; o Operador executa as operações do dia a dia e atua sobre as próprias instâncias do laboratório; o Leitor apenas consulta.
+
+\diagrama{d04-casos-de-uso}{Atores e casos de uso do Console N2}{0.8}{0.55}
+
+A Tabela~\ref{tab:uc} detalha os fluxos principais.
+
+\begin{table}[htbp]\centering
+\caption{Fluxos principais dos casos de uso}\label{tab:uc}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X X@{}}
+\toprule
+ID & Ator & Fluxo principal & Alternativa ou exceção \\ \midrule
+UC-01 & Todos & Informa usuário e senha, recebe sessão e vê a visão geral & Cinco falhas em 300 s bloqueiam novas tentativas (HTTP 429) \\
+UC-02 & Operador & Envia arquivo por FTP, lista, baixa e abre a publicação HTTP & Tipo ou nome inválido é recusado; destino fora do diretório é impossível \\
+UC-03 & Operador & Redige e envia mensagem, consulta Recebidas e Enviados & Falha no envio e falha ao guardar em Enviados são mostradas separadamente \\
+UC-04 & Administrador & Edita um registro DNS; o console valida, aplica e confirma a carga & Zona inválida é recusada e a versão anterior é mantida \\
+UC-05 & Administrador & Cria reserva DHCP; o console valida, aplica e reinicia o Kea & Conflito de MAC, IP ou faixa é recusado \\
+UC-06 & Operador & Solicita VM do laboratório com perfil e prazo (TTL) & Cota de 2 por usuário ou 4 no total recusa o pedido \\
+UC-07 & Administrador & Cria pacote de backup, envia ao Ubuntu e confere o \emph{hash} & Falha de SSH ou de \emph{hash} marca o pacote como não íntegro \\
+UC-08 & Administrador & Consulta a trilha global e verifica a cadeia de \emph{hashes} & Operador vê apenas as próprias ações; Leitor não acessa \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}

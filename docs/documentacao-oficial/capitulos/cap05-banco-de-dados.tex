@@ -1,0 +1,59 @@
+\chapter{Banco de dados}\label{cap:bd}
+
+\section{Organização}
+O console usa dois arquivos SQLite na pasta do projeto: \arq{db.sqlite3}, com usuários, sessões e perfis, e \arq{auditoria.sqlite3}, só com a trilha de auditoria. Um roteador do Django (\texttt{AuditoriaRouter}) envia o modelo de auditoria ao segundo banco. A separação existe para que a aplicação possa ter um arquivo de trilha com regras próprias, que o banco principal não precisa ter. O SQLite foi escolhido por não exigir outro processo na VM, que tem 3,9 GB de RAM \cite{sqlitedoc}.
+
+O Diagrama~\ref{d05-modelo-dados} mostra as tabelas do console. As tabelas \texttt{auth\_user} e \texttt{django\_session} são do próprio Django. A trilha guarda o nome do usuário como texto, e não como chave estrangeira: assim, a remoção de uma conta não apaga nem altera eventos antigos.
+
+\diagrama{d05-modelo-dados}{Modelo de dados do console}{0.98}{0.4}
+
+\section{Esquema da trilha}
+O esquema abaixo é a saída real de \texttt{manage.py sqlmigrate painel 0002}. Os dois \emph{triggers} impedem \texttt{UPDATE} e \texttt{DELETE} dentro do próprio banco, e não apenas na aplicação.
+
+\begin{lstlisting}
+CREATE TABLE "painel_eventoauditoria" (
+  "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+  "instante" datetime NOT NULL, "usuario" varchar(150) NOT NULL,
+  "perfil" varchar(10) NOT NULL, "tipo" varchar(12) NOT NULL,
+  "recurso" varchar(80) NOT NULL, "acao" varchar(240) NOT NULL,
+  "resultado" varchar(8) NOT NULL, "correlacao" varchar(36) NOT NULL,
+  "origem" varchar(45) NOT NULL, "detalhe" text NOT NULL,
+  "hash_anterior" varchar(64) NOT NULL,
+  "hash_evento" varchar(64) NOT NULL UNIQUE);
+CREATE TRIGGER painel_auditoria_sem_update BEFORE UPDATE
+  ON painel_eventoauditoria BEGIN
+  SELECT RAISE(ABORT, 'auditoria e somente de acrescimo'); END;
+CREATE TRIGGER painel_auditoria_sem_delete BEFORE DELETE
+  ON painel_eventoauditoria BEGIN
+  SELECT RAISE(ABORT, 'auditoria e somente de acrescimo'); END;
+\end{lstlisting}
+
+A tabela de perfis tem apenas \texttt{id}, \texttt{user\_id} (único, referência a \texttt{auth\_user}) e \texttt{funcao}, com os valores \texttt{ADMIN}, \texttt{OPERADOR} e \texttt{LEITOR}.
+
+\section{Integridade da cadeia}
+Cada evento guarda o \emph{hash} do evento anterior e o seu próprio. O \emph{hash} é o SHA-256 da concatenação, separada por barras verticais, de: \emph{hash} anterior, instante, usuário, perfil, tipo, recurso, ação, resultado, correlação, origem e detalhe. A gravação acontece dentro de uma transação, com uma trava, para que dois eventos simultâneos não usem o mesmo \emph{hash} anterior. A função \texttt{verificar\_cadeia()} percorre os eventos e aponta o primeiro cujo \emph{hash} não confere; o administrador a aciona na página de auditoria.
+
+O texto de cada evento passa por uma função de saneamento que mascara padrões de senha, \emph{token} e segredo, remove caracteres de controle e limita o tamanho (240 caracteres na ação e 2.000 no detalhe). Corpos de mensagens e conteúdo de arquivos não são gravados.
+
+Duas limitações precisam ficar explícitas. Primeiro, quem administra o banco ou o sistema pode apagar o arquivo ou recalcular a cadeia inteira; a trilha detecta alterações parciais, mas não é inviolável, como o enunciado já adverte \cite{ifce-final}. Segundo, a gravação do evento nunca interrompe a operação: se a trilha falhar, o erro vai para o registro técnico e a ação segue. A escolha prioriza a disponibilidade do console e deixa uma lacuna possível na auditoria.
+
+\section{Dados fora do banco}
+Parte do estado operacional não está no SQLite, e sim em arquivos que também alimentam os serviços (Tabela~\ref{tab:estado}). Os arquivos de zona e de configuração são versionados antes de cada alteração, em pastas \texttt{backups} dentro de \texttt{/etc/bind/zones} e \texttt{/etc/kea}.
+
+\begin{table}[htbp]\centering
+\caption{Estado e configuração fora do banco}\label{tab:estado}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Arquivo ou pasta & Conteúdo \\ \midrule
+\texttt{/etc/bind/zones/records\_state.json} & Registros DNS gerenciados pelo console \\
+\texttt{/etc/bind/zones/db.empresa.test}, \texttt{db.192.168.100} & Zonas direta e reversa geradas a partir do estado \\
+\texttt{/etc/kea/dhcp\_state.json}, \texttt{kea-dhcp4.conf} & Estado e configuração do Kea \\
+\texttt{lab\_state.json} (pasta do projeto) & Instâncias, cotas, parâmetros do agente \\
+\texttt{console.env} (modo 600, fora do Git) & Segredos e opções por ambiente \\
+\texttt{.secret\_key} (modo 600) & Chave do Django, quando não vem do ambiente \\
+\texttt{backups\_tmp/} e \texttt{\textasciitilde/backups\_n2} no Ubuntu & Pacotes de backup \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}

@@ -1,0 +1,22 @@
+digraph G { rankdir=TB; bgcolor="white"; fontname="Helvetica"; nodesep=0.35; ranksep=0.5;
+ node [shape=box, style="rounded,filled", fillcolor="#EAF2F3", color="#4A6572", fontname="Helvetica", fontsize=11, margin="0.15,0.08"];
+ edge [fontname="Helvetica", fontsize=10, color="#4A6572"];
+ subgraph cluster_host { label="Host físico: Windows 11 · VirtualBox 7.2.16"; style="rounded"; color="#4A6572"; fontname="Helvetica"; fontsize=11;
+   agente [label="Agente VirtualBox\nvbox_agent.py\nHTTP :9090 · token", fillcolor="#F2A93B"];
+   navegador [label="Navegador do usuário\n(opcional no host)"];
+   subgraph cluster_deb { label="DEBIAN-SERVIDOR · Debian 13"; style="rounded,dashed"; color="#0E7C86"; fontname="Helvetica";
+     deb [label="enp0s3 · 10.0.2.15 (NAT)\nenp0s8 · 192.168.100.10/24 (rede lab)\n\nConsole Django :8000 · Apache :80\nBIND9 :53 · Kea DHCPv4 · vsftpd :21\nPostfix :25 · Dovecot :143 · SSH :22", fillcolor="#0E7C86", fontcolor="white"];
+   }
+   subgraph cluster_ubu { label="UBUNTU-CLIENTE · Ubuntu 26.04"; style="rounded,dashed"; color="#0E7C86"; fontname="Helvetica";
+     ubu [label="enp0s3 · 192.168.100.20/24\n(por DHCP, reserva por MAC)\nDNS 192.168.100.10\nDestino do backup remoto"];
+   }
+   base [label="BASE-LINUX-v1\n(desligada)\nimagem-base", fillcolor="white", style="rounded,dashed,filled"];
+   clones [label="lab-*\nclones criados pelo console\n(rede lab, VRDE 3391+)"];
+ }
+ deb -> agente [label="HTTP + X-VBox-Token\n(10.0.2.2:9090 via NAT)", color="#F2A93B", penwidth=2];
+ agente -> base [label="VBoxManage clonevm", color="#F2A93B"];
+ base -> clones [style=dashed, label="clonagem"];
+ ubu -> deb [label="DNS · DHCP · HTTP · SMTP/IMAP", dir=both];
+ deb -> ubu [label="rsync/SSH (backup)", color="#0E7C86", penwidth=2, constraint=false];
+ clones -> deb [label="DHCP (rede lab)", style=dashed, constraint=false];
+}

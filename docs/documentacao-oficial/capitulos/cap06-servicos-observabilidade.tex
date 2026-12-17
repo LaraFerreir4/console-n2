@@ -1,0 +1,45 @@
+\chapter{Serviços fundamentais e observabilidade}\label{cap:servicos}
+
+Este capítulo trata dos cinco serviços herdados da N1 e dos mecanismos de acompanhamento. O controle de início, parada e reinício passa pelo auxiliar de privilégios descrito no Capítulo~\ref{cap:arq}. As capturas de tela citadas foram feitas em 15/12/2026, na interface da versão de validação, e estão classificadas como evidência histórica no inventário (Apêndice~\ref{ap:evidencias}).
+
+\section{Apache e publicação de arquivos}
+O Apache continua servindo o site da N1 e publica o diretório dos arquivos enviados em \texttt{/arquivos/} \cite{apachedoc}. O console faz uma requisição HTTP ao próprio site e mostra o código de resposta, a duração em milissegundos e o instante do teste (rota \texttt{/api/teste-http/}). A duração é a de uma requisição \texttt{GET}, e não a latência da aplicação inteira.
+
+\section{vsftpd e arquivos}
+O envio usa o protocolo FTP pelo servidor vsftpd \cite{rfc959,vsftpd}, como exige a N2, e não uma cópia direta no disco. O console valida nome e tipo, entrega o arquivo ao vsftpd com uma sessão FTP própria e lista os arquivos pelo mesmo caminho. A senha da conta de transferência vem do ambiente (\texttt{console.env}), nunca do código. O Diagrama~\ref{d09-arquivos-email} mostra o caminho do arquivo e do e-mail.
+
+\diagrama{d09-arquivos-email}{Caminho de arquivos (FTP e Apache) e de e-mail (SMTP e IMAP)}{0.9}{0.45}
+
+A integridade é conferida pelo SHA-256 do arquivo enviado contra o do arquivo baixado pela publicação HTTP. Esse teste foi executado no Debian em 16/12/2026 (Capítulo~\ref{cap:testes}). Em 17/12/2026, o controle de serviços pelos três perfis e a recuperação de FTP e Apache parados foram exercitados (EV-T10).
+
+\section{Postfix e Dovecot}
+O envio usa SMTP na porta 25 do Postfix \cite{rfc5321,postfixdoc}, com tempo limite de 5 segundos. A leitura usa IMAP na porta 143 do Dovecot \cite{rfc3501,dovecotdoc}. Depois que o Postfix aceita a mensagem, o console grava uma cópia na pasta Enviados do IMAP. A interface mostra separadamente a falha de envio e a falha ao guardar a cópia, e nunca reenvia uma mensagem já aceita. Isso responde à observação do enunciado de que o aceite pelo SMTP não prova, sozinho, a entrega nem a cópia em Enviados \cite{ifce-n2p1}. O remetente é fixo e vinculado à conta do usuário logado, o destinatário precisa ser um único endereço válido e a senha do IMAP vem do ambiente. A listagem mostra as 15 mensagens mais recentes de cada pasta.
+
+\section{OpenSSH}
+A página de SSH executa consultas predefinidas no próprio servidor por uma conexão SSH real: nome do host, sistema, tempo ligado, estado do serviço, portas, rede, disco, memória, sessões e últimos acessos. A lista de operações é fechada (módulo \arq{ssh\_ops}); cada uma é um vetor de argumentos, sem \emph{shell}, com tempo limite de 10 segundos. A chave privada fica no servidor, fora do repositório. A identidade do servidor é registrada em um arquivo \texttt{known\_hosts} próprio, com a política \texttt{StrictHostKeyChecking=accept-new}: a primeira conexão grava a chave e as seguintes a exigem \cite{sshdman}.
+
+A alteração do nome do host e a configuração do SSH (\texttt{MaxAuthTries} de 1 a 10) passam pelo auxiliar de privilégios. O valor anterior é guardado, a nova configuração é validada antes de ser aplicada, e a restauração volta à última versão. O console não interrompe o SSH. Em 17/12/2026, o \texttt{MaxAuthTries} foi alterado de 6 para 3, com nova conexão confirmada, e restaurado; o \emph{hostname} foi trocado e restaurado (EV-T10).
+
+\section{Estado dos serviços e métricas}
+A página de serviços consulta \texttt{systemctl is-active} para os sete serviços gerenciados e traduz o resultado em quatro estados: ativo, inativo, falha e desconhecido. Se a consulta falha ou expira, o estado é \emph{desconhecido}, e o texto da página lembra que isso não significa serviço parado.
+
+A visão geral lê as métricas do Debian com a biblioteca \texttt{psutil} (Tabela~\ref{tab:metricas}). O navegador consulta o servidor a cada 5 segundos e guarda as últimas 24 amostras para o gráfico de CPU e memória, desenhado com um arquivo local de \emph{Chart.js}. Se três ciclos passam sem resposta (15 segundos), a página exibe o aviso de dados desatualizados, com a hora da última leitura bem-sucedida, e esmaece os valores.
+
+\begin{table}[htbp]\centering
+\caption{Métricas coletadas}\label{tab:metricas}
+\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+Métrica & Origem & Unidade \\ \midrule
+CPU & \texttt{psutil}, uso total & \% \\
+Memória & \texttt{psutil}, memória virtual & \% e MB \\
+Disco & \texttt{psutil}, volume de \texttt{/srv} (ou \texttt{/}) & \% e GB \\
+Uptime & Tempo desde a inicialização & horas \\
+Teste HTTP & Requisição ao site local & ms \\
+\bottomrule
+\end{tabularx}
+\fonte{\arq{painel/metrics.py} e \arq{templates/painel/dashboard.html}.}
+\end{table}
+
+\section{Logs técnicos}
+A página de logs consulta o \texttt{journalctl} de um serviço escolhido numa lista (Apache, vsftpd, Postfix, Dovecot, SSH, BIND, Kea e o próprio console), com limite de linhas e busca por texto. A saída é tratada como texto e escapada na página. Os logs técnicos descrevem o funcionamento dos processos; a auditoria, tratada no Capítulo~\ref{cap:seg}, relaciona cada ação a um usuário.

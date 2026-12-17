@@ -1,0 +1,1 @@
+Estilo comum: fonte Helvetica 11, nós arredondados, azul-petróleo (#0E7C86) para o Console, cinza claro (#EAF2F3) para os demais, âmbar (#F2A93B) para fluxos de controle.

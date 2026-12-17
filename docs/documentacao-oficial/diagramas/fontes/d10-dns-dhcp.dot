@@ -1,0 +1,11 @@
+digraph G { rankdir=LR; bgcolor="white"; nodesep=0.35; ranksep=0.5;
+ node [shape=box, style="rounded,filled", fillcolor="#EAF2F3", color="#4A6572", fontname="Helvetica", fontsize=11, margin="0.12,0.07"];
+ edge [fontname="Helvetica", fontsize=10, color="#4A6572"];
+ subgraph cluster_u { label="Ubuntu cliente"; style="rounded,dashed"; color="#0E7C86"; fontname="Helvetica";
+   cd [label="Cliente DHCP"]; cr [label="Resolvedor\n(systemd-resolved)"]; }
+ subgraph cluster_d { label="Debian servidor (enp0s8, 192.168.100.10)"; style="rounded,dashed"; color="#0E7C86"; fontname="Helvetica";
+   kea [label="Kea DHCPv4\npool .100–.150\nreserva por MAC", fillcolor="#0E7C86", fontcolor="white"]; bind [label="BIND9\nempresa.test\n100.168.192.in-addr.arpa", fillcolor="#0E7C86", fontcolor="white"]; }
+ cd -> kea [label="Discover"]; kea -> cd [label="Offer: IP, máscara,\nDNS, domínio, lease"]; cd -> kea [label="Request"]; kea -> cd [label="Ack"];
+ cr -> bind [label="consulta A/MX/PTR\n(UDP/TCP 53)"]; bind -> cr [label="resposta (aa) ou NXDOMAIN"];
+ kea -> bind [style=dotted, label="informa ao cliente o endereço do DNS", constraint=false];
+}

@@ -1,0 +1,89 @@
+{% extends "painel/base.html" %}
+{% block title %}Auditoria{% endblock %}
+{% block heading %}Auditoria{% endblock %}
+{% block subheading %}{% if is_admin %}Todas as ações registradas no console{% else %}Suas ações registradas no console{% endif %} | {{ pagina.paginator.count }} evento{{ pagina.paginator.count|pluralize }}{% endblock %}
+{% block content %}
+{% if integridade %}
+{% if integridade.ok %}
+<div class="msg msg-success" role="status"><svg class="i" aria-hidden="true"><use href="#i-success"/></svg><div class="msg-text">Cadeia de hashes íntegra: {{ integridade.total }} evento{{ integridade.total|pluralize }} conferido{{ integridade.total|pluralize }}.</div></div>
+{% else %}
+<div class="msg msg-error" role="alert"><svg class="i" aria-hidden="true"><use href="#i-error"/></svg><div class="msg-text">A cadeia de hashes foi quebrada no evento {{ integridade.primeiro_erro }}. Há registro alterado ou removido fora do painel.</div></div>
+{% endif %}
+{% endif %}
+
+<section class="card">
+<form method="GET" action="{% url 'auditoria' %}" class="toolbar" aria-label="Filtros da auditoria">
+{% if is_admin %}
+<div class="field"><label for="f-usuario">Usuário</label>
+<select id="f-usuario" name="usuario" class="fc"><option value="">Todos</option>{% for u in usuarios %}{% if u %}<option value="{{ u }}"{% if filtros.usuario == u %} selected{% endif %}>{{ u }}</option>{% endif %}{% endfor %}</select></div>
+{% endif %}
+<div class="field"><label for="f-tipo">Tipo</label>
+<select id="f-tipo" name="tipo" class="fc">
+<option value="">Todos</option>
+<option value="autenticacao"{% if filtros.tipo == 'autenticacao' %} selected{% endif %}>Autenticação</option>
+<option value="acao"{% if filtros.tipo == 'acao' %} selected{% endif %}>Ação</option>
+<option value="consulta"{% if filtros.tipo == 'consulta' %} selected{% endif %}>Consulta</option>
+</select></div>
+<div class="field"><label for="f-resultado">Resultado</label>
+<select id="f-resultado" name="resultado" class="fc">
+<option value="">Todos</option>
+<option value="sucesso"{% if filtros.resultado == 'sucesso' %} selected{% endif %}>Sucesso</option>
+<option value="falha"{% if filtros.resultado == 'falha' %} selected{% endif %}>Falha</option>
+<option value="negado"{% if filtros.resultado == 'negado' %} selected{% endif %}>Negado</option>
+</select></div>
+<div class="field"><label for="f-de">De</label><input type="date" id="f-de" name="de" class="fc" value="{{ filtros.de }}"></div>
+<div class="field"><label for="f-ate">Até</label><input type="date" id="f-ate" name="ate" class="fc" value="{{ filtros.ate }}"></div>
+<div class="field grow"><label for="f-q">Buscar</label><input type="search" id="f-q" name="q" class="fc" value="{{ filtros.q }}" placeholder="Ação, recurso, detalhe ou correlação" maxlength="80" autocomplete="off"></div>
+<div class="field"><span class="lbl" aria-hidden="true">&nbsp;</span><span class="actions">
+<button type="submit" class="btn btn-primary">Filtrar</button>
+<a class="btn btn-secondary" href="{% url 'auditoria' %}">Limpar</a>
+</span></div>
+</form>
+<div class="actions" style="margin-top:.9rem">
+<a class="btn btn-secondary btn-sm" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}exportar=csv" download>Exportar CSV</a>
+{% if is_admin %}<a class="btn btn-secondary btn-sm" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}verificar=1">Verificar cadeia de hashes</a>{% endif %}
+</div>
+</section>
+
+<section class="card">
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">Instante</th><th scope="col">Usuário</th><th scope="col">Perfil</th><th scope="col">Tipo</th><th scope="col">Ação</th><th scope="col">Resultado</th><th scope="col">Correlação</th><th scope="col">Detalhes</th></tr></thead>
+<tbody>
+{% for e in eventos %}
+<tr>
+<td class="nowrap">{{ e.instante|date:"d/m/Y H:i:s" }}</td>
+<td>{{ e.usuario|default:"—" }}</td>
+<td>{{ e.perfil|default:"—" }}</td>
+<td>{{ e.get_tipo_display }}</td>
+<td>{{ e.acao }}</td>
+<td>{% if e.resultado == 'sucesso' %}<span class="status status-ok">Sucesso</span>{% elif e.resultado == 'negado' %}<span class="status status-warn">Negado</span>{% else %}<span class="status status-bad">Falha</span>{% endif %}</td>
+<td class="mono"><span title="{{ e.correlacao }}">{{ e.correlacao|slice:":8" }}</span></td>
+<td><details><summary>Ver</summary>
+<dl class="det">
+<dt>Recurso</dt><dd class="mono">{{ e.recurso }}</dd>
+<dt>Origem</dt><dd class="mono">{{ e.origem|default:"—" }}</dd>
+{% if e.detalhe %}<dt>Detalhe</dt><dd>{{ e.detalhe }}</dd>{% endif %}
+<dt>Hash</dt><dd class="mono" title="{{ e.hash_evento }}">{{ e.hash_evento|slice:":16" }}…</dd>
+</dl></details></td>
+</tr>
+{% empty %}
+<tr><td colspan="8" class="empty">Nenhum evento para os filtros escolhidos.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if pagina.paginator.num_pages > 1 %}
+<nav class="pager" aria-label="Paginação da auditoria">
+{% if pagina.has_previous %}<a class="btn btn-secondary btn-sm" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}p={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+<span class="muted">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+{% if pagina.has_next %}<a class="btn btn-secondary btn-sm" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}p={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}
+</section>
+
+<section class="card">
+<div class="card-head"><h2>Como a trilha é protegida</h2></div>
+<p class="card-note" style="margin:0">Cada evento guarda usuário, perfil, recurso, ação, instante, resultado e um identificador de correlação que liga os registros de uma mesma requisição. Senhas, tokens, chaves e corpos de mensagens não são gravados. A trilha é somente de acréscimo: o painel não oferece edição nem exclusão, o banco recusa <code>UPDATE</code> e <code>DELETE</code> e cada evento traz o hash do anterior. Isso permite detectar adulteração, mas não impede que um administrador do sistema com acesso ao arquivo do banco refaça a cadeia inteira. Retenção: nenhum evento é apagado automaticamente; o arquivo fica fora da restauração de backups, para um backup antigo não apagar eventos posteriores.</p>
+</section>
+{% endblock %}

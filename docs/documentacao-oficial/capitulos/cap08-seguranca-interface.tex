@@ -1,0 +1,71 @@
+\chapter{Segurança, auditoria e interface}\label{cap:seg}
+
+\section{Perfis e permissões}
+Cada usuário tem exatamente um perfil. A verificação acontece no servidor, em cada requisição, por meio do decorador \texttt{requerer\_perfil}; esconder um botão na tela não substitui essa verificação. Uma tentativa negada é registrada na trilha com o resultado \emph{negado}. A Tabela~\ref{tab:rbac} é a matriz implementada, conferida nas verificações de \arq{views.py}.
+
+\begin{table}[htbp]\centering
+\caption{Matriz de permissões do console}\label{tab:rbac}
+\small
+\begin{tabularx}{\textwidth}{@{}X c c c@{}}
+\toprule
+Ação & Administrador & Operador & Leitor \\ \midrule
+Consultar visão geral, serviços e logs & Sim & Sim & Sim \\
+Iniciar, parar e reiniciar serviços & Sim & Sim (parar o SSH: só Admin) & Não \\
+Enviar e excluir arquivos; enviar e-mail & Sim & Sim & Não \\
+Executar consultas por SSH & Sim & Sim & Não \\
+Alterar nome do host e configuração do SSH & Sim & Não & Não \\
+Alterar DNS e DHCP & Sim & Não & Não \\
+Criar e operar VMs do laboratório & Todas & Próprias & Não \\
+Configurar o agente do laboratório & Sim & Não & Não \\
+Criar e verificar backup & Sim & Sim & Não \\
+Configurar agenda e restaurar backup & Sim & Não & Não \\
+Criar usuários e atribuir perfis & Sim & Não & Não \\
+Consultar auditoria & Global & Própria & Não \\
+\bottomrule
+\end{tabularx}
+\fonte{\arq{painel/views.py}; conferida em execução no Debian em 16/12/2026 (Tabela~\ref{tab:testes}).}
+\end{table}
+
+\section{Autenticação e sessão}
+As senhas são guardadas com PBKDF2-SHA256 (\emph{hash} padrão do Django) e passam por validadores de tamanho mínimo (8), senha comum, senha só numérica e semelhança com os dados do usuário. O login é bloqueado, por usuário ou por origem, após 5 falhas em 300 s, e responde com HTTP 429; a mensagem de erro é genérica. A sessão expira após 30 minutos sem uso e, em qualquer caso, após 8 horas (\texttt{SessaoAbsolutaMiddleware}); o logout invalida a sessão. O cookie de sessão é \texttt{HttpOnly} e \texttt{SameSite=Lax}; o atributo \texttt{Secure} só é ligado com a variável \texttt{CONSOLE\_COOKIE\_SECURE}, que depende de HTTPS. A proteção CSRF fica ativa em todos os formulários, e um \texttt{POST} sem \emph{token} recebe HTTP 403. As respostas levam \texttt{X-Frame-Options: DENY}, \texttt{X-Content-Type-Options: nosniff} e política de \emph{referrer} da mesma origem; o modo de depuração fica desligado. Essas escolhas seguem as diretrizes de autenticação do NIST \cite{nist80063b} e as categorias do OWASP \cite{owasptop10}.
+
+O painel é servido por HTTP. O enunciado exige HTTPS \cite{ifce-final}; essa exigência não foi atendida na entrega. Existe um roteiro de proxy TLS no Apache com certificado autoassinado, na porta 8443, ainda sem execução; sem ele o cookie \texttt{Secure} e a criptografia do tráfego do painel não se aplicam.
+
+O Diagrama~\ref{d07-auth} resume a ordem das verificações de cada requisição.
+
+\diagrama{d07-auth}{Verificações aplicadas a cada requisição, em ordem}{0.98}{0.3}
+
+\section{Entrada, execução e segredos}
+Toda ação que chega ao sistema operacional é escolhida de uma lista fechada: serviços (sete), operações de SSH (dez), operações do auxiliar de \emph{root} (Tabela~\ref{tab:privop}) e ações do agente. Os argumentos vão como vetor, nunca montados em texto de \emph{shell}. Nomes de arquivo, destinatários, registros DNS, MAC e IP passam por expressões regulares; consultas ao banco usam o ORM do Django, o que cobre SQL \emph{injection}, e as páginas escapam a saída. Na versão de validação (15/12/2026) a página de SSH aceitava um comando livre filtrado por uma lista de bloqueio, que recusou um comando legítimo; a versão final troca esse campo pela lista de operações predefinidas.
+
+Os segredos (senhas de FTP e IMAP, \emph{token} do agente, chave do Django) ficam em \texttt{console.env}, com modo 600 e fora do Git, ou em \texttt{.secret\_key}. As verificações em execução de 16/12/2026 confirmaram que nenhum dos quatro segredos configurados aparece na trilha e que a senha tentada em um login falho não é gravada.
+
+\section{Trilha de auditoria}
+Um \emph{middleware} atribui a cada requisição um identificador de correlação (UUID), devolvido no cabeçalho \texttt{X-Correlacao}. Os eventos têm três tipos: autenticação (login, logout, falha, bloqueio e expiração), consulta (acessos às páginas, com deduplicação de 60 s e exclusão de rotas de atualização periódica) e ação (alterações e operações). A trilha também grava as respostas 403 e 5xx. Cada evento leva usuário, perfil, recurso, ação, resultado, instante, correlação, origem e detalhe saneado. O Administrador filtra, exporta em CSV e verifica a cadeia de \emph{hashes}; o Operador vê só as próprias ações, mesmo que peça outro usuário na consulta; o Leitor não acessa a página. A estrutura da tabela e as limitações da trilha estão na Seção~\ref{cap:bd}.
+
+\section{Matriz de ameaças}
+A Tabela~\ref{tab:ameacas} relaciona riscos às categorias do OWASP Top 10 \cite{owasptop10} e aos controles existentes.
+
+\begin{table}[htbp]\centering
+\caption{Ameaças, controles e situação}\label{tab:ameacas}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X X@{}}
+\toprule
+Categoria & Ameaça & Controle & Situação \\ \midrule
+A01 Controle de acesso & Leitor ou Operador alcança ação de Administrador; acesso a instância alheia & Perfil verificado por requisição; dono da VM & Testado no Debian \\
+A02 Falhas criptográficas & Tráfego do painel e do FTP/IMAP em texto claro & Rede interna isolada; \emph{hash} forte de senha & Painel sem HTTPS (lacuna) \\
+A03 Injeção & Comando, cabeçalho de e-mail, SQL & Listas fechadas, vetor de argumentos, ORM & Testado no Debian (cabeçalho) e automatizado \\
+A04 Projeto inseguro & Aplicação com privilégio excessivo & Auxiliar de \emph{root} com operações fechadas & Implementado e instalado em 17/12/2026; regras antigas de \emph{sudo} removidas (Seção~\ref{sec:privop}) \\
+A05 Configuração incorreta & \emph{Debug} ligado, hosts abertos & \texttt{DEBUG} desligado, \texttt{ALLOWED\_HOSTS} fixo & Testado; servidor de desenvolvimento em uso \\
+A07 Autenticação & Força bruta, sessão eterna & Bloqueio, expiração dupla, CSRF & Testado no Debian \\
+A09 Registro e monitoramento & Ação sem rastro; adulteração & Trilha com cadeia de \emph{hashes} e \emph{triggers} & Testado no Debian; administrador do banco pode reescrever \\
+Laboratório & Uso indevido do agente; acesso ao VRDE & \emph{Token}, nomes \texttt{lab-*}, VMs protegidas & Parcial: \emph{token} em texto claro, sem restrição de origem, VRDE sem senha \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}
+
+\section{Interface}
+A interface é renderizada no servidor, com menu lateral por módulo (visão geral, serviços, arquivos, e-mail, SSH, DNS, DHCP, laboratório, backup, perfis, auditoria e logs). O menu pode ser recolhido e passa a mostrar só ícones; a escolha fica gravada no navegador. Os ícones são SVG de um arquivo único. A página tem um \emph{link} para pular ao conteúdo, atributos ARIA nos controles e adaptação para telas estreitas (ponto de quebra em 60 \emph{rem}). Estados de serviço e avisos de dados desatualizados são comunicados por texto, e não só por cor. Ações destrutivas, como restaurar um \emph{snapshot}, pedem confirmação.
+
+Não foram feitas capturas de tela da interface final: a sessão autenticada pertence à autora, e a documentação não recria capturas. As capturas do Capítulo~\ref{cap:incrementos} são da versão de validação de 15/12/2026, anterior à reorganização do menu e dos ícones descrita acima; a diferença visual entre as duas versões é, portanto, esperada.

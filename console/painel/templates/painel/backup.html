@@ -1,0 +1,101 @@
+{% extends "painel/base.html" %}
+{% block title %}Backup remoto{% endblock %}
+{% block heading %}Backup Remoto (rsync + SHA-256) e Restauração em 1 Clique{% endblock %}
+{% block subheading %}Alvo: <strong>{{ estado.remote_user }}@{{ estado.remote_host }}:{{ estado.remote_dir }}</strong> | Escopo: <strong>Banco Django, trilha de auditoria (somente cópia), Lab VDI, BIND9 DNS, Kea DHCP</strong>{% endblock %}
+{% block topextra %}{% if destino_ok %}<span class="status status-ok">Repositório remoto conectado</span>{% else %}<span class="status status-bad">Repositório inacessível</span>{% endif %}{% endblock %}
+{% block content %}
+{% if destino_erro %}
+<div class="msg msg-error" role="alert"><svg class="i" aria-hidden="true"><use href="#i-error"/></svg><div class="msg-text">Erro SSH com {{ estado.remote_host }}: {{ destino_erro }}</div></div>
+{% endif %}
+
+{% if pode_gerir %}
+<section class="card">
+<div class="card-head">
+<h2>Executar cópia de segurança imediata</h2>
+<form method="POST" action="{% url 'backup' %}" class="inline">{% csrf_token %}<input type="hidden" name="acao" value="criar_backup"><button type="submit" class="btn btn-primary" data-ocupado="Gerando e sincronizando…">Gerar Backup e Sincronizar (rsync)</button></form>
+</div>
+<p class="card-note" style="margin:0">Cria um pacote consistente de <code>db.sqlite3</code>, <code>auditoria.sqlite3</code>, <code>lab_state.json</code>, <code>/etc/bind</code> e <code>/etc/kea</code>, calcula o <code>sha256sum</code>, transfere para o nó remoto e confere a assinatura depois do envio. Chaves privadas e <code>rndc.key</code> ficam fora do pacote.</p>
+</section>
+{% endif %}
+
+<section class="card">
+<div class="card-head"><h2>Política e medidas</h2></div>
+<div class="chips">
+<span class="chip">Agendamento: <strong>{% for valor, rotulo in frequencias %}{% if valor == agenda.frequencia %}{{ rotulo }}{% endif %}{% endfor %}{% if agenda.frequencia == 'diario' or agenda.frequencia == 'semanal' %} às {{ agenda.hora }}{% endif %}</strong></span>
+{% if proxima_execucao %}<span class="chip">Próxima execução: <strong>{{ proxima_execucao|date:"d/m/Y H:i" }}</strong></span>{% endif %}
+<span class="chip">Retenção: <strong>{{ estado.retencao }}</strong> backup{{ estado.retencao|pluralize }}</span>
+{% if metricas.total %}
+<span class="chip">Volume guardado: <strong>{{ metricas.volume_kb }} KB</strong></span>
+{% if metricas.duracao_media_s is not None %}<span class="chip">Backup médio: <strong>{{ metricas.duracao_media_s }} s</strong></span>{% endif %}
+{% if metricas.restauracao_media_s is not None %}<span class="chip">Restauração média: <strong>{{ metricas.restauracao_media_s }} s</strong></span>{% endif %}
+{% endif %}
+</div>
+</section>
+
+<section class="card">
+<div class="card-head"><h2>Pontos de restauração remotos ({{ backups|length }})</h2></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">Arquivo</th><th scope="col">Data / hora</th><th scope="col">Origem</th><th scope="col">Tamanho</th><th scope="col">Tempo</th><th scope="col">Assinatura SHA-256</th><th scope="col">Integridade</th>{% if pode_gerir %}<th scope="col">Ações</th>{% endif %}</tr></thead>
+<tbody>
+{% for b in backups %}
+<tr>
+<td class="quebra"><strong>{{ b.arquivo }}</strong></td>
+<td class="nowrap">{{ b.data }}</td>
+<td>{{ b.origem|default:"manual" }}</td>
+<td class="nowrap">{{ b.tamanho_kb }} KB</td>
+<td class="nowrap">{% if b.duracao_s %}{{ b.duracao_s }} s{% else %}—{% endif %}{% if b.restauracao_s %}<br><span class="muted">restaurou em {{ b.restauracao_s }} s</span>{% endif %}</td>
+<td class="mono quebra"><span title="{{ b.sha256 }}">{{ b.sha256|slice:":12" }}…</span></td>
+<td><span class="status {% if 'OK' in b.integridade %}status-ok{% elif 'falh' in b.integridade|lower or 'erro' in b.integridade|lower or 'inv' in b.integridade|lower or 'difer' in b.integridade|lower or 'corromp' in b.integridade|lower %}status-bad{% else %}status-warn{% endif %}">{{ b.integridade }}</span></td>
+{% if pode_gerir %}
+<td>
+<form method="POST" action="{% url 'backup' %}" class="actions">{% csrf_token %}
+<input type="hidden" name="arquivo" value="{{ b.arquivo }}">
+<button type="submit" name="acao" value="verificar" class="btn btn-secondary btn-sm" data-ocupado="Verificando…">Verificar SHA-256</button>
+{% if is_admin %}<button type="submit" name="acao" value="restaurar" class="btn btn-warning btn-sm" data-confirmar="Restaurar o backup {{ b.arquivo }}? Banco, laboratório, DNS e DHCP serão substituídos pelo conteúdo do backup. A trilha de auditoria não é alterada." data-rotulo="Restaurar backup" data-ocupado="Restaurando…">Restaurar (1 Clique)</button>{% endif %}
+<button type="submit" name="acao" value="remover" class="btn btn-danger btn-sm" data-confirmar="Remover {{ b.arquivo }} do servidor remoto? A ação não pode ser desfeita." data-rotulo="Remover backup" data-ocupado="Removendo…">Remover</button>
+</form>
+</td>
+{% endif %}
+</tr>
+{% empty %}
+<tr><td colspan="{% if pode_gerir %}8{% else %}7{% endif %}" class="empty">Nenhum backup remoto registrado ainda.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if pode_gerir and not is_admin %}<p class="card-note">A restauração é feita pelo Administrador.</p>{% endif %}
+</section>
+
+{% if is_admin %}
+<section class="card">
+<div class="card-head"><h2>Agendamento e retenção</h2></div>
+<div class="form-grid">
+<form method="POST" action="{% url 'backup' %}" class="form-grid" style="grid-column:1/-1">{% csrf_token %}
+<input type="hidden" name="acao" value="config_agendamento">
+<div class="field"><label for="f-freq">Frequência</label>
+<select id="f-freq" name="frequencia" class="fc">{% for valor, rotulo in frequencias %}<option value="{{ valor }}"{% if valor == agenda.frequencia %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></div>
+<div class="field"><label for="f-hora">Horário</label><input type="time" id="f-hora" name="hora" class="fc" value="{{ agenda.hora }}"></div>
+<div class="form-actions"><button type="submit" class="btn btn-secondary" data-ocupado="Salvando…">Guardar agendamento</button></div>
+</form>
+<form method="POST" action="{% url 'backup' %}" class="form-grid" style="grid-column:1/-1">{% csrf_token %}
+<input type="hidden" name="acao" value="config_retencao">
+<div class="field"><label for="f-ret">Backups mantidos</label><input type="number" id="f-ret" name="retencao" class="fc" min="1" max="60" step="1" value="{{ estado.retencao }}" required></div>
+<div class="form-actions"><button type="submit" class="btn btn-secondary" data-confirmar="Aplicar a retenção? Os backups mais antigos que o limite serão removidos do servidor remoto." data-rotulo="Aplicar retenção" data-ocupado="Aplicando…">Guardar retenção</button></div>
+</form>
+</div>
+<p class="card-note">O agendamento usa o crontab do usuário do console e roda <code>manage.py backup_agendado</code>. Cada execução, agendada ou manual, é registrada na auditoria.</p>
+</section>
+
+<section class="card">
+<div class="card-head"><h2>Configuração do servidor remoto (rsync / SSH)</h2></div>
+<form method="POST" action="{% url 'backup' %}" class="form-grid">{% csrf_token %}
+<input type="hidden" name="acao" value="config_destino">
+<div class="field"><label for="f-remote-user">Usuário SSH</label><input type="text" id="f-remote-user" name="remote_user" class="fc mono" value="{{ estado.remote_user }}" autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="f-remote-host">Host / IP remoto</label><input type="text" id="f-remote-host" name="remote_host" class="fc mono" value="{{ estado.remote_host }}" autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="f-remote-dir">Diretório remoto</label><input type="text" id="f-remote-dir" name="remote_dir" class="fc mono" value="{{ estado.remote_dir }}" autocomplete="off" spellcheck="false"></div>
+<div class="form-actions"><button type="submit" class="btn btn-secondary" data-ocupado="Salvando…">Guardar destino</button></div>
+</form>
+</section>
+{% endif %}
+{% endblock %}

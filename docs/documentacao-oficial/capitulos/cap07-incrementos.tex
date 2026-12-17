@@ -1,0 +1,84 @@
+\chapter{Incrementos obrigatórios}\label{cap:incrementos}
+
+O projeto final exige quatro incrementos: DNS, DHCP, laboratório virtual sob demanda e um serviço de escolha própria \cite{ifce-final}. DNS e DHCP seguem o mesmo contrato de operação: o usuário preenche campos autorizados, o console valida, guarda a versão anterior, gera os arquivos, confere com o validador do serviço, aplica, verifica e registra na trilha (Diagrama~\ref{d08-execucao}). Uma alteração inválida é recusada e a versão válida continua em uso.
+
+\diagrama{d08-execucao}{Ciclo de uma alteração de configuração (DNS, DHCP e SSH)}{0.98}{0.3}
+
+\section{DNS interno com BIND 9}
+\subsection{Implementação}
+O módulo \arq{dns\_engine} mantém o estado dos registros em \texttt{records\_state.json} e gera, a cada alteração, a zona direta \texttt{empresa.test} e a zona reversa \texttt{100.168.192.\allowbreak in-addr.arpa}. Os tipos aceitos são A, CNAME, MX, TXT e PTR. O arquivo gerado tem \texttt{\$TTL} de 300 s, SOA com \texttt{ns1.empresa.test} e \texttt{admin.empresa.test}, e temporizadores 3600/900/604800/300. O número de série segue o formato AAAAMMDDNN e é incrementado a cada aplicação. Os registros iniciais são \texttt{ns1}, \texttt{console}, \texttt{site}, \texttt{correio} e \texttt{cliente} (tipo A), um MX com prioridade 10 apontando para \texttt{correio.empresa.test} e dois PTR (.10 e .20). O enunciado da N2 cita \texttt{mail.empresa.test} como nome do correio; o console usa \texttt{correio}, e essa diferença precisa ser considerada ao comparar testes.
+
+\subsection{Validação e aplicação}
+Antes de gravar, a função de validação recusa tipo ou zona fora da lista, nome fora do padrão de rótulo DNS, IPv4 mal formado em registro A, destino sem ponto final em CNAME, MX e PTR, prioridade MX fora de 1 a 65535, octeto de PTR fora de 1 a 254, registro duplicado e coexistência de CNAME com outro registro de mesmo nome. Depois disso, os arquivos são escritos em um nome temporário e conferidos com \texttt{named-checkconf} e \texttt{named-checkzone} nas duas zonas \cite{bind9arm}. Só então substituem os definitivos. A recarga usa \texttt{rndc reload} pelo auxiliar de privilégios e, se falhar, reinicia o \texttt{named}. Cada alteração guarda um \emph{snapshot} do estado anterior; a página lista os dez mais recentes e permite restaurar qualquer um. A ação de edição foi acrescentada na versão final; a versão de validação só criava e removia.
+
+\subsection{Verificação}
+O Diagrama~\ref{d10-dns-dhcp} mostra as duas consultas do cliente: o resolvedor pergunta ao BIND e o cliente DHCP pergunta ao Kea. A verificação no Ubuntu usa \texttt{dig @192.168.100.10} para o servidor e o resolvedor normal (\texttt{resolvectl}) para a integração com o sistema. Uma linha de \texttt{/etc/hosts} no Ubuntu com os nomes \texttt{site} e \texttt{mail} mascara o teste do resolvedor e precisa ser considerada antes de qualquer conclusão.
+
+\diagrama{d10-dns-dhcp}{Consultas do cliente ao DNS (BIND) e ao DHCP (Kea)}{0.98}{0.35}
+
+Em 15/12/2026, na versão de validação, o console criou um registro, o Ubuntu o resolveu, um nome inexistente retornou NXDOMAIN e o registro foi restaurado a partir do \emph{snapshot} (séries 2026121501 e 2026121502); esse resultado é histórico. Na versão final: \rvDNS. A restrição de consultas e de recursão do BIND é feita fora do console (arquivo \texttt{named.conf.options}); situação encontrada: \rvDNSrecursao.
+\capturahist{fig:hist-dns}{Acesso SSH do console ao Ubuntu consultando um nome criado e um inexistente (evidência EV-H25)}{0.95}{recorte-25.jpg}
+
+\section{DHCP com Kea}
+\subsection{Implementação}
+O módulo \arq{dhcp\_engine} gera \texttt{kea-dhcp4.conf} a partir de \texttt{dhcp\_state.json}. A sub-rede é 192.168.100.0/24, com faixa dinâmica de .100 a .150, concessão de 3600 s (renovação aos 900 s e reassociação aos 1800 s), servidor DNS 192.168.100.10 e domínio \texttt{empresa.test} \cite{keadoc,rfc2131}. O banco de concessões é um arquivo (\emph{memfile}) persistente. O Kea escuta somente na interface em que está o endereço 192.168.100.10, detectada pelo console, e a configuração não anuncia roteador: a comunicação é interna e o Debian não roteia.
+
+\subsection{Reservas e concessões}
+Uma reserva associa MAC, IP e nome. O console recusa MAC fora do formato \texttt{aa:bb:cc:dd:ee:ff}, IP fora da sub-rede (.2 a .254), o endereço .10 do servidor, IP dentro da faixa dinâmica, MAC já reservado e IP já reservado. O Ubuntu usa a reserva 192.168.100.20 pelo MAC \texttt{08:00:27:4c:67:d2}. A página lista as concessões lidas do arquivo do Kea pelo auxiliar \texttt{kea-concessoes}, com cliente, endereço e validade. Remover uma reserva não revoga uma concessão ativa; a interface e a documentação separam reserva, concessão e renovação, como pede o enunciado. A validação usa \texttt{kea-dhcp4 -t} antes de substituir o arquivo, e a aplicação reinicia o serviço pelo auxiliar. Uma reserva pode ser alterada (MAC, IP e nome) pela tela: a alteração passa pelas mesmas recusas, avisa quando o cliente tem concessão ativa (ele mantém o endereço até renovar) e responde \emph{nada a alterar} quando nada muda. Os dois arquivos, \texttt{kea-dhcp4.conf} e \texttt{dhcp\_state.json}, são trocados de forma atômica; se a escrita ou o reinício do Kea falhar, os dois voltam ao conteúdo anterior. A cada renovação o Kea grava uma linha com a nova validade e uma linha de fechamento com validade zero (EV-T27); a tela usa a última linha com validade positiva.
+
+\subsection{Verificação}
+Na validação de 15/12/2026 o Ubuntu obteve endereço por DHCP, a concessão apareceu no servidor e uma VM do laboratório recebeu o endereço .100 da faixa (evidência histórica). O Ubuntu usa o perfil de rede \texttt{01-dhcp-lab.yaml}, e a configuração estática anterior não foi encontrada para comparação. Na versão final: \rvDHCP.
+\capturahist{fig:hist-dhcp}{Tela do DHCP com configuração em vigor e reserva por MAC (evidência EV-H07)}{0.95}{recorte-07.jpg}
+
+\section{Laboratório virtual sob demanda}\label{sec:lab}
+\subsection{Arquitetura}
+O computador físico executa o VirtualBox e o agente (\arq{agente/vbox\_agent.py}). O console, no Debian, faz as chamadas ao agente por HTTP, com o cabeçalho \texttt{X-VBox-Token} comparado por \texttt{hmac.compare\_digest}. O agente chama \texttt{VBoxManage} com lista de argumentos, sem \emph{shell}, aceita apenas nomes \texttt{lab-*} (3 a 40 caracteres) e recusa as VMs protegidas \texttt{DEBIAN-SERVIDOR}, \texttt{UBUNTU-CLIENTE} e \texttt{BASE-LINUX-v1}. As ações são verificar, listar, clonar, iniciar, desligar, tirar \emph{snapshot}, destruir, ler a identidade gravada na VM e medir o consumo; o agente também informa CPU e memória do computador físico, lidas pelo sistema operacional. O consumo de cada VM vem dos processos do VirtualBox no Windows, somados por VM, porque as métricas do próprio VirtualBox não devolveram amostras neste ambiente (EV-T26).
+
+\subsection{Fluxo de provisionamento}
+O Diagrama~\ref{d11-provisionamento} mostra a criação. O console decide a admissão sob uma trava de \emph{thread}, antes de chamar o agente: cota global de 4 VMs e de 2 por usuário, memória reservada de até 3.072 MB (2.048 MB por usuário), até 4 vCPUs (2 por usuário), margem mínima de 1.024 MB de memória livre no anfitrião, medida pelo agente, nome único e porta de acesso remoto livre entre 3391 e 3399. Esses limites são valores de política escolhidos neste projeto, e não medidas. A reserva leva um identificador de operação (UUID) e o estado \emph{reservada}; o pedido volta ao usuário na hora e a clonagem segue em segundo plano, passando por \emph{clonando} e \emph{personalizando} até \emph{disponível}, ou \emph{incompleta} se falhar (Diagrama~\ref{d12-estados-vm}). Uma reconciliação trata como incompleta a operação que passou de 330 s sem terminar, e a tela libera a reserva das VMs desligadas no anfitrião. Iniciar uma VM repete a checagem de memória do anfitrião, e desligá-la libera a reserva. Há dois perfis de hardware, \emph{Leve} (1 vCPU, 1.024 MB) e \emph{Padrão} (2 vCPU, 2.048 MB), e um prazo (TTL) de 5 a 480 minutos, gravado como horário de expiração e apenas informativo. A autorização por instância é do dono ou do Administrador.
+
+\diagrama{d11-provisionamento}{Provisionamento de uma VM do laboratório}{0.98}{0.35}
+\diagrama{d12-estados-vm}{Estados registrados de uma VM do laboratório}{0.62}{0.3}
+
+\subsection{Situação frente ao enunciado}
+A Tabela~\ref{tab:lab} compara a entrega mínima do enunciado com o que existe. O incremento está parcial e é o de maior diferença em relação ao pedido, que pontuava mais por ser o mais complexo.
+
+\begin{table}[htbp]\centering
+\caption{Laboratório virtual: exigências e situação}\label{tab:lab}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm} l >{\raggedright\arraybackslash}X@{}}
+\toprule
+Exigência (PF 8.3) & Situação & Observação \\ \midrule
+Catálogo com imagem Linux e dois perfis & Implementado & Imagem \texttt{BASE-LINUX-v1}; versão e \emph{checksum} da imagem não estão registrados no console \\
+Criar, consultar, iniciar, desligar e excluir instâncias & Implementado & Exclusão restrita a nomes \texttt{lab-*}; TTL gravado, sem destruição automática; criar foi visto ao vivo (EV-T28), as demais ações só em teste automatizado \\
+Desktop remoto acessível pelo Ubuntu & Parcial & Tela da VM por RDP (VRDE), aberta do Ubuntu por túnel SSH pelo Debian (EV-T25); sem autenticação; imagem-base sem servidor RDP ou VNC; sessão gráfica no convidado não comprovada \\
+Reserva de capacidade e cota por usuário & Implementado & Reserva por vCPU e memória, cota por usuário e margem de memória do anfitrião; recusas e aceite ao vivo (EV-T29); limites são valores de política \\
+Acompanhamento da tarefa & Implementado & Cinco estados, de \emph{reservada} a \emph{disponível} ou \emph{incompleta}; vistos ao vivo: \emph{clonando} e \emph{disponível} (EV-T28) \\
+Recuperação de provisionamento incompleto & Parcial & Desfaz a reserva se o agente falha e reconcilia por tempo (330 s), em teste automatizado; queda real do console ou do agente não foi provocada \\
+Identidade própria do clone (hostname, chaves) & Parcial & Nome e identificador gravados como propriedade da VM (EV-T28); o script do convidado não está na imagem-base, e a concessão .100 de um clone traz o nome \texttt{ubuntu-cliente} (EV-T27) \\
+Autorização por dono e perfil; auditoria & Implementado & Testado de forma automatizada \\
+Indicadores do host e das instâncias & Parcial & Agente informa o host; consumo por instância lido dos processos do VirtualBox, sem prova ao vivo \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}
+
+\subsection{Verificação e riscos}
+Em 15/12/2026 foram criadas duas VMs: \texttt{lab-teste01}, que recebeu o endereço .100 por DHCP, e \texttt{lab-teste02}, criada pela tela do console e acessada por RDP na porta 3391; esta última ainda existia ao final daquele dia (evidência histórica). Na versão final: \rvLab. Riscos conhecidos do agente: o \emph{token} fica em texto claro em \texttt{lab\_state.json}, o agente não restringe a origem das chamadas e o VRDE não exige autenticação.
+\capturahist{fig:hist-lab}{Tela do laboratório com a VM clonada \texttt{lab-teste02} (evidência EV-H22)}{0.95}{recorte-22.jpg}
+
+\section{Backup remoto (quarto incremento)}
+\subsection{Escolha do serviço}
+O enunciado pede um serviço adicional, único entre os projetos da turma, e registrado com o professor antes da implementação \cite{ifce-final}. A equipe escolheu o backup remoto por dedução e não há registro de validação pelo professor. O enunciado descreve o serviço como recepção de dados enviados por clientes; a implementação faz o inverso e envia o estado do próprio servidor para o Ubuntu. A diferença precisa ser lida junto com a escolha da categoria.
+
+\subsection{Funcionamento}
+O Diagrama~\ref{d14-backup} resume o ciclo. O pacote \texttt{backup\_n2\_AAAAMMDD\_HHMMSS.tar.gz} contém o banco do painel, a trilha de auditoria, o \texttt{lab\_state.json}, \texttt{/etc/bind} e \texttt{/etc/kea}. O auxiliar nunca inclui chaves privadas nem \texttt{rndc.key}. O console calcula o SHA-256 e grava um arquivo \texttt{.sha256}, envia ambos por \texttt{rsync -az --chmod=F600} sobre SSH com chave (modo \emph{BatchMode}) para \texttt{vboxuser@192.168.100.20:/home/vboxuser/backups\_n2} e executa \texttt{sha256sum -c} no destino \cite{rsyncdoc}. A retenção mantém as sete cópias mais recentes.
+
+\diagrama{d14-backup}{Ciclo do backup remoto}{0.98}{0.3}
+
+\subsection{Agendamento, restauração e métricas}
+O agendamento escreve uma linha entre as marcas \texttt{BEGIN} e \texttt{END console-n2-backup} no \emph{crontab} do usuário, com as frequências desligado, horária, diária e semanal; o padrão é desligado. A restauração baixa o pacote, confere o \emph{hash} antes de usar e só devolve \texttt{etc/bind/} e \texttt{etc/kea/}, com limite de 200 MB. O console registra tamanho, SHA-256, integridade, origem (manual ou agendada), duração, tempo de envio e tempo de restauração.
+
+\subsection{Verificação}
+O pacote de 14/12/2026 (7,9 KB) existe no Ubuntu e pertence a uma versão anterior do motor. O enunciado também pede, para o serviço escolhido, hipótese de desempenho, carga controlada, métricas e comparação (seção 8.5); a coleta de tempos faz parte do motor, e a carga controlada foi feita só em escala reduzida. Na versão final: \rvBackup. \rvTempoBackup
+\capturahist{fig:hist-backup}{Tela do backup remoto com o pacote verificado por SHA-256 (evidência EV-H10)}{0.95}{recorte-10.jpg}

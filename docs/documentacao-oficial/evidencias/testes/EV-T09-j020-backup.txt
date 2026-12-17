@@ -1,0 +1,112 @@
+# job: j020-backup.sh
+# sha256: 9C3F6A044C93
+# inicio: 2026-12-17 01:12:09
+# duracao: 22s
+# codigo: 0
+# ---
+
+
+== 1. Destino remoto e estado inicial ==
+[OK]      destino acessivel por chave SSH (sem senha) -> OK
+          destino: vboxuser@192.168.100.20:/home/vboxuser/backups_n2 | backups registrados: 1 | retencao: 7
+          UBUNTU-CLIENTE
+          /dev/sda2        15G  7.6G  6.4G  55% /
+          total 12
+          -rw-r--r-- 1 vboxuser vboxuser 8084 Dec 14 14:26 backup_n2_20261214_142650.tar.gz
+          -rw-r--r-- 1 vboxuser vboxuser   99 Dec 14 14:26 backup_n2_20261214_142650.tar.gz.sha256
+
+== 2. Backup manual pela tela (Administrador) ==
+          mensagem da tela: ['Backup backup_n2_20261217_011200.tar.gz (38.5 KB) sincronizado via rsync e validado com SHA-256 em 1.3 s.'] | tempo total da requisicao: 1.37 s
+[OK]      o backup entrou no registro
+[OK]      nome no padrao backup_n2_AAAAMMDD_HHMMSS.tar.gz -> backup_n2_20261217_011200.tar.gz
+[OK]      sha256 de 64 hex registrado
+[OK]      origem registrada como manual -> manual
+          tamanho: 39470 bytes | geracao: 1.28 s | envio: 0.46 s
+[OK]      arquivo e .sha256 existem no Ubuntu e o sha256sum -c confere -> 11d7999221025354f87ff8d0c34215582ef749b259927d1a81ccad36d717a750 | backup_n2_20261217_011200.tar.gz: OK | 600 vboxuser backup_n2_20261217_011200.tar.gz | 600 vboxuser backup_n2_20261217_011200.tar.gz.sha256 | 700 vboxuser .
+[OK]      sha256 no Ubuntu igual ao registrado no console
+          conteudo do pacote: home/vboxuser/console/db.sqlite3, home/vboxuser/console/auditoria.sqlite3, home/vboxuser/console/lab_state.json, etc/bind/, etc/bind/zones/, etc/bind/named.conf.options, etc/bind/named.conf, etc/bind/named.conf.local, etc/bind/named.conf.root-hints, etc/bind/zones/backups/, etc/bind/zones/records_state.json, etc/bind/zones/db.192.168.100 ...
+[OK]      sem chave privada, rndc.key nem .pem dentro do pacote
+[OK]      banco do console e trilha de auditoria dentro do pacote
+[OK]      zonas DNS e configuracao do Kea dentro do pacote
+[OK]      pasta temporaria de backup ficou vazia no Debian -> total 0
+
+== 3. Verificacao de integridade pela tela ==
+[OK]      verificacao SHA-256 remota aprovada -> ['Integridade OK: backup_n2_20261217_011200.tar.gz: OK']
+
+== 4. Restauracao: alteracao depois do backup e volta ao estado salvo ==
+          DNS: ["Registo 'bkptest' (A) criado. Zonas aplicadas (Serial 2026121701)."]
+[OK]      registro de teste criado resolve (192.168.100.77) -> 192.168.100.77
+          mensagem da tela: ['Restauração concluída a partir de backup_n2_20261217_011200.tar.gz (SHA-256 validado, 15 arquivo(s), 0.7 s).'] | tempo: 0.73 s
+[OK]      restauracao concluida pela tela -> ['Restauração concluída a partir de backup_n2_20261217_011200.tar.gz (SHA-256 validado, 15 arquivo(s), 0.7 s).']
+[OK]      depois da restauracao o registro de teste nao existe mais -> ''
+[OK]      servico named ativo depois da restauracao -> active
+[OK]      servico kea-dhcp4-server ativo depois da restauracao -> active
+[OK]      usuarios do painel preservados -> 3
+[OK]      a trilha de auditoria NAO voltou no tempo (eventos so aumentaram) -> 144 antes, 145 depois
+[OK]      o evento de criacao do registro DNS continua na trilha
+[OK]      tempo de restauracao registrado -> 0.69
+[OK]      cadeia de hashes da auditoria integra apos a restauracao -> 145 eventos
+
+== 5. Arquivo corrompido no destino e removido pela tela ==
+[OK]      segundo backup criado -> backup_n2_20261217_011207.tar.gz
+[OK]      verificacao detecta o arquivo adulterado -> ['Falha na verificacao: sha256sum: WARNING: 1 computed checksum did NOT match']
+[OK]      remocao pela tela apagou o arquivo corrompido no destino -> ls: cannot access '/home/vboxuser/backups_n2/backup_n2_20261217_011207.tar.gz': No such file or directory
+[OK]      e o registro
+
+== 6. Agendamento (crontab) e execucao agendada ==
+          tela: ['Agendamento: Todo dia às 02:00.']
+[OK]      bloco do console no crontab
+          # BEGIN console-n2-backup
+          0 2 * * * cd /home/vboxuser/console && /home/vboxuser/console/venv/bin/python manage.py backup_agendado >> /home/vboxuser/console/backup_agendado.log 2>&1
+          # END console-n2-backup
+[OK]      horario 02:00 todos os dias -> 0 2 * * * cd /home/v
+[OK]      a linha do cron executa com ambiente minimo (codigo 0)
+[OK]      backup agendado entrou no registro com origem 'agendado' -> agendado
+[OK]      evento do agendador na trilha de auditoria
+          proxima execucao prevista: 2026-12-17 02:00:00
+
+== 7. Retencao (em pasta de teste separada, so com arquivos criados aqui) ==
+[OK]      retencao=2 removeu os 2 mais antigos -> ['backup_n2_20260102_000000.tar.gz', 'backup_n2_20260101_000000.tar.gz']
+[OK]      no destino sobraram so os 2 mais recentes (e seus .sha256) -> backup_n2_20260103_000000.tar.gz backup_n2_20260103_000000.tar.gz.sha256 backup_n2_20260104_000000.tar.gz backup_n2_20260104_000000.tar.gz.sha256
+
+== 8. Carga controlada: tempo de envio por tamanho (rsync, mesmo canal do backup) ==
+[OK]      1 MB enviados com sha256 identico nas duas pontas
+[OK]      10 MB enviados com sha256 identico nas duas pontas
+[OK]      50 MB enviados com sha256 identico nas duas pontas
+          tamanho  tempo(s)  vazao(MB/s)
+              1 MB     0.44        2.3
+             10 MB     0.77       12.9
+             50 MB     2.05       24.4
+
+== 9. Metricas (hipotese: tempo = custo fixo + tamanho / vazao) ==
+          resumo: {"total": 3, "volume_kb": 86.3, "duracao_media_s": 1.26, "restauracao_media_s": 0.69}
+          arquivo                              KB    gerar(s)  enviar(s)  origem     restaurar(s)
+          backup_n2_20261217_011211.tar.gz      39.9      1.24       0.41  agendado   -
+          backup_n2_20261217_011200.tar.gz      38.5      1.28       0.46  manual     0.69
+          backup_n2_20261214_142650.tar.gz       7.9         -          -  -          -
+          previsao so de transferencia para 39.9 KB a 24.4 MB/s: 0.002 s; envio medido: 0.41 s
+          conclusao: o tempo do backup e dominado pelo custo fixo (snapshot SQLite, tar, handshake SSH, sha256), nao pelo tamanho; so acima de dezenas de MB a vazao passa a pesar.
+[OK]      pelo menos 2 backups com tempo medido no registro -> 2
+
+== 10. Auditoria desta execucao ==
+          eventos gravados com origem 127.0.0.9 (teste): 125
+          04:12:10 | admin    | sucesso  | Agendamento de backup: diario 02:00
+          04:12:10 | admin    | sucesso  | Remocao Backup: backup_n2_20261217_011207.tar.gz
+          04:12:09 | admin    | falha    | Verificacao SHA-256: backup_n2_20261217_011207.tar.gz
+          04:12:09 | admin    | sucesso  | Backup Remoto rsync + SHA-256
+          04:12:05 | admin    | sucesso  | Restauracao 1-Clique: backup_n2_20261217_011200.tar.gz
+          04:12:03 | admin    | sucesso  | Registo DNS 'bkptest' (A) adicionado
+          04:12:03 | admin    | sucesso  | Verificacao SHA-256: backup_n2_20261217_011200.tar.gz
+          04:12:02 | admin    | sucesso  | Backup Remoto rsync + SHA-256
+          14:46:01 | aluno    | sucesso  | Consulta /auditoria/
+          14:46:01 | aluno    | sucesso  | Exportação da auditoria em CSV
+          14:46:01 | aluno    | sucesso  | Consulta /auditoria/
+          14:46:01 | aluno    | sucesso  | Consulta /auditoria/
+          14:46:01 | admin    | sucesso  | Consulta /auditoria/
+          14:45:00 | admin    | negado   | Acesso proibido POST /servicos/apache2/restart/
+[OK]      eventos de backup, restauracao e agendamento presentes
+[OK]      cadeia de hashes integra -> 150 eventos
+
+== RESUMO ==
+conferencias OK: 39   FALHAS: 0
+__COD__=0

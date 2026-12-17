@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Entrar - Console N2</title>
+{% include "painel/_estilo.html" %}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+</defs></svg>
+<main class="login-page">
+<div class="login-card">
+<div class="brand">
+<div class="brand-mark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></div>
+<div><h1 style="font-size:1.25rem;line-height:1.2">Console N2</h1><span>Painel de gestão dos serviços de rede</span></div>
+</div>
+
+{% if request.GET.next and not messages %}
+<div class="msg msg-info" role="status"><div class="msg-text">Entre com sua conta para continuar. Se você já estava logado, a sessão expirou.</div></div>
+{% endif %}
+{% for m in messages %}
+<div class="msg msg-{{ m.level_tag }}" role="{% if m.level_tag == 'error' %}alert{% else %}status{% endif %}"><div class="msg-text">{{ m }}</div></div>
+{% endfor %}
+
+<form method="POST" action="{% url 'login' %}" style="display:grid;gap:1rem;margin-top:1rem">
+{% csrf_token %}
+<div class="field">
+<label for="username">Usuário</label>
+<input type="text" id="username" name="username" class="fc" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+</div>
+<div class="field">
+<label for="password">Senha</label>
+<div class="pw">
+<input type="password" id="password" name="password" class="fc" autocomplete="current-password" required>
+<button type="button" class="btn btn-secondary" id="ver-senha" aria-pressed="false" aria-controls="password" aria-label="Mostrar senha" title="Mostrar senha"><svg class="i" aria-hidden="true"><use id="ver-senha-ico" href="#i-eye"/></svg></button>
+</div>
+</div>
+<button type="submit" class="btn btn-primary btn-block">Entrar</button>
+</form>
+<p class="card-note" style="text-align:center">Acesso restrito aos usuários cadastrados. A sessão expira por inatividade.</p>
+</div>
+</main>
+<script>
+(function () {
+  var campo = document.getElementById('password');
+  var botao = document.getElementById('ver-senha');
+  botao.addEventListener('click', function () {
+    var mostrar = campo.type === 'password';
+    campo.type = mostrar ? 'text' : 'password';
+    document.getElementById('ver-senha-ico').setAttribute('href', mostrar ? '#i-eye-off' : '#i-eye');
+    botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    botao.title = mostrar ? 'Ocultar senha' : 'Mostrar senha';
+    botao.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+  });
+})();
+</script>
+</body>
+</html>

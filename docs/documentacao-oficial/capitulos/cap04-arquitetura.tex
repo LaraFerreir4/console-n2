@@ -1,0 +1,107 @@
+\chapter{Infraestrutura e arquitetura}\label{cap:arq}
+
+\section{Topologia}
+O Diagrama~\ref{d02-topologia} mostra as máquinas e as redes. O Debian tem duas interfaces: a NAT (\texttt{enp0s3}, 10.0.2.15), que dá acesso a pacotes e ao agente no computador físico, e a interna (\texttt{enp0s8}, 192.168.100.10/24), onde todos os serviços de rede atendem. O Ubuntu tem apenas a interface interna, sem acesso à Internet, e recebe endereço por DHCP com reserva por MAC. Os endereços são privados \cite{rfc1918} e o domínio é \texttt{empresa.test}.
+
+\diagrama{d02-topologia}{Topologia física e lógica do laboratório}{0.9}{0.7}
+
+A Tabela~\ref{tab:portas} lista as portas e os processos. O Kea atende somente na interface interna, como exige o enunciado, para não responder a clientes de fora do laboratório \cite{ifce-final}.
+
+\begin{table}[htbp]\centering
+\caption{Serviços, portas e interfaces}\label{tab:portas}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+Serviço & Porta & Onde atende & Função no console \\ \midrule
+Console (Django) & 8000/TCP & Debian, \texttt{0.0.0.0} & Interface e API do projeto \\
+Apache & 80/TCP & Debian & Site e publicação em \texttt{/arquivos/} \\
+BIND 9 & 53/UDP e TCP & Debian, rede interna & DNS autoritativo de \texttt{empresa.test} \\
+Kea DHCPv4 & 67/UDP & Debian, \texttt{enp0s8} & Concessões e reservas \\
+vsftpd & 21/TCP & Debian & Armazenamento dos arquivos enviados \\
+Postfix & 25/TCP & Debian & Envio SMTP e entrega local \\
+Dovecot & 143/TCP & Debian & Leitura IMAP e pasta Enviados \\
+OpenSSH & 22/TCP & Debian e Ubuntu & Consultas, ajustes e destino do \emph{rsync} \\
+Agente VirtualBox & 9090/TCP & Computador físico & Clonagem e controle das VMs \\
+VRDE & 3391--3399/TCP & Computador físico & Tela remota das VMs do laboratório \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}
+
+\section{Arquitetura lógica}
+O console é uma aplicação Django \cite{djangodoc} que renderiza páginas no servidor e expõe poucas rotas JSON para atualização periódica. O Diagrama~\ref{d03-arquitetura} separa as responsabilidades: os \emph{middlewares} cuidam de sessão, CSRF, expiração absoluta e auditoria; as \emph{views} verificam o perfil e validam a entrada; cada serviço tem um motor próprio (módulos \arq{dns\_engine}, \arq{dhcp\_engine}, \arq{backup\_engine}, \arq{lab\_engine}, \arq{ssh\_ops} e \arq{metrics}); e o módulo \arq{privop} é o único caminho para ações de \emph{root}.
+
+\diagrama{d03-arquitetura}{Arquitetura lógica e fluxo de chamadas}{0.98}{0.6}
+
+O auxiliar \arq{/usr/local/\allowbreak sbin/\allowbreak console-privop} roda como \emph{root} e é o único comando que o usuário do console (\texttt{vboxuser}) pode chamar com \emph{sudo}. Ele aceita operações de uma lista fechada, valida cada argumento e responde com uma linha JSON. A Tabela~\ref{tab:privop} lista as operações.
+
+\begin{table}[htbp]\centering
+\caption{Operações do auxiliar de privilégios}\label{tab:privop}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Operação & Restrições \\ \midrule
+\texttt{ssh-config estado|aplicar|restaurar} & Arquivo próprio em \arq{sshd\_config.d}; \texttt{MaxAuthTries} de 1 a 10; versões guardadas e validação antes de aplicar \\
+\texttt{servico start|stop|restart} & Lista fechada: apache2, postfix, dovecot, ssh, vsftpd, named, kea-dhcp4-server \\
+\texttt{rndc-reload} & Recarga do BIND após validação da zona \\
+\texttt{backup-criar}, \texttt{backup-restaurar} & Restauração só de \texttt{etc/bind/} e \texttt{etc/kea/}; limite de 200 MB; chaves privadas e \texttt{rndc.key} nunca entram \\
+\texttt{conta-provisionar}, \texttt{conta-remover} & Contas protegidas não podem ser removidas \\
+\texttt{hostname-alterar} & Nome validado por expressão fixa \\
+\texttt{kea-concessoes} & Leitura do arquivo de concessões do Kea \\
+\bottomrule
+\end{tabularx}
+\fonte{\arq{deploy/console-privop} do repositório do projeto.}
+\end{table}
+
+\section{Rotas da aplicação}
+A Tabela~\ref{tab:rotas} resume as rotas. Todas, exceto o login, exigem sessão válida; a coluna de perfis indica quem pode executar ações de escrita na rota.
+
+\begin{table}[htbp]\centering
+\caption{Rotas do console e perfis autorizados para escrita}\label{tab:rotas}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+Rota & Função & Escrita \\ \midrule
+\path{/login/}, \path{/logout/} & Entrada e saída & Todos \\
+\path{/dashboard/}, \path{/visao-geral/} & Métricas, gráfico, teste HTTP, operações recentes & Somente leitura \\
+\path{/servicos/} e \path{/servicos/<serviço>/<ação>/} & Estado e controle dos serviços & Admin, Operador (parar o SSH: Admin) \\
+\path{/arquivos/}, \path{/email/} & FTP e e-mail & Admin, Operador \\
+\path{/ssh/}, \path{/ssh/hostname/}, \path{/ssh/config/} & Consultas, nome do host, configuração & Consultas: Admin, Operador; ajustes: Admin \\
+\path{/dns/}, \path{/dhcp/} & Registros, reservas e concessões & Admin \\
+\path{/lab/} & Laboratório virtual & Admin, Operador (instância: dono ou Admin) \\
+\path{/backup/} & Backup remoto & Criar e verificar: Admin, Operador; configurar e restaurar: Admin \\
+\path{/perfis/} & Usuários e perfis & Admin \\
+\path{/auditoria/} & Trilha de auditoria & Leitura: Admin (global), Operador (própria) \\
+\path{/logs/}, \path{/api/logs/} & Logs técnicos & Somente leitura \\
+\path{/api/metrics/}, \path{/api/metricas/}, \path{/api/teste-http/} & Dados para atualização periódica & Somente leitura \\
+\bottomrule
+\end{tabularx}
+\fonte{\arq{painel/urls.py} e verificações de perfil em \arq{painel/views.py}.}
+\end{table}
+
+\section{Decisões de projeto}
+O repositório não guarda registros formais de decisão arquitetural. As decisões da Tabela~\ref{tab:adr} foram reconstruídas a partir do código e do relatório de 15/12/2026 e registradas aqui de forma retroativa.
+
+\begin{table}[htbp]\centering
+\caption{Decisões de projeto reconstruídas a partir do código}\label{tab:adr}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ID & Decisão & Motivo \\ \midrule
+D-01 & Renderização no servidor, com Django, e SQLite & Reduz peças a manter em uma VM com 3,9 GB; atende ao requisito de persistência local \\
+D-02 & Auditoria em banco separado, somente de inclusão, com cadeia de \emph{hashes} & A aplicação não precisa de \texttt{UPDATE} nem de \texttt{DELETE} na trilha; a cadeia revela adulteração simples \\
+D-03 & Um único auxiliar de \emph{root} com operações fechadas & Evita \emph{sudo} irrestrito e dá um ponto único para validar argumentos \\
+D-04 & Motores de DNS e DHCP gravam estado em JSON e geram os arquivos & Permite validar com \texttt{named-checkzone} e \texttt{kea-dhcp4 -t} antes de aplicar e guardar versões \\
+D-05 & Agente HTTP no computador físico, com \emph{token} & O VirtualBox roda no computador físico, não no Debian virtualizado \\
+D-06 & Estado do laboratório em arquivo JSON, com trava de \emph{thread} na reserva & Simplicidade; vale só para um processo do console \\
+D-07 & Backup por \emph{rsync} sobre SSH com chave & Reaproveita o SSH da N1; permite \emph{hash} no destino \\
+D-08 & Operações síncronas, salvo a criação de VM & Menor complexidade; só a clonagem ganhou estados (Seção~\ref{sec:lab}); as demais seguem sem reconciliação (Seção~\ref{sec:limites}) \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}
+
+\section{Fronteiras de confiança}
+O Diagrama~\ref{d15-fronteiras} separa quatro zonas. O navegador e a rede interna são não confiáveis: toda entrada é validada e toda ação é autorizada no servidor. O console roda sem privilégios. O auxiliar de \emph{root} só executa operações da lista. O agente no computador físico só aceita nomes \texttt{lab-*} e recusa as VMs protegidas.
+
+\diagrama{d15-fronteiras}{Zonas de confiança e caminhos de privilégio}{0.8}{0.5}

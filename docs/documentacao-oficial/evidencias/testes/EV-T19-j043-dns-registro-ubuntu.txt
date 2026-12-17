@@ -1,0 +1,44 @@
+# job: j043-dns-registro-ubuntu.sh
+# sha256: 6C35FAECD2C7
+# inicio: 2026-12-17 01:49:06
+# duracao: 8s
+# codigo: 0
+# ---
+
+
+== 1. Estado antes ==
+[OK]      o nome de teste ainda nao existe na zona -> serial 2026121502
+          consultas partem de: UBUNTU-CLIENTE, 192.168.100.20/24
+[OK]      Ubuntu consulta o nome antes de ele existir: sem resposta -> ''
+
+== 2. Criacao pela tela do console (Administrador) ==
+          tela: ["Registo 'ubuteste' (A) criado. Zonas aplicadas (Serial 2026121701)."]
+[OK]      registro gravado no estado do console -> {'zona': 'DIRETA', 'nome': 'ubuteste', 'tipo': 'A', 'valor': '192.168.100.77', 'prioridade': None, 'id': 9}
+          serial da zona: 2026121502 -> 2026121701
+[OK]      o serial da zona aumentou -> 2026121502 -> 2026121701
+
+== 3. Consultas feitas pelo Ubuntu com o registro criado ==
+          ubuteste.empresa.test.	300	IN	A	192.168.100.77 | ;; Query time: 0 msec | ;; SERVER: 192.168.100.10#53(192.168.100.10) (UDP)
+[OK]      Ubuntu, direto ao BIND: ubuteste.empresa.test resolve para 192.168.100.77 -> 192.168.100.77
+[OK]      Ubuntu, pelo resolvedor do sistema (DNS recebido do DHCP): resolve para 192.168.100.77 -> 192.168.100.77
+[OK]      Ubuntu, getent hosts (nsswitch): resolve para 192.168.100.77 -> 192.168.100.77  ubuteste.empresa.test
+[OK]      os registros que ja existiam continuam respondendo -> 192.168.100.10
+
+== 4. Remocao pela tela e nova consulta pelo Ubuntu ==
+          tela: ['Registo removido. Zonas aplicadas (Serial 2026121702).']
+[OK]      registro saiu do estado do console
+[OK]      Ubuntu, direto ao BIND, depois da remocao: NXDOMAIN -> ;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 26573
+[OK]      os demais registros seguem respondendo depois da remocao -> 192.168.100.10
+          pelo resolvedor do sistema, logo apos a remocao: 192.168.100.77
+[OK]      servico named ativo -> active
+[OK]      servico kea-dhcp4-server ativo -> active
+
+== 5. Auditoria ==
+[OK]      o evento de criacao ficou na trilha
+[OK]      o evento de remocao ficou na trilha
+[OK]      cadeia de hashes da auditoria integra -> 244 eventos
+[OK]      limpeza: nao sobrou registro de teste na zona
+
+== RESUMO ==
+conferencias OK: 17   FALHAS: 0
+__COD__=0

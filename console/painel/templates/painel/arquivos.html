@@ -1,0 +1,66 @@
+{% extends "painel/base.html" %}
+{% block title %}Arquivos{% endblock %}
+{% block heading %}Arquivos (FTP e Apache){% endblock %}
+{% block subheading %}Envio por FTP (vsftpd), publicação em <a href="{{ url_diretorio_apache }}" target="_blank" rel="noopener">{{ url_diretorio_apache }}</a> e verificação de integridade com SHA-256{% endblock %}
+{% block topextra %}{% if vsftpd_ativo %}<span class="status status-ok">vsftpd ativo</span>{% else %}<span class="status status-bad">vsftpd parado</span>{% endif %}{% endblock %}
+{% block content %}
+{% if can_edit %}
+<section class="card">
+<div class="card-head"><h2>Enviar arquivo por FTP</h2></div>
+<form method="POST" action="{% url 'arquivos' %}" enctype="multipart/form-data" class="form-grid" data-upload>
+{% csrf_token %}<input type="hidden" name="acao" value="upload">
+<div class="field wide">
+<label for="f-arquivo">Arquivo <span class="req" aria-hidden="true">*</span></label>
+<input type="file" id="f-arquivo" name="arquivo" class="fc" required aria-describedby="f-arquivo-dica">
+<span class="err">Escolha um arquivo para enviar.</span>
+<span class="hint" id="f-arquivo-dica">Nome, formato e tamanho são validados no servidor antes do envio ao vsftpd.</span>
+</div>
+<div class="form-actions"><button type="submit" class="btn btn-primary" data-ocupado="Enviando por FTP…">Enviar e validar (SHA-256)</button></div>
+</form>
+<p class="card-note">O hash de origem é comparado com o hash lido de volta pelo FTP e com o <code>sha256sum</code> do arquivo gravado em disco. Se houver divergência, o arquivo é descartado. Durante o envio a página fica em estado “em andamento”; não a feche.</p>
+</section>
+{% endif %}
+
+{% if auditoria_sha256 %}
+<section class="card">
+<div class="card-head">
+<h2>Última auditoria de integridade</h2>
+{% if auditoria_sha256.integro %}<span class="status status-ok">Íntegro</span>{% else %}<span class="status status-bad">Divergente</span>{% endif %}
+</div>
+<div class="table-wrap">
+<table class="tbl kv"><tbody>
+<tr><th scope="row">Arquivo</th><td><strong>{{ auditoria_sha256.ficheiro }}</strong></td></tr>
+<tr><th scope="row">SHA-256 de origem</th><td class="mono" style="word-break:break-all">{{ auditoria_sha256.origem }}</td></tr>
+<tr><th scope="row">SHA-256 no destino</th><td class="mono" style="word-break:break-all">{{ auditoria_sha256.destino }}</td></tr>
+</tbody></table>
+</div>
+</section>
+{% endif %}
+
+<section class="card">
+<div class="card-head"><h2>Arquivos no servidor ({{ arquivos|length }})</h2></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">Nome</th><th scope="col">Tamanho</th><th scope="col">SHA-256</th><th scope="col">Ações</th></tr></thead>
+<tbody>
+{% for a in arquivos %}
+<tr>
+<td><a href="{{ a.url_apache }}" target="_blank" rel="noopener"><strong>{{ a.nome }}</strong></a></td>
+<td class="nowrap">{{ a.tamanho }}</td>
+<td class="mono"><span title="{{ a.sha256 }}">{{ a.sha256|slice:":20" }}…</span></td>
+<td>
+<form method="POST" action="{% url 'arquivos' %}" class="inline actions">{% csrf_token %}<input type="hidden" name="nome_arquivo" value="{{ a.nome }}">
+<button type="submit" name="acao" value="verificar_hash" class="btn btn-secondary btn-sm" data-ocupado="Verificando…">Verificar SHA-256</button>
+<button type="submit" name="acao" value="download" class="btn btn-secondary btn-sm" data-sem-ocupado>Baixar (FTP)</button>
+{% if can_edit %}<button type="submit" name="acao" value="excluir" class="btn btn-danger btn-sm" data-confirmar="Excluir {{ a.nome }} do servidor via FTP? A ação não pode ser desfeita." data-rotulo="Excluir arquivo">Excluir</button>{% endif %}
+</form>
+</td>
+</tr>
+{% empty %}
+<tr><td colspan="4" class="empty">Nenhum arquivo enviado ainda.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+{% endblock %}

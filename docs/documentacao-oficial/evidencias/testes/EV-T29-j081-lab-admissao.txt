@@ -1,0 +1,20 @@
+# job: j081-lab-admissao-sem-efeito.sh
+# sha256: 53CAEF5A901F
+# inicio: 2026-12-17 10:08:25
+# duracao: 3s
+# codigo: 0
+# ---
+== inicio 2026-12-17 10:07:52 ==
+4e798ddfadec998f
+
+alocacoes: [('lab-teste02', 'admin', 1, 1024, 'disponivel', True), ('lab-n2v7', 'admin', 1, 1024, 'disponivel', True)]
+reservado (vCPU, MB): (2, 2048) | limites: {'vms_total': 4, 'vms_usuario': 2, 'ram_mb': 3072, 'vcpus': 4, 'ram_mb_usuario': 2048, 'vcpus_usuario': 2, 'margem_ram_mb': 1024}
+host real: {'cpu_pct': 12.0, 'ram_used_gb': 12.4, 'ram_total_gb': 15.4, 'ram_pct': 80.0}
+admin pede LEVE (ja tem 2 VMs)                       -> RECUSADA | Cota por utilizador atingida (maximo 2 VMs por operador).
+admin pede PADRAO                                    -> RECUSADA | Cota por utilizador atingida (maximo 2 VMs por operador).
+aluno pede PADRAO (2048 MB sobre 2048 reservados)    -> RECUSADA | Sem memoria reservavel: 2048 MB reservados de 3072 MB; o perfil pede 2048 MB.
+aluno pede LEVE (cabe nas reservas)                  -> ACEITA | OK
+aluno pede LEVE com RAM usada HIPOTETICA de 14,6 GB  -> RECUSADA | O anfitriao tem 819 MB de RAM livre; depois de 1024 MB para a instancia sobrariam menos que a margem de 1024 MB.
+4e798ddfadec998f
+FIM
+__COD__=0

@@ -1,0 +1,125 @@
+{% extends "painel/base.html" %}
+{% block title %}Laboratório VDI{% endblock %}
+{% block head %}{% if atualizar %}<meta http-equiv="refresh" content="6">{% endif %}{% endblock %}
+{% block heading %}Laboratório virtual (VDI){% endblock %}
+{% block subheading %}Agente VirtualBox: <strong>{{ estado.agent_url }}</strong> · VM base de clonagem: <strong>{{ estado.base_vm }}</strong>{% endblock %}
+{% block topextra %}{% if agente_ok %}<span class="status status-ok">Agente conectado</span>{% else %}<span class="status status-bad">Agente inacessível</span>{% endif %}{% endblock %}
+{% block content %}
+{% if agente_erro %}
+<div class="msg msg-error" role="alert"><svg class="i" aria-hidden="true"><use href="#i-error"/></svg><div class="msg-text">Falha ao falar com o agente: {{ agente_erro }}</div></div>
+{% endif %}
+
+<section class="card">
+<div class="card-head"><h2>Capacidade do laboratório</h2></div>
+<div class="table-wrap">
+<table class="tbl kv"><tbody>
+<tr><th scope="row">Memória reservada</th><td>{{ capacidade.ram_reservada }} de {{ capacidade.limites.ram_mb }} MB</td><th scope="row">vCPUs reservadas</th><td>{{ capacidade.cpus_reservadas }} de {{ capacidade.limites.vcpus }}</td></tr>
+<tr><th scope="row">Limite por usuário</th><td>{{ capacidade.limites.vms_usuario }} VMs, {{ capacidade.limites.ram_mb_usuario }} MB, {{ capacidade.limites.vcpus_usuario }} vCPUs</td><th scope="row">Instâncias</th><td>{{ alocacoes|length }} de {{ capacidade.limites.vms_total }}</td></tr>
+{% if capacidade.metricas %}<tr><th scope="row">RAM do anfitrião (medida)</th><td>{{ capacidade.metricas.ram_used_gb }} de {{ capacidade.metricas.ram_total_gb }} GB ({{ capacidade.metricas.ram_pct }}%)</td><th scope="row">CPU do anfitrião (medida)</th><td>{{ capacidade.metricas.cpu_pct }}%</td></tr>{% endif %}
+</tbody></table>
+</div>
+<p class="card-note">Reservado é o que foi atribuído às instâncias ligadas ou em criação; medido é o que o anfitrião mostra em uso. Desligar uma VM libera a reserva de CPU e memória, mas o disco continua ocupado até ela ser destruída. Uma solicitação que não cabe é recusada, com o motivo.</p>
+</section>
+
+{% if pode_gerir %}
+<section class="card">
+<div class="card-head"><h2>Provisionar desktop virtual</h2></div>
+<form method="POST" action="{% url 'lab' %}" class="form-grid">
+{% csrf_token %}<input type="hidden" name="acao" value="criar_vm">
+<div class="field">
+<label for="f-slug">Identificador <span class="req" aria-hidden="true">*</span></label>
+<input type="text" id="f-slug" name="slug" class="fc" minlength="3" required placeholder="aluno01" autocomplete="off" spellcheck="false" aria-describedby="f-slug-dica">
+<span class="err">Use pelo menos 3 caracteres.</span>
+<span class="hint" id="f-slug-dica">A VM será criada como lab-&lt;identificador&gt;.</span>
+</div>
+<div class="field">
+<label for="f-perfil-hw">Perfil de hardware</label>
+<select id="f-perfil-hw" name="perfil_hw" class="fc">{% for chave, p in perfis_hw.items %}<option value="{{ chave }}">{{ p.label }}</option>{% endfor %}</select>
+</div>
+<div class="field">
+<label for="f-ttl">Tempo de vida (minutos)</label>
+<input type="number" id="f-ttl" name="ttl" class="fc" value="60" min="5" max="480">
+</div>
+<div class="form-actions"><button type="submit" class="btn btn-primary" data-ocupado="Clonando… pode levar alguns minutos">Criar clone</button></div>
+</form>
+<p class="card-note">Clona a VM base no VirtualBox do anfitrião, liga o clone à rede interna do laboratório e reserva uma porta RDP exclusiva.</p>
+</section>
+{% endif %}
+
+<section class="card">
+<div class="card-head"><h2>VMs do laboratório ({{ alocacoes|length }})</h2></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">VM</th><th scope="col">Dono</th><th scope="col">Atribuído</th><th scope="col">Consumo medido</th><th scope="col">Tarefa</th><th scope="col">Expira em</th><th scope="col">Estado no host</th>{% if pode_gerir %}<th scope="col">Ações</th>{% endif %}</tr></thead>
+<tbody>
+{% for a in alocacoes %}
+<tr>
+<td><strong>{{ a.nome }}</strong>{% if a.acesso %}
+<details class="det-acesso"><summary>Como acessar o desktop (RDP :{{ a.acesso.porta }})</summary>
+<pre class="pre">No computador físico:   {{ a.acesso.do_host }}
+
+A partir do Ubuntu (abra um túnel pelo Debian e, em outro terminal, o cliente):
+  {{ a.acesso.tunel }}
+  {{ a.acesso.cliente }}</pre></details>{% endif %}</td><td>{{ a.owner }}</td>
+<td>{{ a.perfil }}</td>
+<td>{% if a.medido %}{{ a.medido.cpu_pct|default_if_none:"—" }}% CPU · {{ a.medido.ram_mb|default_if_none:"—" }} MB{% elif a.estado_atual == 'running' %}<span class="muted">sem medição</span>{% else %}<span class="muted">desligada</span>{% endif %}</td>
+<td>{% if a.estado == 'disponivel' %}<span class="status status-ok">Disponível</span>{% elif a.estado == 'incompleta' %}<span class="status status-bad">Incompleta</span>{% else %}<span class="status status-warn">{% if a.estado == 'reservada' %}Reservada{% elif a.estado == 'clonando' %}Clonando{% else %}Personalizando{% endif %}</span>{% endif %}</td>
+<td class="nowrap">{{ a.expira_em }}</td>
+<td>{% if a.em_andamento %}<span class="muted">aguardando a tarefa</span>{% elif a.estado_atual == 'running' %}<span class="status status-ok">Ligada</span>{% elif a.estado_atual == 'poweroff' or a.estado_atual == 'off' or a.estado_atual == 'saved' or a.estado_atual == 'aborted' %}<span class="status status-warn">Desligada ({{ a.estado_atual }})</span>{% else %}<span class="status status-unk">{{ a.estado_atual|default:"Desconhecido" }}</span>{% endif %}</td>
+{% if pode_gerir %}<td>
+{% if a.minha and a.estado == 'disponivel' %}<form method="POST" action="{% url 'lab' %}" class="inline actions">{% csrf_token %}<input type="hidden" name="nome_vm" value="{{ a.nome }}">
+<button type="submit" name="acao" value="iniciar" class="btn btn-secondary btn-sm" data-ocupado="Ligando…">Ligar</button>
+<button type="submit" name="acao" value="desligar" class="btn btn-warning btn-sm" data-ocupado="Desligando…">Desligar</button>
+<button type="submit" name="acao" value="snapshot" class="btn btn-secondary btn-sm" data-ocupado="Criando…">Snapshot</button>
+<button type="submit" name="acao" value="destruir" class="btn btn-danger btn-sm" data-confirmar="Destruir {{ a.nome }}? O disco do clone será apagado e não há como desfazer." data-rotulo="Destruir VM">Destruir</button>
+</form>{% elif a.minha and a.estado == 'incompleta' %}<form method="POST" action="{% url 'lab' %}" class="inline actions">{% csrf_token %}<input type="hidden" name="nome_vm" value="{{ a.nome }}"><button type="submit" name="acao" value="destruir" class="btn btn-danger btn-sm" data-confirmar="Destruir {{ a.nome }}? O disco do clone será apagado e não há como desfazer." data-rotulo="Destruir VM">Destruir</button></form>{% elif a.minha %}<span class="muted">Aguardando a tarefa</span>{% else %}<span class="muted">Instância de {{ a.owner }}</span>{% endif %}
+</td>{% endif %}
+</tr>
+{% empty %}
+<tr><td colspan="8" class="empty">Nenhuma VM provisionada.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<div class="card-head"><h2>Tarefas recentes</h2></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">VM</th><th scope="col">Dono</th><th scope="col">Estado</th><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Detalhe</th></tr></thead>
+<tbody>
+{% for t in tarefas %}
+<tr><td><strong>{{ t.vm }}</strong></td><td>{{ t.owner }}</td><td>{% if t.estado == 'disponivel' %}<span class="status status-ok">Disponível</span>{% elif t.estado == 'falhou' or t.estado == 'incompleta' %}<span class="status status-bad">{{ t.estado|capfirst }}</span>{% else %}<span class="status status-warn">{{ t.estado|capfirst }}</span>{% endif %}</td><td class="nowrap">{{ t.inicio }}</td><td class="nowrap">{{ t.fim|default:"—" }}</td><td>{{ t.msg|default:"—" }}</td></tr>
+{% empty %}
+<tr><td colspan="6" class="empty">Nenhuma tarefa registrada.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p class="card-note">A criação passa por reservada, clonando, personalizando e disponível. Se o console cair no meio, a tarefa é reconciliada com o que existe no anfitrião quando esta tela for aberta de novo.</p>
+</section>
+
+{% if is_admin %}
+<section class="card">
+<div class="card-head"><h2>Parâmetros do agente</h2></div>
+<form method="POST" action="{% url 'lab' %}" class="form-grid">
+{% csrf_token %}<input type="hidden" name="acao" value="config_agente">
+<div class="field">
+<label for="f-agent-url">URL do agente</label>
+<input type="text" id="f-agent-url" name="agent_url" class="fc mono" value="{{ estado.agent_url }}" autocomplete="off" spellcheck="false">
+</div>
+<div class="field">
+<label for="f-token">Token (cabeçalho X-VBox-Token)</label>
+{% if estado.token_no_ambiente %}<input type="password" id="f-token" class="fc" value="" placeholder="Definido em console.env" disabled>
+<span class="muted">O token vem do arquivo de configuração do servidor e não é editável aqui.</span>{% else %}<input type="password" id="f-token" name="token" class="fc" value="" placeholder="{% if estado.token_definido %}Definido. Deixe em branco para manter.{% else %}Informe o token do agente{% endif %}" autocomplete="new-password">{% endif %}
+</div>
+<div class="field">
+<label for="f-base-vm">VM base</label>
+<input type="text" id="f-base-vm" name="base_vm" class="fc" value="{{ estado.base_vm }}" autocomplete="off" spellcheck="false">
+</div>
+<div class="form-actions"><button type="submit" class="btn btn-secondary" data-ocupado="Salvando…">Salvar</button></div>
+</form>
+</section>
+{% endif %}
+{% endblock %}

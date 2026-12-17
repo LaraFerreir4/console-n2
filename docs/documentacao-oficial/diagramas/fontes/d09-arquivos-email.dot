@@ -1,0 +1,11 @@
+digraph G { rankdir=TB; bgcolor="white"; nodesep=0.5; ranksep=0.4;
+ node [shape=box, style="rounded,filled", fillcolor="#EAF2F3", color="#4A6572", fontname="Helvetica", fontsize=11, margin="0.12,0.07"];
+ edge [fontname="Helvetica", fontsize=10, color="#4A6572"];
+ subgraph cluster_a { label="Arquivos"; style="rounded,dashed"; color="#0E7C86"; fontname="Helvetica";
+   f1 [label="Formulário\n(nome e tipo validados)"]; f2 [label="Console\ncliente FTP"]; f3 [label="vsftpd\n/srv/portal/arquivos", fillcolor="#0E7C86", fontcolor="white"]; f4 [label="Apache\n/arquivos/"]; f5 [label="SHA-256 do enviado\n= do baixado"];
+   f1 -> f2 [label="POST"]; f2 -> f3 [label="STOR (FTP)"]; f3 -> f4 [label="mesmo diretório"]; f4 -> f5 [label="download HTTP", style=dashed]; }
+ subgraph cluster_m { label="E-mail"; style="rounded,dashed"; color="#F2A93B"; fontname="Helvetica";
+   m1 [label="Formulário\n(conta autorizada)"]; m2 [label="Console\ncliente SMTP/IMAP"]; m3 [label="Postfix\naceita e entrega"]; m4 [label="Dovecot\nMaildir do destinatário", fillcolor="#0E7C86", fontcolor="white"]; m5 [label="Cópia em Enviados\n(IMAP APPEND)"];
+   m1 -> m2 [label="POST"]; m2 -> m3 [label="SMTP"]; m3 -> m4 [label="entrega local"]; m2 -> m5 [label="após aceite", style=dashed]; }
+
+}

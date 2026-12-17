@@ -1,0 +1,26 @@
+\chapter{Resultados, limitações e conclusão}\label{cap:resultados}
+
+\section{Resultados}
+O console reúne em uma interface única os cinco serviços da N1 e quatro incrementos. Estão comprovados no Debian real o envio de arquivos por FTP com SHA-256 e publicação no Apache, o e-mail por SMTP e IMAP com cópia em Enviados, a matriz de permissões, a auditoria com cadeia de \emph{hashes}, o bloqueio de login, a expiração de sessão, o CSRF e a ausência de segredos na trilha. A suíte de 120 testes do console (um ignorado) e os 24 do auxiliar passam no Debian. Desde 17/12/2026 também estão comprovados o backup remoto (restauração, arquivo adulterado, retenção, agendamento, carga de 1 a 50 MB), o controle de serviços pelos três perfis, a recuperação de FTP e Apache parados e a alteração, com restauração, de \texttt{MaxAuthTries} e \emph{hostname} pelo SSH, repetidos depois da remoção das regras antigas de \emph{sudo}. DNS, DHCP e laboratório foram exercitados de ponta a ponta em 15/12/2026; na versão final, o DNS foi consultado também do Ubuntu, a renovação DHCP foi observada no \emph{log} do Kea, as reservas foram alteradas e removidas pela tela, e o laboratório criou uma VM em segundo plano, recusou pedidos acima dos limites e teve o desktop remoto de uma VM aberto do Ubuntu por túnel SSH. O HTTPS não foi feito. O Capítulo~\ref{cap:testes} separa o executado do não executado.
+
+\section{Limitações}\label{sec:limites}
+\begin{alineas}
+\item Depois da remoção das regras antigas de \emph{sudo} (17/12/2026), a criação de contas Linux pelo auxiliar não foi repetida, e reiniciar o próprio console para trocar o código passou a exigir a senha de administrador. O roteiro \texttt{s021} devolve as regras antigas, guardadas em \texttt{/var/lib/console-n2}.
+\item O servidor tem exposições fora do escopo do console (EV-T08): SSH com senha e \emph{root} por chave, nenhum \emph{firewall}, Samba em todas as interfaces, FTP sem TLS e Dovecot com senha em texto claro nas portas 143 e 110.
+\item O painel é servido por HTTP e pelo servidor de desenvolvimento do Django, e o enunciado exige HTTPS.
+\item A criação de VM roda em segundo plano, com estados e reconciliação por tempo; as demais operações são síncronas, sem fila de tarefas e sem os estados \emph{solicitada}, \emph{em execução} e \emph{resultado desconhecido}. Uma queda do console no meio dessas operações não é reconciliada, e a queda durante a criação de VM não foi provocada.
+\item No laboratório virtual, a identidade própria do clone é parcial (o script do convidado não está na imagem-base), o consumo por VM não foi visto funcionando ao vivo, o desktop remoto é a tela da VM por VRDE, sem autenticação nem sessão gráfica comprovada no convidado, os limites de admissão são valores de política e não há destruição automática pelo TTL. O \emph{token} do agente está em texto claro, e o agente não restringe a origem.
+\item A trilha detecta alteração parcial, mas não impede que o administrador do banco a reconstrua; falha na gravação de um evento não interrompe a operação.
+\item O quarto incremento não tem validação registrada do professor, difere do enunciado (dados enviados por clientes) e teve só uma carga reduzida (dois envios por tamanho, sem comparação entre configurações), insuficiente para a análise da seção 8.5.
+\item O repositório remoto, o \emph{commit} e a \emph{tag} de entrega não foram verificados, e o histórico das etapas N1.1 e N1.2 não estava disponível.
+\item Não foram repetidos ao vivo ligar, desligar e destruir uma VM pela tela nem a liberação e a obtenção forçadas de concessão DHCP; a acessibilidade por teclado não foi testada.
+\item O Ubuntu não usa o domínio recebido por DHCP como domínio de busca, e nomes curtos como \texttt{console} não resolvem. O \texttt{systemd-networkd} do Ubuntu foi reiniciado pelo \emph{watchdog} às 01:31 de 17/12/2026 e a renovação das 01:15 não chegou ao Kea; sem causa apurada (EV-T16, EV-T21).
+\item Os testes deixaram resíduos: as instâncias \texttt{lab-teste02} e \texttt{lab-n2v7} e a chave do \emph{executor} com o encaminhamento da porta 2222, que conflitam com a N1 (seção 17.1) e devem ser removidos. O agendamento de \emph{backup} às 02:00 foi mantido ativo por decisão da autora.
+\end{alineas}
+
+\section{Trabalhos futuros}
+Os próximos passos de maior retorno são servir o painel por HTTPS atrás do Apache, estender aos demais serviços a fila de tarefas com estados e reconciliação (hoje só na criação de VM), instalar na imagem-base um servidor RDP e a personalização de primeira inicialização, medir os limites de admissão em vez de adotá-los por política, repetir a carga do backup remoto com mais repetições e comparação entre configurações e repetir a criação de contas Linux pelo auxiliar.
+
+\section{Conclusão}
+O Console N2 leva o conhecimento de administração da N1 para uma interface web com perfis, validação de entrada, privilégio mínimo e rastro de auditoria, e a documentação o descreve com as provas que existem. A entrega não chega ao que o enunciado pede no laboratório virtual, no HTTPS e na fila de tarefas, e o documento diz onde; outra pessoa pode repetir os testes e conferir os números.
+

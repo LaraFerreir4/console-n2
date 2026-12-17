@@ -1,0 +1,13 @@
+# latexmk: compila com XeLaTeX (fontes OpenType) e BibTeX (estilo abntex2-alf).
+# Se o diretório 'abntex2-local/' existir (criado por scripts/preparar-abntex2.sh),
+# ele entra no caminho de busca antes dos pacotes do sistema.
+$pdf_mode = 5;                      # xelatex
+$xelatex = 'xelatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';
+$bibtex_use = 2;
+$clean_ext = 'bbl run.xml lol loq nav snm vrb';
+my $local = ($ENV{ABNTEX2_LOCAL} && -d $ENV{ABNTEX2_LOCAL}) ? $ENV{ABNTEX2_LOCAL} : "$ENV{PWD}/abntex2-local";
+if (-d $local) {
+  $ENV{'TEXINPUTS'} = "$local//:" . ($ENV{'TEXINPUTS'} // '');
+  $ENV{'BSTINPUTS'} = "$local//:" . ($ENV{'BSTINPUTS'} // '');
+  $ENV{'BIBINPUTS'} = "$local//:" . ($ENV{'BIBINPUTS'} // '');
+}

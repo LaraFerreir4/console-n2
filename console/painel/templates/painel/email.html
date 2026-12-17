@@ -1,0 +1,56 @@
+{% extends "painel/base.html" %}
+{% block title %}E-mail{% endblock %}
+{% block heading %}Correio Eletrônico (SMTP / IMAP){% endblock %}
+{% block subheading %}Conta: <strong>{{ usuario_email }}</strong> | Envio via Postfix (25), leitura via Dovecot (143){% endblock %}
+{% block content %}
+{% if not can_send %}
+<div class="msg msg-warning" role="status"><svg class="i" aria-hidden="true"><use href="#i-warning"/></svg><div class="msg-text">O perfil Leitor só consulta as caixas de correio e não envia mensagens.</div></div>
+{% endif %}
+<div class="mail-layout{% if not can_send %} so-leitura{% endif %}">
+
+<div class="pasta">
+<div class="pasta-tabs" role="tablist" aria-label="Caixas de correio" data-tabs>
+<button type="button" class="tab" role="tab" id="tab-entrada" aria-controls="painel-entrada" aria-selected="true">Entrada <span class="count">{{ caixa_entrada|length }}</span></button>
+<button type="button" class="tab" role="tab" id="tab-saida" aria-controls="painel-saida" aria-selected="false">Saída <span class="count">{{ caixa_saida|length }}</span></button>
+</div>
+<div class="pasta-corpo">
+<div role="tabpanel" id="painel-entrada" aria-labelledby="tab-entrada">
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">Remetente</th><th scope="col">Assunto</th><th scope="col">Data</th></tr></thead>
+<tbody>
+{% for m in caixa_entrada %}<tr><td>{{ m.remetente }}</td><td><strong>{{ m.assunto }}</strong></td><td class="nowrap">{{ m.data|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="3" class="empty">Caixa de entrada vazia.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+<div role="tabpanel" id="painel-saida" aria-labelledby="tab-saida">
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">Destinatário</th><th scope="col">Assunto</th><th scope="col">Data</th></tr></thead>
+<tbody>
+{% for m in caixa_saida %}<tr><td>{{ m.destinatario }}</td><td><strong>{{ m.assunto }}</strong></td><td class="nowrap">{{ m.data|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="3" class="empty">Nenhuma mensagem enviada.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+
+{% if can_send %}
+<section class="card">
+<div class="card-head"><h2>Nova mensagem</h2></div>
+<form method="POST" action="{% url 'email' %}" class="mail-form">
+{% csrf_token %}
+<div class="field"><label for="f-de">De</label><input type="text" id="f-de" class="fc" value="{{ usuario_email }}" disabled></div>
+<div class="field"><label for="f-para">Para</label><input type="email" id="f-para" name="destinatario" class="fc" placeholder="usuario@empresa.test" required></div>
+<div class="field"><label for="f-assunto">Assunto</label><input type="text" id="f-assunto" name="assunto" class="fc" maxlength="200"></div>
+<div class="field"><label for="f-mensagem">Mensagem</label><textarea id="f-mensagem" name="mensagem" class="fc" rows="9" required></textarea></div>
+<div class="form-actions"><button type="submit" class="btn btn-primary" data-ocupado="Enviando…">Enviar</button></div>
+</form>
+</section>
+{% endif %}
+</div>
+{% endblock %}

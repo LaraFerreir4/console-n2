@@ -1,0 +1,52 @@
+\chapter{Introdução}\label{cap:intro}
+
+\section{Contexto e problema}
+Na primeira etapa da disciplina, o servidor Debian recebeu Apache, vsftpd, Postfix, Dovecot e OpenSSH, e o cliente Ubuntu os utilizou por meio de ferramentas de linha de comando \cite{ifce-n1}. Cada operação exigia conhecer o comando, o arquivo de configuração e a ordem correta das ações. Um erro de sintaxe, um reinício no momento errado ou um arquivo de zona editado à mão podia derrubar o serviço, e nada registrava quem havia feito a alteração.
+
+A segunda etapa pede que esse conhecimento se transforme em software: um console web que coordene as operações pelo navegador, mostre o estado real dos serviços e deixe rastro de cada ação \cite{ifce-n2p1,ifce-final}. O Console N2, tema deste documento, é a resposta da autora a esse pedido. Ele fica sobre a mesma infraestrutura (duas máquinas virtuais, rede interna isolada, serviços da N1) e acrescenta quatro incrementos: DNS, DHCP, laboratório virtual sob demanda e backup remoto, este último escolhido como serviço exclusivo.
+
+\section{Objetivos}
+O objetivo geral é documentar, de forma verificável, o projeto, a implementação e a validação do Console N2. Os objetivos específicos são:
+\begin{alineas}
+\item registrar os requisitos de cada etapa e relacioná-los ao que foi implementado;
+\item descrever a arquitetura, o banco de dados, os serviços integrados e os quatro incrementos;
+\item expor o modelo de segurança (perfis, validação de entrada, privilégio mínimo e auditoria);
+\item apresentar os testes executados e separar o que foi comprovado do que não foi;
+\item deixar um roteiro de implantação e operação que outra pessoa consiga repetir.
+\end{alineas}
+
+\section{Escopo e limites}
+O trabalho cobre o console Django instalado no Debian, o auxiliar de privilégios \arq{console-privop}, o agente que controla o VirtualBox no computador físico e os serviços de rede gerenciados (BIND~9, Kea, Apache, vsftpd, Postfix, Dovecot e OpenSSH). O ambiente é um laboratório de uma máquina física, com dados fictícios e rede interna isolada. Ficam fora do escopo o acesso pela Internet, a alta disponibilidade e a operação com vários servidores.
+
+Este documento descreve o sistema como ele existe. Funções previstas nos enunciados que não foram implementadas, ou que não foram comprovadas na versão final, aparecem como tal nos Capítulos~\ref{cap:req}, \ref{cap:testes} e~\ref{cap:resultados}. A escolha do backup remoto como quarto incremento foi deduzida pela equipe e não consta de registro de validação pelo professor; a documentação do projeto já informa isso.
+
+\section{Fundamentação}
+O \emph{Domain Name System} organiza nomes em uma hierarquia de zonas, cada uma com registros de recursos (A, CNAME, MX, TXT, PTR, entre outros) servidos por servidores autoritativos \cite{rfc1034,rfc1035}. A zona reversa, sob \texttt{in-addr.arpa}, associa endereços IPv4 a nomes por meio de registros PTR. O sufixo \texttt{.test} é reservado para testes e não coincide com domínios reais \cite{rfc6761}, o que justifica o uso de \texttt{empresa.test} no laboratório. A implementação adotada é o BIND~9 \cite{bind9arm}.
+
+O \emph{Dynamic Host Configuration Protocol} entrega endereço e parâmetros de rede por meio das mensagens \emph{Discover}, \emph{Offer}, \emph{Request} e \emph{Acknowledge}, e controla a validade da concessão (\emph{lease}) com tempos de renovação \cite{rfc2131,rfc2132}. Uma reserva associa um endereço fixo a um identificador de cliente, como o endereço MAC, e é diferente de uma concessão ativa. A implementação é o Kea DHCPv4 \cite{keadoc}.
+
+Uma rotina de backup só tem valor quando se consegue restaurar. Por isso o incremento de backup remoto combina empacotamento, soma de verificação (SHA-256), envio por SSH com \emph{rsync} \cite{rsyncdoc,rfc4253}, conferência no destino, política de retenção e restauração com verificação prévia.
+
+Para os desktops virtuais, o VirtualBox clona uma imagem-base e expõe a tela de cada clone pelo servidor de área de trabalho remota embutido (VRDE) \cite{vboxmanual}. O controle de acesso segue o modelo de papéis (\emph{role-based access control}), com verificação em cada requisição, e a trilha de auditoria segue as recomendações de gestão de registros do NIST \cite{nist80092} e as categorias de risco do OWASP \cite{owasptop10}.
+
+\section{Convenções deste documento}
+Cada afirmação sobre o sistema pertence a uma de cinco classes, usadas nas tabelas dos capítulos seguintes (Tabela~\ref{tab:classes}). A separação impede que um requisito previsto seja lido como funcionalidade entregue.
+
+\begin{table}[htbp]\centering
+\caption{Classes de situação usadas no documento}\label{tab:classes}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Classe & Significado \\ \midrule
+Requisito & Exigência dos enunciados, ainda sem relação com a implementação. \\
+Implementado & Existe no código-fonte da versão final (Console v8). \\
+Testado & Foi exercitado em teste automatizado ou em execução no Debian, com saída registrada. \\
+Histórico & Evidência da versão de validação de 15/12/2026, anterior à interface final. \\
+Não verificado & Informação sem fonte disponível a esta documentação ou sem teste executado. \\
+\bottomrule
+\end{tabularx}
+\fonteautoria
+\end{table}
+
+\section{Organização do documento}
+O Capítulo~\ref{cap:metodo} descreve o método e a evolução do trabalho. O Capítulo~\ref{cap:req} reúne requisitos e rastreabilidade. Os Capítulos~\ref{cap:arq} e~\ref{cap:bd} tratam da arquitetura e dos dados. Os Capítulos~\ref{cap:servicos} e~\ref{cap:incrementos} detalham os serviços e os incrementos. O Capítulo~\ref{cap:seg} trata de segurança e interface, o~\ref{cap:impl} de implantação e operação, o~\ref{cap:testes} de testes e o~\ref{cap:resultados} de resultados e limitações. A apresentação segue a ABNT NBR 14724 \cite{abnt14724}, as citações a NBR 10520 \cite{abnt10520}, as referências a NBR 6023 \cite{abnt6023} e o manual de normalização do IFCE \cite{ifcemanual}.

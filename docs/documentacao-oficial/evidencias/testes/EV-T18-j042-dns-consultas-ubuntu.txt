@@ -1,0 +1,39 @@
+# job: j042-dns-consultas-ubuntu.sh
+# sha256: 1F20FDE91F16
+# inicio: 2026-12-17 01:46:04
+# duracao: 2s
+# codigo: 0
+# ---
+origem: UBUNTU-CLIENTE, 192.168.100.20/24, 2026-12-17 01:45:57
+-- direto ao servidor 192.168.100.10 (dig @servidor) --
+ns1.empresa.test A         => 192.168.100.10 
+console.empresa.test A     => 192.168.100.10 
+site.empresa.test A        => 192.168.100.10 
+correio.empresa.test A     => 192.168.100.10 
+cliente.empresa.test A     => 192.168.100.20 
+empresa.test MX            => 10 correio.empresa.test. 
+-x 192.168.100.10          => console.empresa.test. 
+-x 192.168.100.20          => cliente.empresa.test. 
+-- SOA --
+ns1.empresa.test. admin.empresa.test. 2026121502 3600 900 604800 300
+-- nome inexistente --
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 39419
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+-- pelo resolvedor do sistema (127.0.0.53, que usa o DNS entregue pelo DHCP) --
+console.empresa.test A     => 192.168.100.10 
+cliente.empresa.test A     => 192.168.100.20 
+empresa.test MX            => 10 correio.empresa.test. 
+servidor que o dig usou sem @: ;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)
+-- getent hosts (nsswitch) --
+hosts:          files mdns4_minimal [NOTFOUND=return] dns
+console.empresa.test       => 192.168.100.10  console.empresa.test
+cliente.empresa.test       => 192.168.100.20  cliente.empresa.test
+site.empresa.test          => 192.168.100.10  site.empresa.test mail.empresa.test
+console                    => sem resposta
+(site.empresa.test tambem esta no /etc/hosts do Ubuntu, por exigencia da N1; console e cliente nao estao)
+-- por TCP --
+192.168.100.10
+-- transferencia de zona pedida pelo Ubuntu --
+; Transfer failed.
+(fim)
+__COD__=0

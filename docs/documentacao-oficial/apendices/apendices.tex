@@ -1,0 +1,31 @@
+\chapter{Inventário de evidências}\label{ap:evidencias}
+O inventário completo, com versão, ambiente, arquivo e tratamento de sensibilidade, está em \arq{evidencias/inventario.csv}. A Tabela~\ref{tab:inventario} é gerada a partir dele. EV-H são capturas de tela de 15/12/2026 da versão de validação (histórica); EV-T são saídas de roteiros no Debian em 16/12/2026 (versão final). Nenhuma captura foi recriada, e nenhuma evidência contém senhas, chaves ou \emph{tokens}.
+
+\input{apendices/inventario-gerado}
+
+\chapter{Registros de decisão arquitetural}\label{ap:adr}
+Os registros abaixo completam a Tabela~\ref{tab:adr} para as quatro áreas pedidas pelo enunciado. Foram reconstruídos a partir do código e do relatório de 15/12/2026.
+
+\begin{description}[style=nextline,leftmargin=0.5cm]
+\item[ADR-1: comunicação com privilégios] \emph{Contexto}: o console precisa reiniciar serviços e editar \texttt{/etc/bind} e \texttt{/etc/kea} sem rodar como \emph{root}. \emph{Alternativas}: \emph{sudo} irrestrito; \emph{daemon} privilegiado com API; auxiliar chamado por \emph{sudo} com operações fechadas. \emph{Escolha}: o auxiliar \texttt{console-privop}. \emph{Justificativa}: um único comando autorizado, com validação de argumentos e testes próprios (24). \emph{Consequências}: toda nova operação exige alterar o auxiliar; a regra ampla de \emph{sudo} anterior precisa ser removida para a garantia valer.
+\item[ADR-2: DNS e DHCP por estado e geração de arquivos] \emph{Contexto}: o enunciado pede validação, versão e restauração. \emph{Alternativas}: editar os arquivos existentes; usar a API dinâmica do serviço; manter o estado em JSON e gerar os arquivos. \emph{Escolha}: JSON mais geração, com validação por \texttt{named-checkzone} e \texttt{kea-dhcp4 -t}. \emph{Justificativa}: o estado é a fonte única, e a versão anterior é o próprio JSON. \emph{Consequências}: edições manuais dos arquivos gerados são sobrescritas; o BIND não é configurado para atualização dinâmica.
+\item[ADR-3: provisionamento de VMs] \emph{Contexto}: o VirtualBox roda no computador físico, e o console, no Debian virtualizado. \emph{Alternativas}: VirtualBox aninhado no Debian; SSH ao Windows; agente HTTP no computador físico. \emph{Escolha}: agente HTTP com \emph{token}, ações fechadas e nomes \texttt{lab-*}. \emph{Justificativa}: sem virtualização aninhada e sem \emph{shell} remoto. \emph{Consequências}: o agente é novo ponto de falha e de ataque; a reserva por contagem e o estado em JSON não suportam recuperação após queda.
+\item[ADR-4: serviço exclusivo] \emph{Contexto}: o quarto incremento deve ser único na turma e aprovado pelo professor. \emph{Alternativas}: VPN, proxy reverso, \emph{backup} remoto. \emph{Escolha}: \emph{backup} remoto com \emph{rsync} sobre SSH, reaproveitando o SSH da N1. \emph{Justificativa}: baixo custo de implantação e verificação objetiva por \emph{hash}. \emph{Consequências}: a escolha não foi registrada com o professor e o serviço envia dados do servidor ao cliente, o que difere do descrito no enunciado.
+\end{description}
+
+\chapter{Comandos de conferência}\label{ap:comandos}
+Os comandos abaixo repetem as verificações de DNS e DHCP do enunciado. Rodam no Ubuntu, como \texttt{vboxuser}, exceto os do Debian.
+
+\begin{lstlisting}
+dig @192.168.100.10 site.empresa.test A +short     # servidor DNS
+dig @192.168.100.10 inexistente.empresa.test       # esperado: NXDOMAIN
+dig @192.168.100.10 -x 192.168.100.10 +short       # PTR
+resolvectl query site.empresa.test                 # resolvedor do sistema
+getent hosts site.empresa.test                     # pode vir de /etc/hosts: conferir
+ip -4 addr show; ip route                          # origem 'dynamic', rota 'proto dhcp'
+sudo dhclient -r && sudo dhclient -v               # renovar, se o cliente usar dhclient
+# No Debian:
+named-checkconf; named-checkzone empresa.test /etc/bind/zones/db.empresa.test
+sudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf
+sudo journalctl -u kea-dhcp4-server --since "10 minutes ago" --no-pager
+\end{lstlisting}

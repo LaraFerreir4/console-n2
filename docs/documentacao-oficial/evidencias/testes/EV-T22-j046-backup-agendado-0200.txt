@@ -1,0 +1,46 @@
+# job: j046-backup-agendado-0200.sh
+# sha256: 125392740446
+# inicio: 2026-12-17 02:01:41
+# duracao: 6s
+# codigo: 0
+# ---
+agora: 2026-12-17 02:01:29
+-- crontab do vboxuser --
+# BEGIN console-n2-backup
+0 2 * * * cd /home/vboxuser/console && /home/vboxuser/console/venv/bin/python manage.py backup_agendado >> /home/vboxuser/console/backup_agendado.log 2>&1
+# END console-n2-backup
+-- servico cron desde 01:58 --
+Dec 17 02:00:01 DEBIAN-SERVIDOR CRON[9869]: pam_unix(cron:session): session opened for user vboxuser(uid=1000) by vboxuser(uid=0)
+Dec 17 02:00:01 DEBIAN-SERVIDOR CRON[9886]: (vboxuser) CMD (cd /home/vboxuser/console && /home/vboxuser/console/venv/bin/python manage.py backup_agendado >> /home/vboxuser/console/backup_agendado.log 2>&1)
+Dec 17 02:00:02 DEBIAN-SERVIDOR sudo[9888]: vboxuser : PWD=/home/vboxuser/console ; USER=root ; COMMAND=/usr/local/sbin/console-privop backup-criar backup_n2_20261217_020002.tar.gz
+Dec 17 02:00:02 DEBIAN-SERVIDOR sudo[9888]: pam_unix(sudo:session): session opened for user root(uid=0) by vboxuser(uid=1000)
+Dec 17 02:00:02 DEBIAN-SERVIDOR sudo[9888]: pam_unix(sudo:session): session closed for user root
+Dec 17 02:00:03 DEBIAN-SERVIDOR CRON[9869]: pam_unix(cron:session): session closed for user vboxuser
+-- log do agendamento (ultimas linhas) --
+OK: Backup backup_n2_20261217_011211.tar.gz (39.9 KB) sincronizado via rsync e validado com SHA-256 em 1.2 s.
+OK: Backup backup_n2_20261217_013113.tar.gz (60.4 KB) sincronizado via rsync e validado com SHA-256 em 2.2 s.
+OK: Backup backup_n2_20261217_020002.tar.gz (61.5 KB) sincronizado via rsync e validado com SHA-256 em 1.2 s.
+-- registro do console --
+
+2026-12-17 02:00:03 backup_n2_20261217_020002.tar.gz origem=agendado 61.5 KB gerar 1.2s enviar 0.43s Verificado (SHA-256 OK)
+2026-12-17 01:31:15 backup_n2_20261217_013113.tar.gz origem=agendado 60.4 KB gerar 2.19s enviar 0.42s Verificado (SHA-256 OK)
+2026-12-17 01:31:03 backup_n2_20261217_013102.tar.gz origem=manual 59.0 KB gerar 1.45s enviar 0.52s Verificado (SHA-256 OK)
+2026-12-17 01:12:12 backup_n2_20261217_011211.tar.gz origem=agendado 39.9 KB gerar 1.24s enviar 0.41s Verificado (SHA-256 OK)
+2026-12-17 01:12:02 backup_n2_20261217_011200.tar.gz origem=manual 38.5 KB gerar 1.28s enviar 0.46s Verificado (SHA-256 OK)
+total registrados: 6 | retencao: 7
+-- eventos do agendador --
+2026-12-17 05:00:03 acao sucesso Backup remoto agendado origem=
+2026-12-17 04:31:15 acao sucesso Backup remoto agendado origem=
+2026-12-17 04:12:12 acao sucesso Backup remoto agendado origem=
+-- Ubuntu: pacotes e conferencia SHA-256 do mais recente --
+-rw------- 1 vboxuser vboxuser 40811 2026-12-17 01:12 backup_n2_20261217_011211.tar.gz
+-rw------- 1 vboxuser vboxuser    99 2026-12-17 01:12 backup_n2_20261217_011211.tar.gz.sha256
+-rw------- 1 vboxuser vboxuser 60407 2026-12-17 01:31 backup_n2_20261217_013102.tar.gz
+-rw------- 1 vboxuser vboxuser    99 2026-12-17 01:31 backup_n2_20261217_013102.tar.gz.sha256
+-rw------- 1 vboxuser vboxuser 61890 2026-12-17 01:31 backup_n2_20261217_013113.tar.gz
+-rw------- 1 vboxuser vboxuser    99 2026-12-17 01:31 backup_n2_20261217_013113.tar.gz.sha256
+-rw------- 1 vboxuser vboxuser 62984 2026-12-17 02:00 backup_n2_20261217_020002.tar.gz
+-rw------- 1 vboxuser vboxuser    99 2026-12-17 02:00 backup_n2_20261217_020002.tar.gz.sha256
+mais recente: backup_n2_20261217_020002.tar.gz
+backup_n2_20261217_020002.tar.gz: OK
+__COD__=0

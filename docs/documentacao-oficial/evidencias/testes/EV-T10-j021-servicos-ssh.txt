@@ -1,0 +1,97 @@
+# job: j021-servicos-ssh.sh
+# sha256: 3ADA0290E215
+# inicio: 2026-12-17 01:13:27
+# duracao: 25s
+# codigo: 0
+# ---
+
+
+== 1. Perfis diante do controle de servicos (negacoes reais, nada muda) ==
+[OK]      Leitor tenta reiniciar o Apache: redirecionado e nada muda -> ["Acesso negado: O perfil 'Leitor' não tem permissão para esta ação."]
+[OK]      tentativa do Leitor registrada como 'negado' na trilha
+[OK]      Operador tenta parar o SSH: recusado (so o Administrador) -> ['Acesso negado: só o Administrador pode parar o SSH.']
+WARNING django.request Method Not Allowed (GET): /servicos/apache2/restart/
+[OK]      GET nao executa acao nenhuma (405) -> 405
+WARNING django.request Not Found: /servicos/../../bin/sh/restart/
+[OK]      nomes com injecao ou fora da lista recusados, Apache intacto
+[OK]      recusas registradas na trilha
+
+== 2. Operador reinicia o Apache de verdade (PID muda, servico volta) ==
+[OK]      Apache reiniciado pelo Operador (PID novo, ativo) -> 1276 -> 7358
+[OK]      pagina inicial responde 200 depois do reinicio -> 200
+[OK]      acao do Operador na trilha com sucesso
+
+== 3. DEFEITO 1 (N1): FTP parado. Sintoma, diagnostico e recuperacao ==
+[OK]      vsftpd parado pela tela -> inactive
+          sintoma: login FTP falha com ConnectionRefusedError
+[OK]      sintoma observavel: conexao FTP recusada
+[OK]      tela de servicos mostra vsftpd inativo e os demais ativos -> {'apache2': True, 'postfix': True, 'dovecot': True, 'ssh': True, 'vsftpd': False, 'named': True, 'kea-dhcp4-server': True}
+[OK]      logs do servico (journal) mostram a parada -> [vsftpd.log] Thu Dec 17 00:05:54 2026 [pid 6394] [aluno] OK DOWNLOAD: Client "127.0.0.1", "/Pix.txt", 4 bytes,
+          diagnostico: systemctl is-active vsftpd = inactive; causa = servico parado; acao = Iniciar pela tela
+[OK]      recuperacao: vsftpd ativo e FTP aceitando conexao
+
+== 4. DEFEITO 2 (N1): Apache parado. Sintoma, diagnostico e recuperacao ==
+[OK]      Apache parado pela tela -> inactive
+[OK]      sintoma: http://127.0.0.1/ sem resposta -> sem resposta (URLError)
+[OK]      teste HTTP do painel acusa a falha (sucesso=false) -> Servidor Indisponível
+[OK]      logs do Apache mostram a parada -> [error.log] [Thu Dec 17 01:13:17.566905 2026] [core:notice] [pid 7358:tid 7358] AH00094: Command line: '/usr/s
+[OK]      recuperacao: Apache ativo e pagina 200 -> 200
+[OK]      teste HTTP do painel volta a sucesso -> 200 OK
+
+== 5. SSH: teste por chave e identidade do servidor ==
+[OK]      teste de conexao por chave aprovado -> 193 ms
+          identificacao: {"hostname": "DEBIAN-SERVIDOR", "impressao": "256 SHA256:Bg1Yna6TrKlolTqY8yLYVtAiNT/mGXdP7X7G61Homm8 192.168.100.10 (ED25519)", "registrada": true}
+[OK]      impressao digital mostrada pelo painel = a do arquivo da chave do servidor -> 256 SHA256:Bg1Yna6TrKlolTqY8yLYVtAiNT/mGXdP7X7G61Homm8 root@DEBIAN-SERVIDOR (ED25519)
+[FALHA]   identidade registrada em known_hosts do console -> None
+
+== 6. SSH: operacoes predefinidas (lista fechada, sem comando livre) ==
+[OK]      operacao 'Nome do host' -> DEBIAN-SERVIDOR
+[OK]      operacao 'Sistema operacional' -> PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+[OK]      operacao 'Tempo ligado' -> up 4 hours, 14 minutes
+[OK]      operacao 'Estado do serviço SSH' -> active
+[OK]      operacao 'Portas TCP em escuta' -> State  Recv-Q Send-Q  Local Address:Port Peer Address:Port
+[OK]      operacao 'Endereços de rede' -> lo               UNKNOWN        127.0.0.1/8 ::1/128 
+[OK]      operacao 'Uso do disco' -> Filesystem      Size  Used Avail Use% Mounted on
+[OK]      operacao 'Memória' -> total        used        free      shared  buff/cache   available
+[OK]      operacao 'Sessões abertas' -> vboxuser sshd         2026-12-17 01:13 (192.168.100.10)
+[OK]      operacao 'Últimos acessos' -> vboxuser pts/0        10.0.2.2         Thu Dec 17 01:05 - 01:07  (00:0
+[OK]      operacao fora da lista recusada -> ['Operação desconhecida.']
+[OK]      ls /tmp nao e uma operacao e 'ip addr' funciona (antes a lista de bloqueio barrava)
+
+== 7. SSH: alterar MaxAuthTries (valida, aplica, confirma nova conexao, restaura) ==
+[OK]      helper privilegiado responde -> Estado lido.
+          valor em uso antes: 6 | arquivo do console: False
+[OK]      valor invalido '0' recusado -> ['O valor deve estar entre 1 e 10.']
+[OK]      valor invalido '11' recusado -> ['O valor deve estar entre 1 e 10.']
+[OK]      valor invalido 'abc' recusado -> ['Informe um número inteiro entre 1 e 10.']
+[OK]      valor invalido '3;id' recusado -> ['Informe um número inteiro entre 1 e 10.']
+[OK]      Operador nao altera a configuracao do OpenSSH
+          tela: ['MaxAuthTries alterado de 6 para 3. Nova conexão por chave confirmada em 201 ms.']
+[OK]      MaxAuthTries efetivo = 3 (sshd -T) e nova conexao por chave confirmada -> 3
+          arquivo gerado: # Gerado pelo Console N2. Para voltar: console-privop ssh-config restaurar | MaxAuthTries 3
+[OK]      versao anterior guardada para restauracao
+[OK]      restauracao devolve o valor original -> 3 -> 6
+[OK]      conexao por chave continua funcionando
+
+== 8. SSH: alterar e restaurar o hostname (por SSH, com leitura de confirmacao) ==
+[OK]      nomes invalidos recusados, hostname intacto
+[OK]      Operador nao altera hostname
+          ["Hostname alterado para 'DEBIAN-TESTE' e confirmado por nova consulta SSH."]
+[OK]      hostname alterado e confirmado por nova consulta
+          ["Hostname restaurado para 'DEBIAN-SERVIDOR' e confirmado."]
+[OK]      hostname restaurado ao original (DEBIAN-SERVIDOR)
+
+== 9. Estado final e trilha ==
+[OK]      servico apache2 ativo -> active
+[OK]      servico vsftpd ativo -> active
+[OK]      servico ssh ativo -> active
+[OK]      servico named ativo -> active
+[OK]      servico kea-dhcp4-server ativo -> active
+[OK]      servico postfix ativo -> active
+[OK]      servico dovecot ativo -> active
+[OK]      servico console ativo -> active
+[OK]      cadeia de hashes da auditoria integra -> 191 eventos
+
+== RESUMO ==
+conferencias OK: 57   FALHAS: 1
+__COD__=0

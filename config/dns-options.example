@@ -1,0 +1,8 @@
+# Trecho de /etc/bind/named.conf.options conforme lido no DEBIAN-SERVIDOR em 15/12/2026.
+options {
+    listen-on { 127.0.0.1; 192.168.100.10; };
+    listen-on-v6 { none; };
+    allow-query { localhost; 192.168.100.0/24; };
+    allow-recursion { localhost; 192.168.100.0/24; };
+    dnssec-validation auto;
+};

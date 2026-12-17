@@ -1,0 +1,46 @@
+\documentclass[12pt,openany,oneside,a4paper,chapter=TITLE,section=TITLE,sumario=abnt-6027-2012,pesquisa=abnt-6028-2021]{abntex2}
+\input{configuracoes/dados}
+\input{configuracoes/preambulo}
+\input{configuracoes/resultados-vivos}
+\titulo{\titulodoc}
+\autor{\nomeautor}
+\local{\cidadeuf}
+\data{\anodoc}
+\instituicao{\nomeinst\\\nomecampus\\\nomecurso}
+\tipotrabalho{Documentação técnica}
+\preambulo{Documentação acadêmica e técnica oficial do projeto Console N2, elaborada para a disciplina de \nomedisc{} do curso de \nomecurso{} do \nomeinst, \nomecampus.}
+\hypersetup{pdftitle={\titulodoc},pdfauthor={\nomeautor},pdfsubject={Documentação oficial do Console N2},pdfkeywords={Redes de Computadores; DNS; DHCP; Django; VirtualBox; Backup; Auditoria},pdflang={pt-BR}}
+\makeindex
+\begin{document}
+\frenchspacing
+\input{pre-textuais/capa}
+\input{pre-textuais/folha-de-rosto}
+\input{pre-textuais/resumo}
+\input{pre-textuais/listas}
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+\textual
+\OnehalfSpacing
+\input{capitulos/cap01-introducao}
+\input{capitulos/cap02-metodologia}
+\input{capitulos/cap03-requisitos}
+\input{capitulos/cap04-arquitetura}
+\input{capitulos/cap05-banco-de-dados}
+\input{capitulos/cap06-servicos-observabilidade}
+\input{capitulos/cap07-incrementos}
+\input{capitulos/cap08-seguranca-interface}
+\input{capitulos/cap09-implantacao-operacao}
+\input{capitulos/cap10-testes}
+\input{capitulos/cap11-resultados}
+\par
+\SingleSpacing
+\postextual
+\bibliography{referencias}
+\begin{apendicesenv}
+\input{apendices/apendices}
+\end{apendicesenv}
+\begin{anexosenv}
+\input{anexos/anexos}
+\end{anexosenv}
+\end{document}

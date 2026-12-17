@@ -1,0 +1,44 @@
+################ s020: verificacoes antes de mexer ################
+ok: helper instalado, regra do console presente, vboxuser no grupo sudo, %sudo mantida, visudo limpo
+linhas que sairiam de /etc/sudoers: 2 (esperado: 2)
+< vboxuser ALL=(ALL) NOPASSWD: /bin/systemctl start *, /bin/systemctl stop *, /bin/systemctl restart *
+< vboxuser ALL=(ALL) NOPASSWD: /bin/systemctl *, /usr/bin/systemctl *, /usr/bin/hostnamectl *
+
+################ s020: copia de seguranca ################
+copia em /var/lib/console-n2/sudoers-antigo-20261217-012848:
+/var/lib/console-n2/sudoers-antigo-20261217-012848:
+total 8
+drwxr-xr-x 2 root root 4096 Dec 17 01:28 dropins
+-r--r----- 1 root root 1905 Nov 11 09:08 sudoers
+
+/var/lib/console-n2/sudoers-antigo-20261217-012848/dropins:
+total 16
+-r--r----- 1 root root  78 Dec 14 11:18 console-backup
+-r--r----- 1 root root 159 Dec 13 18:56 console-dhcp
+-r--r----- 1 root root 172 Dec 13 18:31 console-dns
+-r--r----- 1 root root 135 Nov 13 09:57 console-users
+
+################ s020: aplicando ################
+/etc/sudoers: parsed OK
+/etc/sudoers.d/README: parsed OK
+/etc/sudoers.d/console-n2: parsed OK
+
+################ s020: conferencia (como vboxuser, sem terminal, sem senha) ################
+--- regras NOPASSWD que sobraram para vboxuser ---
+6:    (root) NOPASSWD: /usr/local/sbin/console-privop *
+--- deve FALHAR: systemctl, tar, chown, useradd ---
+[OK]    recusado sem senha: /usr/bin/systemctl status ssh
+[OK]    recusado sem senha: /usr/bin/tar --version
+[OK]    recusado sem senha: /usr/bin/chown root /tmp
+[OK]    recusado sem senha: /usr/sbin/useradd --help
+[OK]    recusado sem senha: /usr/bin/hostnamectl status
+--- deve FUNCIONAR: helper (leitura) ---
+{"ok": true, "msg": "Estado lido.", "maxauthtries": 6, "arquivo": false, "versoes": []}
+
+[OK]    helper responde sem senha
+--- ainda possivel com senha (grupo sudo) ---
+5:    (ALL : ALL) ALL
+
+Copia das regras antigas: /var/lib/console-n2/sudoers-antigo-20261217-012848  (para voltar: roteiro s021-sudo-voltar.sh)
+S020 CONCLUIDO
+__COD__=0

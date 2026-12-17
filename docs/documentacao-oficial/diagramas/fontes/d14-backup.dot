@@ -1,0 +1,21 @@
+digraph G { rankdir=TB; bgcolor="white"; nodesep=0.35; ranksep=0.5;
+ node [shape=box, style="rounded,filled", fillcolor="#EAF2F3", color="#4A6572", fontname="Helvetica", fontsize=12, margin="0.14,0.09", width=1.5];
+ edge [fontname="Helvetica", fontsize=11, color="#4A6572", penwidth=1.4];
+ g [label="1 · Gatilho\nbotão ou cron" ];
+ p [label="2 · Pacote .tar.gz\n(bancos, lab_state,\n/etc/bind, /etc/kea)" fillcolor="#F2A93B"];
+ h [label="3 · SHA-256 local\n(arquivo .sha256)" ];
+ r [label="4 · rsync -az\nSSH com chave" fillcolor="#0E7C86", fontcolor="white"];
+ d [label="5 · Ubuntu\n~/backups_n2" ];
+ v [label="6 · sha256sum -c\nno destino" ];
+ k [label="7 · Retenção\n(7 cópias)" ];
+ m [label="8 · Medidas: tamanho,\nduração, envio" ];
+ { rank=same; g; p; h; r }
+ g -> p;
+ p -> h;
+ h -> r;
+ r -> d;
+ { rank=same; d; v; k; m }
+ v -> d [dir=back];
+ k -> v [dir=back];
+ m -> k [dir=back];
+}

@@ -1,0 +1,28 @@
+# job: j044-dhcp-eventos-depois.sh
+# sha256: 011372D934B5
+# inicio: 2026-12-17 01:49:13
+# duracao: 1s
+# codigo: 0
+# ---
+== Debian: 2026-12-17 01:49:01 ==
+-- Kea: inicios do servico desde 15/12 --
+2026-12-17 01:12:05 DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+2026-12-17 01:31:08 DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+-- Kea: pacotes e concessoes desde 01:25 de 17/12 (hora, evento, MAC, texto) --
+2026-12-17 01:31:01 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPDISCOVER (type 1) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-17 01:31:01 DHCP4_LEASE_OFFER 08:00:27:4c:67:d2 lease 192.168.100.20 will be offered
+2026-12-17 01:31:01 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-17 01:31:01 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-17 01:37:17 DHCP4_PACKET_RECEIVED 08:00:27:7d:7e:fc DHCPREQUEST (type 3) received from 192.168.100.100 to 192.168.100.10 on interface enp0s8
+2026-12-17 01:37:17 DHCP4_LEASE_ALLOC 08:00:27:7d:7e:fc lease 192.168.100.100 has been allocated for 3600 seconds
+2026-12-17 01:46:02 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 192.168.100.20 to 192.168.100.10 on interface enp0s8
+2026-12-17 01:46:02 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+
+== Ubuntu ==
+agora: 2026-12-17 01:49:06
+lease do networkd gravado em: 2026-12-17 01:31:05.919023558 -0300
+enp0s3           UP             192.168.100.20/24 metric 100 
+-- journal do systemd-networkd (DHCP) --
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd-networkd[11485]: enp0s3: DHCPv4 address 192.168.100.20/24 acquired from 192.168.100.10
+(fim)
+__COD__=0

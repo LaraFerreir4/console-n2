@@ -1,0 +1,19 @@
+digraph G { rankdir=TB; bgcolor="white"; nodesep=0.35; ranksep=0.45;
+ node [shape=box, style="rounded,filled", fillcolor="#EAF2F3", color="#4A6572", fontname="Helvetica", fontsize=12, margin="0.14,0.09"];
+ edge [fontname="Helvetica", fontsize=11, color="#4A6572", penwidth=1.4];
+ nav [label="Navegador (HTML, CSS e JavaScript)"];
+ subgraph cluster_c { label="Console N2 · Django · usuário vboxuser"; style="rounded"; color="#0E7C86"; fontname="Helvetica"; fontsize=12;
+   mw [label="Middlewares: sessão, CSRF, expiração absoluta, auditoria"];
+   views [label="Views por módulo: autorização por perfil e validação da entrada", fillcolor="#0E7C86", fontcolor="white"];
+   eng [label="Motores: DNS · DHCP · backup · laboratório · SSH · métricas"];
+   priv [label="privop.py (cliente do helper)"];
+ }
+ db [label="SQLite\ndb.sqlite3 · auditoria.sqlite3", shape=cylinder];
+ helper [label="console-privop (root)\nsudoers: um único comando", fillcolor="#F2A93B"];
+ svc [label="Serviços Linux\nBIND9 · Kea · Apache · vsftpd\nPostfix · Dovecot · SSH"];
+ agente [label="Agente do host\nVBoxManage", fillcolor="#F2A93B"];
+ ubu [label="Ubuntu\n(destino do rsync)"];
+ nav -> mw [label=" HTTP"]; mw -> views; views -> eng; views -> db [label=" ORM"]; eng -> priv; priv -> helper [label=" sudo -n"];
+ helper -> svc; eng -> svc [label=" arquivos de zona\n e de configuração", constraint=false]; eng -> agente [label=" HTTP + token"]; eng -> ubu [label=" rsync · SSH"];
+ {rank=same; db; priv} {rank=same; svc; agente; ubu}
+}

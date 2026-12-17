@@ -1,0 +1,6 @@
+# /etc/netplan/01-dhcp-lab.yaml no UBUNTU-CLIENTE. Ajuste o nome da interface.
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: true

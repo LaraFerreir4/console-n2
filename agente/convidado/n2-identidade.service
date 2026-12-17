@@ -1,0 +1,12 @@
+[Unit]
+Description=Personalizacao do clone na primeira inicializacao (hostname, chaves SSH, machine-id)
+After=vboxadd-service.service network.target
+ConditionPathExists=/usr/sbin/VBoxService
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/n2-identidade
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

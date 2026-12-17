@@ -1,0 +1,37 @@
+{% extends "painel/base.html" %}
+{% block title %}Serviços{% endblock %}
+{% block heading %}Serviços do servidor{% endblock %}
+{% block subheading %}Estado lido por <code>systemctl</code> no carregamento da página. {% if can_manage %}Seu perfil pode iniciar, parar e reiniciar serviços.{% else %}Seu perfil só consulta o estado.{% endif %}{% endblock %}
+{% block topextra %}<span class="muted nowrap">Lido às <strong id="carregado-em">--:--:--</strong></span><button type="button" class="btn btn-secondary btn-sm" onclick="location.reload()">Atualizar estado</button>{% endblock %}
+{% block content %}
+<section class="card">
+<div class="card-head"><h2>Serviços monitorados ({{ servicos|length }})</h2></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">Serviço</th><th scope="col">Unidade</th><th scope="col">Estado</th>{% if can_manage %}<th scope="col">Ações</th>{% endif %}</tr></thead>
+<tbody>
+{% for s in servicos %}
+<tr>
+<td><strong>{{ s.nome }}</strong></td>
+<td class="mono">{{ s.id }}.service</td>
+<td>{% if s.ativo %}<span class="status status-ok" title="systemctl: {{ s.status_raw }}">Ativo</span>{% elif s.status_raw == 'failed' %}<span class="status status-bad" title="systemctl: {{ s.status_raw }}">Falha</span>{% elif s.status_raw == 'inactive' %}<span class="status status-warn" title="systemctl: {{ s.status_raw }}">Inativo</span>{% else %}<span class="status status-unk" title="systemctl: {{ s.status_raw }}">Desconhecido ({{ s.status_raw }})</span>{% endif %}</td>
+{% if can_manage %}<td>
+<div class="actions">
+<form method="POST" action="{% url 'controlar_servico' s.id 'start' %}" class="inline">{% csrf_token %}<button type="submit" class="btn btn-secondary btn-sm" data-ocupado="Iniciando…">Iniciar</button></form>
+<form method="POST" action="{% url 'controlar_servico' s.id 'restart' %}" class="inline">{% csrf_token %}<button type="submit" class="btn btn-warning btn-sm" data-ocupado="Reiniciando…">Reiniciar</button></form>
+<form method="POST" action="{% url 'controlar_servico' s.id 'stop' %}" class="inline" data-confirmar="Parar o serviço {{ s.id }}? Quem depende dele fica sem atendimento até que seja iniciado de novo.">{% csrf_token %}<button type="submit" class="btn btn-danger btn-sm" data-rotulo="Parar serviço" data-ocupado="Parando…">Parar</button></form>
+</div>
+</td>{% endif %}
+</tr>
+{% empty %}
+<tr><td colspan="4" class="empty">Nenhum serviço configurado.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p class="card-note">Estados possíveis: <span class="status status-ok">Ativo</span> <span class="status status-warn">Inativo</span> <span class="status status-bad">Falha</span> <span class="status status-unk">Desconhecido</span>. Quando a consulta ao <code>systemctl</code> falha, o estado é mostrado como desconhecido e não como parado.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>document.getElementById('carregado-em').textContent = window.horaLocal();</script>
+{% endblock %}

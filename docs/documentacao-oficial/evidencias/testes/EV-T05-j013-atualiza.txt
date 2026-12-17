@@ -1,0 +1,67 @@
+# job: j013-atualiza.sh
+# sha256: 0D7ADE132CCB
+# inicio: 2026-12-16 11:37:44
+# duracao: 47s
+# codigo: 0
+# ---
+== 1. Conferencia inicial ==
+[OK]      pacote conferido (sha256 f7e1005af670829ca4e8d66066d3f324e6f34e509f532f1b614b88c4b9bdce00)
+[OK]      rsync presente
+[OK]      ssh presente
+[OK]      python3 presente
+[AVISO]   curl ausente
+console.service: active
+Django em uso: 6.1.3   Python: Python 3.13.5
+senha literal no views.py antigo: 0 ocorrencia(s)
+
+== 2. Teste numa copia separada (/tmp/console-stg-20261216-113742) ==
+[OK]      compilacao Python sem erros
+System check identified no issues (0 silenced).
+--- testes do console (Django) ---
+Ran 74 tests in 38.489s
+OK
+--- testes do helper privilegiado ---
+Ran 24 tests in 0.074s
+OK
+
+== 3. Copia de seguranca do console atual ==
+[OK]      copia em /home/vboxuser/console-bkp/console-20261216-113742.tgz (616K, sha256 0fef6d02501022b5...)
+
+== 4. Segredos para fora do codigo (console.env) ==
+[OK]      console.env ja existe (600); nao foi alterado
+
+== 5. Troca do codigo ==
+[OK]      arquivos novos no lugar (dados como db.sqlite3, lab_state.json e backup_state.json nao fazem parte do pacote e ficaram como estavam)
+System check identified no issues (0 silenced).
+Operations to perform:
+  Apply all migrations: admin, auth, contenttypes, painel, sessions
+Running migrations:
+  No migrations to apply.
+Operations to perform:
+  Apply all migrations: admin, auth, contenttypes, painel, sessions
+Running migrations:
+  No migrations to apply.
+tabela de auditoria: ['painel_eventoauditoria'] | gatilhos: ['painel_auditoria_sem_update', 'painel_auditoria_sem_delete']
+tabelas painel no banco principal: ['painel_perfilusuario']
+usuarios preservados: 3
+
+== 6. Reinicio e verificacao ==
+console.service: active
+[OK]      GET /login/ responde 200 (200)
+[OK]      cabecalho X-Correlacao presente
+[OK]      X-Frame-Options DENY (DENY)
+[OK]      X-Content-Type-Options nosniff
+[OK]      cookie CSRF com SameSite (csrftoken)
+[OK]      area interna sem login redireciona (302)
+[OK]      arquivo estatico servido com DEBUG desligado (200)
+[OK]      Host fora da lista recusado (400)
+[OK]      controle de servico por GET nao executa (302)
+
+== 7. Estado final ==
+console.env: 600 vboxuser   auditoria.sqlite3: 600 vboxuser
+senha literal no codigo novo: 0 ocorrencia(s) fora dos testes
+shell=True no codigo novo: 0
+[AVISO]   helper /usr/local/sbin/console-privop ainda nao instalado: rode o passo com sudo (executar-com-sudo.ps1 -Script s010-privop.sh)
+copia de seguranca para voltar: /home/vboxuser/console-bkp/console-20261216-113742.tgz
+INSTALACAO CONCLUIDA
+__COD__=0

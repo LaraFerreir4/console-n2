@@ -1,0 +1,19 @@
+# job: j024-trilha-email.sh
+# sha256: 3E1E997DE4C9
+# inicio: 2026-12-16 11:42:33
+# duracao: 1s
+# codigo: 0
+# ---
+
+
+== Trilha do envio de e-mail ==
+[OK]      envios registrados pela tela (aluno) -> 3
+          ultimo evento: instante=2026-12-16T14:41:32+00:00 usuario=aluno perfil=OPERADOR recurso=email resultado=sucesso origem=127.0.0.9 correlacao=f7d041f7
+          acao: E-mail enviado para 'aluno@empresa.test' | detalhe: ''
+[OK]      campos exigidos presentes (usuario, perfil, recurso, acao, resultado, instante, correlacao)
+[OK]      o corpo da mensagem nao esta na trilha
+[OK]      o assunto tambem nao esta na trilha
+
+== RESUMO ==
+conferencias OK: 4   FALHAS: 0
+__COD__=0

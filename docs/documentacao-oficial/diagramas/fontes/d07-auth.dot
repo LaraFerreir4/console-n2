@@ -1,0 +1,21 @@
+digraph G { rankdir=TB; bgcolor="white"; nodesep=0.35; ranksep=0.5;
+ node [shape=box, style="rounded,filled", fillcolor="#EAF2F3", color="#4A6572", fontname="Helvetica", fontsize=12, margin="0.14,0.09", width=1.5];
+ edge [fontname="Helvetica", fontsize=11, color="#4A6572", penwidth=1.4];
+ a1 [label="1 · Host na lista\npermitida\n(ALLOWED_HOSTS)" ];
+ a2 [label="2 · Token CSRF\nválido (POST)" ];
+ a3 [label="3 · Usuário\nautenticado" ];
+ a4 [label="4 · Sessão com menos de\n8 h e 30 min de\ninatividade" ];
+ a5 [label="5 · Perfil permitido\npara a rota" fillcolor="#F2A93B"];
+ a6 [label="6 · Dono do recurso\nou Administrador\n(laboratório)" fillcolor="#F2A93B"];
+ a7 [label="7 · Validação da entrada\n(listas e expressões\nfechadas)" fillcolor="#0E7C86", fontcolor="white"];
+ a8 [label="8 · Operação e evento\nna trilha (correlação)" fillcolor="#0E7C86", fontcolor="white"];
+ { rank=same; a1; a2; a3; a4 }
+ a1 -> a2;
+ a2 -> a3;
+ a3 -> a4;
+ a4 -> a5;
+ { rank=same; a5; a6; a7; a8 }
+ a6 -> a5 [dir=back];
+ a7 -> a6 [dir=back];
+ a8 -> a7 [dir=back];
+}

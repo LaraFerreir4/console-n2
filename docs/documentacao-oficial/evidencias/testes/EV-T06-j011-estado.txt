@@ -1,0 +1,140 @@
+# job: j011-estado.sh
+# sha256: C7A6D5EBC958
+# inicio: 2026-12-16 11:28:36
+# duracao: 4s
+# codigo: 0
+# ---
+== console.service ==
+[Unit]
+Description=Console N2 - Painel de Gestao Django
+After=network.target
+
+[Service]
+User=vboxuser
+WorkingDirectory=/home/vboxuser/console
+ExecStart=/home/vboxuser/console/venv/bin/python /home/vboxuser/console/manage.py runserver 0.0.0.0:8000
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+
+== arquivos do console ==
+total   
+drwxrwxr-x vboxuser 4096 .
+drwx------ vboxuser 4096 ..
+-rw------- vboxuser 45056 auditoria.sqlite3
+-rw-r--r-- vboxuser 459 backup_state.json
+drwxr-xr-x vboxuser 4096 backups_tmp
+drwxrwxr-x vboxuser 4096 console_admin
+-rw------- vboxuser 395 console.env
+-rw-rw-r-- vboxuser 147456 db.sqlite3
+drwx------ vboxuser 4096 deploy
+-rw-r--r-- vboxuser 296 lab_state.json
+-rwx------ vboxuser 669 manage.py
+drwxrwxr-x vboxuser 4096 painel
+drwxrwxr-x vboxuser 4096 staticfiles
+drwxrwxr-x vboxuser 4096 venv
+
+== usuarios do painel (sem senhas) ==
+
+1 admin ADMIN ativo superuser
+2 aluno OPERADOR ativo 
+8 leitor LEITOR ativo 
+
+== estado de backup (backup_state.json) ==
+{
+  "remote_user": "vboxuser",
+  "remote_host": "192.168.100.20",
+  "remote_dir": "/home/vboxuser/backups_n2",
+  "backups": [
+    {
+      "arquivo": "backup_n2_20261214_142650.tar.gz",
+      "data": "2026-12-14 14:26:51",
+      "tamanho_kb": 7.9,
+      "sha256": "abe69f376d543fdf596c560c0f031a5bb41b7639ceee557fa735e968e41ec8dd",
+      "destino": "vboxuser@192.168.100.20:/home/vboxuser/backups_n2",
+      "integridade": "Verificado (SHA-256 OK)"
+    }
+  ]
+}
+== laboratorio (sem token) ==
+{
+ "agent_url": "http://10.0.2.2:9090",
+ "base_vm": "BASE-LINUX-v1",
+ "alocacoes": [
+  {
+   "nome": "lab-teste02",
+   "owner": "admin",
+   "perfil": "Leve (1 vCPU / 1024 MB)",
+   "vrde_port": 3391,
+   "expira_em": "2026-12-15 11:54"
+  }
+ ]
+}
+
+== pasta temporaria de backup ==
+drwxr-xr-x 2 vboxuser vboxuser 4096 Dec 14 14:26 /home/vboxuser/console/backups_tmp
+total 8
+drwxr-xr-x 2 vboxuser vboxuser 4096 Dec 14 14:26 .
+drwxrwxr-x 8 vboxuser vboxuser 4096 Dec 16 11:28 ..
+
+== chave do console para o proprio servidor (modulo SSH) ==
+total   
+-rw------- vboxuser 519 authorized_keys
+-rw------- vboxuser 419 id_ed25519
+-rw-r--r-- vboxuser 106 id_ed25519.pub
+-rw------- vboxuser 1956 known_hosts
+-rw------- vboxuser 1120 known_hosts.old
+Warning: Permanently added '192.168.100.10' (ED25519) to the list of known hosts.
+DEBIAN-SERVIDOR
+ssh por chave: ok
+
+== Debian -> Ubuntu (destino do backup) ==
+Warning: Permanently added '192.168.100.20' (ED25519) to the list of known hosts.
+UBUNTU-CLIENTE
+/dev/sda2        15G  7.6G  6.4G  55% /
+total 20
+drwxrwxr-x  2 vboxuser vboxuser 4096 Dec 14 14:27 .
+drwxr-x--- 18 vboxuser vboxuser 4096 Dec 14 11:16 ..
+-rw-r--r--  1 vboxuser vboxuser 8084 Dec 14 14:26 backup_n2_20261214_142650.tar.gz
+-rw-r--r--  1 vboxuser vboxuser   99 Dec 14 14:26 backup_n2_20261214_142650.tar.gz.sha256
+rsync  version 3.5.2  protocol version 33
+vboxuser
+
+== rsync local ==
+rsync  version 3.5.0  protocol version 32
+
+== crontab de vboxuser ==
+no crontab for vboxuser
+
+== kea: concessoes ==
+ls: cannot open directory '/var/lib/kea/': Permission denied
+leases NAO legivel por vboxuser
+
+== DNS ==
+ns1.empresa.test. admin.empresa.test. 2026121502 3600 900 604800 300
+console.empresa.test.
+
+== journal do console (ultimas linhas) ==
+Dec 16 11:28:26 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:26] "GET /api/metricas/ HTTP/1.1" 302 0
+Dec 16 11:28:26 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:26] "GET /api/metrics/ HTTP/1.1" 302 0
+Dec 16 11:28:26 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:26] "GET /login/?next=/api/metricas/ HTTP/1.1" 200 23082
+Dec 16 11:28:26 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:26] "GET /login/?next=/api/metrics/ HTTP/1.1" 200 23082
+Dec 16 11:28:31 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:31] "GET /api/metricas/ HTTP/1.1" 302 0
+Dec 16 11:28:31 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:31] "GET /api/metrics/ HTTP/1.1" 302 0
+Dec 16 11:28:31 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:31] "GET /login/?next=/api/metrics/ HTTP/1.1" 200 23082
+Dec 16 11:28:31 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:31] "GET /login/?next=/api/metricas/ HTTP/1.1" 200 23082
+Dec 16 11:28:36 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:36] "GET /api/metricas/ HTTP/1.1" 302 0
+Dec 16 11:28:36 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:36] "GET /api/metrics/ HTTP/1.1" 302 0
+Dec 16 11:28:36 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:36] "GET /login/?next=/api/metricas/ HTTP/1.1" 200 23082
+Dec 16 11:28:36 DEBIAN-SERVIDOR python[4943]: [16/Dec/2026 11:28:36] "GET /login/?next=/api/metrics/ HTTP/1.1" 200 23082
+
+== sudo do vboxuser ==
+    (ALL) NOPASSWD: /bin/systemctl start *, /bin/systemctl stop *, /bin/systemctl restart *
+    (ALL) NOPASSWD: /bin/systemctl *, /usr/bin/systemctl *, /usr/bin/hostnamectl *
+    (ALL) NOPASSWD: /usr/bin/tar, /usr/bin/chown, /usr/bin/systemctl
+    (root) NOPASSWD: /usr/bin/systemctl restart kea-dhcp4-server, /usr/bin/systemctl start kea-dhcp4-server, /usr/bin/systemctl stop kea-dhcp4-server
+    (root) NOPASSWD: /usr/sbin/rndc reload, /usr/sbin/rndc status, /usr/bin/systemctl restart named, /usr/bin/systemctl start named, /usr/bin/systemctl stop named
+    (root) NOPASSWD: /usr/sbin/useradd, /usr/sbin/chpasswd, /usr/sbin/userdel, /usr/bin/mkdir, /usr/bin/chown, /usr/bin/chmod
+__COD__=0

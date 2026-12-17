@@ -1,0 +1,73 @@
+# job: j041-dhcp-eventos.sh
+# sha256: ACC4E0B380D6
+# inicio: 2026-12-17 01:46:02
+# duracao: 2s
+# codigo: 0
+# ---
+== Debian: 2026-12-17 01:45:51 ==
+-- Kea: inicios do servico desde 15/12 --
+2026-12-15 09:34:16 DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+2026-12-15 12:41:42 DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+2026-12-16 10:02:41 DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+2026-12-16 10:34:00 DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+2026-12-17 01:12:05 DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+2026-12-17 01:31:08 DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+-- Kea: pacotes e concessoes desde 15/12 (hora, evento, MAC, texto) --
+2026-12-16 10:49:17 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-16 11:04:17 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 192.168.100.20 to 192.168.100.10 on interface enp0s8
+2026-12-16 11:04:17 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-16 11:19:16 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 192.168.100.20 to 192.168.100.10 on interface enp0s8
+2026-12-16 11:19:16 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-16 11:34:17 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 192.168.100.20 to 192.168.100.10 on interface enp0s8
+2026-12-16 11:34:17 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-16 11:44:51 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPDISCOVER (type 1) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-16 11:44:51 DHCP4_LEASE_OFFER 08:00:27:4c:67:d2 lease 192.168.100.20 will be offered
+2026-12-16 11:44:51 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-16 11:44:51 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-16 23:45:18 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPDISCOVER (type 1) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-16 23:45:18 DHCP4_LEASE_OFFER 08:00:27:4c:67:d2 lease 192.168.100.20 will be offered
+2026-12-16 23:45:18 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-16 23:45:18 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-17 00:00:17 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 192.168.100.20 to 192.168.100.10 on interface enp0s8
+2026-12-17 00:00:17 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-17 00:07:21 DHCP4_PACKET_RECEIVED 08:00:27:7d:7e:fc DHCPDISCOVER (type 1) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-17 00:07:21 DHCP4_LEASE_OFFER 08:00:27:7d:7e:fc lease 192.168.100.100 will be offered
+2026-12-17 00:07:21 DHCP4_PACKET_RECEIVED 08:00:27:7d:7e:fc DHCPREQUEST (type 3) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-17 00:07:21 DHCP4_LEASE_ALLOC 08:00:27:7d:7e:fc lease 192.168.100.100 has been allocated for 3600 seconds
+2026-12-17 00:15:18 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 192.168.100.20 to 192.168.100.10 on interface enp0s8
+2026-12-17 00:15:18 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-17 00:22:20 DHCP4_PACKET_RECEIVED 08:00:27:7d:7e:fc DHCPREQUEST (type 3) received from 192.168.100.100 to 192.168.100.10 on interface enp0s8
+2026-12-17 00:22:20 DHCP4_LEASE_ALLOC 08:00:27:7d:7e:fc lease 192.168.100.100 has been allocated for 3600 seconds
+2026-12-17 00:30:21 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 192.168.100.20 to 192.168.100.10 on interface enp0s8
+2026-12-17 00:30:21 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-17 00:37:18 DHCP4_PACKET_RECEIVED 08:00:27:7d:7e:fc DHCPREQUEST (type 3) received from 192.168.100.100 to 192.168.100.10 on interface enp0s8
+2026-12-17 00:37:18 DHCP4_LEASE_ALLOC 08:00:27:7d:7e:fc lease 192.168.100.100 has been allocated for 3600 seconds
+2026-12-17 00:45:22 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 192.168.100.20 to 192.168.100.10 on interface enp0s8
+2026-12-17 00:45:22 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-17 00:52:18 DHCP4_PACKET_RECEIVED 08:00:27:7d:7e:fc DHCPREQUEST (type 3) received from 192.168.100.100 to 192.168.100.10 on interface enp0s8
+2026-12-17 00:52:18 DHCP4_LEASE_ALLOC 08:00:27:7d:7e:fc lease 192.168.100.100 has been allocated for 3600 seconds
+2026-12-17 01:00:22 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 192.168.100.20 to 192.168.100.10 on interface enp0s8
+2026-12-17 01:00:22 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-17 01:07:18 DHCP4_PACKET_RECEIVED 08:00:27:7d:7e:fc DHCPREQUEST (type 3) received from 192.168.100.100 to 192.168.100.10 on interface enp0s8
+2026-12-17 01:07:18 DHCP4_LEASE_ALLOC 08:00:27:7d:7e:fc lease 192.168.100.100 has been allocated for 3600 seconds
+2026-12-17 01:22:17 DHCP4_PACKET_RECEIVED 08:00:27:7d:7e:fc DHCPREQUEST (type 3) received from 192.168.100.100 to 192.168.100.10 on interface enp0s8
+2026-12-17 01:22:17 DHCP4_LEASE_ALLOC 08:00:27:7d:7e:fc lease 192.168.100.100 has been allocated for 3600 seconds
+2026-12-17 01:31:01 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPDISCOVER (type 1) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-17 01:31:01 DHCP4_LEASE_OFFER 08:00:27:4c:67:d2 lease 192.168.100.20 will be offered
+2026-12-17 01:31:01 DHCP4_PACKET_RECEIVED 08:00:27:4c:67:d2 DHCPREQUEST (type 3) received from 0.0.0.0 to 255.255.255.255 on interface enp0s8
+2026-12-17 01:31:01 DHCP4_LEASE_ALLOC 08:00:27:4c:67:d2 lease 192.168.100.20 has been allocated for 3600 seconds
+2026-12-17 01:37:17 DHCP4_PACKET_RECEIVED 08:00:27:7d:7e:fc DHCPREQUEST (type 3) received from 192.168.100.100 to 192.168.100.10 on interface enp0s8
+2026-12-17 01:37:17 DHCP4_LEASE_ALLOC 08:00:27:7d:7e:fc lease 192.168.100.100 has been allocated for 3600 seconds
+-- contagem de concessoes por MAC --
+      1 hwtype=1 08:00:27:1c:fc:10
+     37 hwtype=1 08:00:27:4c:67:d2
+      7 hwtype=1 08:00:27:7d:7e:fc
+
+== Ubuntu ==
+agora: 2026-12-17 01:45:56
+lease do networkd gravado em: 2026-12-17 01:31:05.919023558 -0300
+enp0s3           UP             192.168.100.20/24 metric 100 
+-- journal do systemd-networkd (DHCP) --
+Dec 17 01:31:05 UBUNTU-CLIENTE systemd-networkd[11485]: enp0s3: DHCPv4 address 192.168.100.20/24 acquired from 192.168.100.10
+(fim)
+__COD__=0

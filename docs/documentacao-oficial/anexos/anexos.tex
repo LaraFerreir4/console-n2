@@ -1,0 +1,20 @@
+\chapter{Documentos de requisitos consultados}
+\begin{table}[htbp]\centering
+\caption{Documentos da disciplina usados como fonte de requisitos}\label{tab:fontes}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Documento & Seções usadas & Uso \\ \midrule
+Servidores Linux: servidor integrado (S4), N1 & Arquitetura (2), configuração das VMs (4), serviços (12 a 23), entrega (26) & Descreve os cinco serviços e as condições do laboratório \\
+Console de Administração de Serviços, N2 Parte 1 & Seções 1 a 8 e Parte 2 (9) & Requisitos do console, métricas, logs, SSH, arquitetura e aceitação \\
+Projeto final, N2 & Seções 4 a 11 & Interface, execução, segurança, quatro incrementos, documentação e testes \\
+\bottomrule
+\end{tabularx}
+\fonte{arquivos PDF fornecidos pelo professor da disciplina (Prof. Matias).}
+\end{table}
+O nome completo do professor não consta nos documentos recebidos; por isso aparece apenas como indicado neles.
+
+\chapter[Saída do roteiro de segurança (EV-T03)]{Saída do roteiro de segurança e perfis (EV-T03)}\label{an:evt03}
+Trecho (seções 5 a 10 e resumo) da saída arquivada em \arq{evidencias/\allowbreak testes/\allowbreak EV-T03-j025-seguranca-perfis.txt}, executado no Debian em 16/12/2026, às 11:44. As duas linhas \texttt{[FALHA]} são critérios do roteiro corrigidos no EV-T04 (Capítulo~\ref{cap:testes}).
+
+\lstinputlisting[basicstyle=\ttfamily\tiny,firstline=33,lastline=86,frame=single,breaklines=true]{evidencias/testes/EV-T03-j025-seguranca-perfis.txt}

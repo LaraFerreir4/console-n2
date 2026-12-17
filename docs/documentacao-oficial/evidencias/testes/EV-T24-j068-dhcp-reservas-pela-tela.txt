@@ -1,0 +1,92 @@
+# job: j068-dhcp-testa-alterar-reserva.sh
+# sha256: 783673C69064
+# inicio: 2026-12-17 09:26:50
+# duracao: 2s
+# codigo: 0
+# ---
+== inicio 2026-12-17 09:26:17 ==
+
+estado do console   : [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente')] | dono do dhcp_state.json: vboxuser
+conf em disco (Kea) : [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente')]
+[reparo] conf e estado ja estavam iguais; nada a reparar.
+reservas antes: [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente')]
+[1 adicionar] HTTP 302 -> /dhcp/
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    reservas no estado do console: [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente'), ('02:4e:32:00:00:a1', '192.168.100.60', 'teste-dhcp')]
+    kea-dhcp4-server: active
+    no kea-dhcp4.conf: [('02:4e:32:00:00:a1', '192.168.100.60', 'teste-dhcp')]
+[2 alterar IP e hostname] HTTP 302 -> /dhcp/
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    reservas no estado do console: [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente'), ('02:4e:32:00:00:a1', '192.168.100.61', 'teste-dhcp-alt')]
+    kea-dhcp4-server: active
+    no kea-dhcp4.conf: [('02:4e:32:00:00:a1', '192.168.100.61', 'teste-dhcp-alt')]
+[3 alterar sem mudar nada] HTTP 302 -> /dhcp/
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Nada a alterar: os valores informados sao iguais aos da reserva.
+    reservas no estado do console: [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente'), ('02:4e:32:00:00:a1', '192.168.100.61', 'teste-dhcp-alt')]
+    kea-dhcp4-server: active
+[4 alterar para o IP da reserva do Ubuntu (deve recusar)] HTTP 302 -> /dhcp/
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Nada a alterar: os valores informados sao iguais aos da reserva.
+    mensagem: Conflito: o IP 192.168.100.20 ja esta reservado para 08:00:27:4c:67:d2.
+    reservas no estado do console: [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente'), ('02:4e:32:00:00:a1', '192.168.100.61', 'teste-dhcp-alt')]
+    kea-dhcp4-server: active
+[5 alterar para IP dentro da faixa dinamica (deve recusar)] HTTP 302 -> /dhcp/
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Nada a alterar: os valores informados sao iguais aos da reserva.
+    mensagem: Conflito: o IP 192.168.100.20 ja esta reservado para 08:00:27:4c:67:d2.
+    mensagem: Conflito: o IP reservado deve ficar fora da faixa dinamica (.100 a .150).
+    reservas no estado do console: [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente'), ('02:4e:32:00:00:a1', '192.168.100.61', 'teste-dhcp-alt')]
+    kea-dhcp4-server: active
+[6 alterar reserva inexistente (deve recusar)] HTTP 302 -> /dhcp/
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Nada a alterar: os valores informados sao iguais aos da reserva.
+    mensagem: Conflito: o IP 192.168.100.20 ja esta reservado para 08:00:27:4c:67:d2.
+    mensagem: Conflito: o IP reservado deve ficar fora da faixa dinamica (.100 a .150).
+    mensagem: Reserva nao encontrada.
+    reservas no estado do console: [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente'), ('02:4e:32:00:00:a1', '192.168.100.61', 'teste-dhcp-alt')]
+    kea-dhcp4-server: active
+[7 remover a reserva de teste] HTTP 302 -> /dhcp/
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    mensagem: Nada a alterar: os valores informados sao iguais aos da reserva.
+    mensagem: Conflito: o IP 192.168.100.20 ja esta reservado para 08:00:27:4c:67:d2.
+    mensagem: Conflito: o IP reservado deve ficar fora da faixa dinamica (.100 a .150).
+    mensagem: Reserva nao encontrada.
+    mensagem: Configuracao Kea aplicada na interface enp0s8.
+    reservas no estado do console: [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente')]
+    kea-dhcp4-server: active
+reservas depois: [('08:00:27:4c:67:d2', '192.168.100.20', 'ubuntu-cliente')]
+reservas iguais as de antes: True | iguais no kea-dhcp4.conf: True
+concessoes ativas (nao devem ter mudado):
+    192.168.100.100 08:00:27:7d:7e:fc | origem: Faixa dinâmica | ativa: Expirada/Libertada
+    192.168.100.20 08:00:27:4c:67:d2 | origem: Reserva | ativa: Ativa
+eventos de auditoria criados pelo teste: 7
+    251 09:26:17 admin | Reserva DHCP 02:4e:32:00:00:a1 -> 192.168.100.60 | sucesso
+    252 09:26:17 admin | Reserva DHCP alterada 02:4e:32:00:00:a1 192.168.100.60 -> 02:4e:32:00:00:a1 192. | sucesso
+    253 09:26:17 admin | Alteração de reserva DHCP recusada | negado
+    254 09:26:17 admin | Alteração de reserva DHCP recusada | negado
+    255 09:26:17 admin | Alteração de reserva DHCP recusada | negado
+    256 09:26:17 admin | Alteração de reserva DHCP recusada | negado
+    257 09:26:18 admin | Reserva DHCP removida (02:4e:32:00:00:a1) | sucesso
+
+== journal do Kea (ultimas linhas) ==
+Dec 17 09:26:18 DEBIAN-SERVIDOR kea-dhcp4[11328]: 2026-12-17 09:26:18.168 INFO  [kea-dhcp4.dhcpsrv/11328.140385385170880] DHCPSRV_MEMFILE_DB opening memory file lease database: name=/var/lib/kea/kea-l
+Dec 17 09:26:18 DEBIAN-SERVIDOR kea-dhcp4[11328]: 2026-12-17 09:26:18.168 INFO  [kea-dhcp4.dhcpsrv/11328.140385385170880] DHCPSRV_MEMFILE_LEASE_FILE_LOAD loading leases from file /var/lib/kea/kea-leas
+Dec 17 09:26:18 DEBIAN-SERVIDOR kea-dhcp4[11328]: 2026-12-17 09:26:18.168 INFO  [kea-dhcp4.dhcpsrv/11328.140385385170880] DHCPSRV_MEMFILE_LEASE_FILE_LOAD loading leases from file /var/lib/kea/kea-leas
+Dec 17 09:26:18 DEBIAN-SERVIDOR kea-dhcp4[11328]: 2026-12-17 09:26:18.169 INFO  [kea-dhcp4.dhcpsrv/11328.140385385170880] DHCPSRV_MEMFILE_EXTRACT_EXTENDED_INFO4 extracting extended info saw 1 leases, 
+Dec 17 09:26:18 DEBIAN-SERVIDOR kea-dhcp4[11328]: 2026-12-17 09:26:18.169 INFO  [kea-dhcp4.dhcpsrv/11328.140385385170880] DHCPSRV_MEMFILE_LFC_SETUP setting up the Lease File Cleanup interval to 3600 s
+Dec 17 09:26:18 DEBIAN-SERVIDOR kea-dhcp4[11328]: 2026-12-17 09:26:18.202 INFO  [kea-dhcp4.dhcpsrv/11328.140385385170880] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in su
+Dec 17 09:26:18 DEBIAN-SERVIDOR kea-dhcp4[11328]: 2026-12-17 09:26:18.202 WARN  [kea-dhcp4.dhcp4/11328.140385385170880] DHCP4_MULTI_THREADING_INFO enabled: yes, number of threads: 3, queue size: 64
+Dec 17 09:26:18 DEBIAN-SERVIDOR kea-dhcp4[11328]: 2026-12-17 09:26:18.203 INFO  [kea-dhcp4.dhcp4/11328.140385385170880] DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+== snapshots criados hoje ==
+kea_snap_20261217_091805.json
+kea_snap_20261217_092507.json
+kea_snap_20261217_092617.json
+FIM
+__COD__=0

@@ -1,0 +1,17 @@
+# job: j031-known-hosts.sh
+# sha256: 6005D3D014E8
+# inicio: 2026-12-17 01:15:22
+# duracao: 2s
+# codigo: 0
+# ---
+
+
+== Identidade do host SSH registrada em known_hosts do console ==
+          campos devolvidos pelo painel: ['hostname', 'impressao', 'registrada']
+[OK]      painel informa identidade registrada (campo 'registrada' verdadeiro) -> True
+[OK]      ssh-keygen -F encontra o host no known_hosts do console -> codigo 0
+          arquivo known_hosts do console: /home/vboxuser/console/known_hosts (permissao 0o644)
+
+== RESUMO ==
+conferencias OK: 2   FALHAS: 0
+__COD__=0

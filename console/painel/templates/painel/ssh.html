@@ -1,0 +1,79 @@
+{% extends "painel/base.html" %}
+{% block title %}Acesso SSH{% endblock %}
+{% block heading %}Acesso Remoto (SSH){% endblock %}
+{% block subheading %}Hostname atual do servidor: <strong>{{ hostname_atual }}</strong>{% endblock %}
+{% block content %}
+<section class="card">
+<div class="card-head"><h2>Conexão e identidade do servidor</h2></div>
+{% if can_execute %}
+<div class="actions">
+<form method="POST" action="{% url 'terminal_ssh' %}" class="inline">{% csrf_token %}<input type="hidden" name="acao" value="testar"><button type="submit" class="btn btn-primary" data-ocupado="Testando…">Testar conexão por chave</button></form>
+<form method="POST" action="{% url 'terminal_ssh' %}" class="inline">{% csrf_token %}<input type="hidden" name="acao" value="identificar"><button type="submit" class="btn btn-secondary" data-ocupado="Consultando…">Identificar servidor</button></form>
+</div>
+{% if teste %}
+<table class="tbl kv" style="margin-top:1rem"><tbody>
+<tr><th scope="row">Resultado</th><td>{% if teste.ok %}<span class="status status-ok">Conectado</span>{% else %}<span class="status status-bad">Falhou</span>{% endif %}</td></tr>
+<tr><th scope="row">Detalhe</th><td>{{ teste.detalhe }}</td></tr>
+<tr><th scope="row">Latência</th><td>{{ teste.latencia_ms }} ms</td></tr>
+</tbody></table>
+{% endif %}
+{% if host_info %}
+<table class="tbl kv" style="margin-top:1rem"><tbody>
+<tr><th scope="row">Nome do host</th><td>{{ host_info.hostname|default:"Não obtido" }}</td></tr>
+<tr><th scope="row">Chave do servidor</th><td class="mono">{{ host_info.impressao|default:"Não obtida" }}</td></tr>
+<tr><th scope="row">Chave registrada</th><td>{% if host_info.registrada %}<span class="status status-ok">Sim, o console recusa mudança</span>{% else %}<span class="status status-warn">Ainda não registrada</span>{% endif %}</td></tr>
+</tbody></table>
+{% endif %}
+<p class="card-note">A primeira conexão registra a chave do servidor; depois disso o console recusa qualquer mudança de identidade.</p>
+{% else %}
+<p class="muted">O perfil Leitor não executa operações SSH.</p>
+{% endif %}
+</section>
+
+{% if can_execute %}
+<section class="card">
+<div class="card-head"><h2>Operações predefinidas</h2></div>
+<form method="POST" action="{% url 'terminal_ssh' %}" class="cmd-row">
+{% csrf_token %}<input type="hidden" name="acao" value="operacao">
+<label for="f-operacao" class="sr-only">Operação</label>
+<select id="f-operacao" name="operacao" class="fc">{% for chave, rotulo in operacoes %}<option value="{{ chave }}"{% if resultado and resultado.rotulo == rotulo %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select>
+<button type="submit" class="btn btn-primary" data-ocupado="Executando…">Executar</button>
+</form>
+<p class="card-note">Cada operação é um comando fixo, executado por SSH com chave e tempo limite de 10 s. O console não aceita comando digitado.</p>
+{% if resultado %}<p class="muted" style="margin-top:1rem">{{ resultado.rotulo }}{% if not resultado.ok %} (falhou){% endif %}</p><pre class="pre terminal" tabindex="0">{{ resultado.texto }}</pre>{% endif %}
+</section>
+{% endif %}
+
+{% if is_admin %}
+<section class="card">
+<div class="card-head"><h2>Configuração do OpenSSH: MaxAuthTries</h2>
+{% if cfg and cfg.ok %}<span class="chip">Valor em uso: <strong>{{ cfg.maxauthtries }}</strong>{% if cfg.arquivo %} (definido pelo console){% else %} (padrão do sistema){% endif %}</span>{% endif %}</div>
+{% if cfg and cfg.ok %}
+<form method="POST" action="{% url 'ssh_config' %}" class="cmd-row">
+{% csrf_token %}<input type="hidden" name="acao" value="aplicar">
+<label for="f-maxauth" class="sr-only">Máximo de tentativas de autenticação</label>
+<input type="number" id="f-maxauth" name="valor" class="fc" min="1" max="10" step="1" value="{{ cfg.maxauthtries|default:6 }}" required>
+<button type="submit" class="btn btn-warning" data-confirmar="Aplicar o novo MaxAuthTries? O sshd valida a sintaxe antes, o console confirma uma nova conexão depois e desfaz a alteração se ela falhar." data-rotulo="Aplicar" data-ocupado="Aplicando…">Aplicar</button>
+</form>
+<form method="POST" action="{% url 'ssh_config' %}" style="margin-top:.7rem">{% csrf_token %}<input type="hidden" name="acao" value="restaurar"><button type="submit" class="btn btn-secondary btn-sm" data-ocupado="Restaurando…">Restaurar versão anterior</button>{% if cfg.versoes %}<span class="muted"> {{ cfg.versoes|length }} versão(ões) guardada(s)</span>{% endif %}</form>
+<p class="card-note">Fluxo: validar o número, gravar a nova versão guardando a anterior, rodar <code>sshd -t</code>, recarregar o serviço e abrir uma nova conexão por chave. Se qualquer etapa falhar, a versão anterior volta sozinha.</p>
+{% else %}
+<div class="msg msg-warning" role="status"><svg class="i" aria-hidden="true"><use href="#i-warning"/></svg><div class="msg-text">A configuração do OpenSSH depende do helper privilegiado do console, que não respondeu: {{ cfg.msg|default:"sem retorno" }}</div></div>
+{% endif %}
+</section>
+
+<section class="card">
+<div class="card-head"><h2>Alterar hostname por SSH</h2></div>
+<form method="POST" action="{% url 'gerir_hostname_ssh' %}" class="cmd-row">
+{% csrf_token %}<input type="hidden" name="acao" value="alterar">
+<label for="f-novo-nome" class="sr-only">Novo hostname</label>
+<input type="text" id="f-novo-nome" name="novo_nome" class="fc mono" placeholder="Novo hostname (letras, números e hífens)" required maxlength="63" pattern="[A-Za-z0-9\-]+" autocomplete="off" spellcheck="false">
+<button type="submit" class="btn btn-warning" data-confirmar="Alterar o hostname do servidor? O valor anterior ({{ hostname_atual }}) pode ser restaurado em seguida." data-rotulo="Alterar hostname" data-ocupado="Alterando…">Alterar hostname</button>
+</form>
+<form method="POST" action="{% url 'gerir_hostname_ssh' %}">
+{% csrf_token %}<input type="hidden" name="acao" value="restaurar">
+<button type="submit" class="btn btn-secondary btn-sm" data-ocupado="Restaurando…">Restaurar hostname original</button>
+</form>
+</section>
+{% endif %}
+{% endblock %}

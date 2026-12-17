@@ -1,0 +1,10 @@
+digraph G { rankdir=LR; bgcolor="white"; nodesep=0.5; ranksep=0.9;
+ node [shape=plain, fontname="Helvetica", fontsize=11];
+ edge [fontname="Helvetica", fontsize=10, color="#4A6572"];
+ user [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#4A6572"><TR><TD BGCOLOR="#EAF2F3"><B>auth_user</B><BR/><FONT POINT-SIZE="9">db.sqlite3 (Django)</FONT></TD></TR><TR><TD ALIGN="LEFT">id (PK)<BR ALIGN="LEFT"/>username (único)<BR ALIGN="LEFT"/>password (hash)<BR ALIGN="LEFT"/>is_active, last_login<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+ perfil [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#0E7C86"><TR><TD BGCOLOR="#0E7C86"><FONT COLOR="white"><B>painel_perfilusuario</B></FONT><BR/><FONT POINT-SIZE="9" COLOR="white">db.sqlite3</FONT></TD></TR><TR><TD ALIGN="LEFT">id (PK)<BR ALIGN="LEFT"/>user_id (FK, único)<BR ALIGN="LEFT"/>funcao: ADMIN | OPERADOR | LEITOR<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+ sess [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#4A6572"><TR><TD BGCOLOR="#EAF2F3"><B>django_session</B><BR/><FONT POINT-SIZE="9">db.sqlite3 (Django)</FONT></TD></TR><TR><TD ALIGN="LEFT">session_key (PK)<BR ALIGN="LEFT"/>session_data<BR ALIGN="LEFT"/>expire_date<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+ ev [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#F2A93B"><TR><TD BGCOLOR="#F2A93B"><B>painel_eventoauditoria</B><BR/><FONT POINT-SIZE="9">auditoria.sqlite3 (somente inclusão)</FONT></TD></TR><TR><TD ALIGN="LEFT">id (PK)<BR ALIGN="LEFT"/>instante, usuario (texto), perfil<BR ALIGN="LEFT"/>tipo: autenticacao | consulta | acao<BR ALIGN="LEFT"/>recurso, acao, resultado: sucesso | falha | negado<BR ALIGN="LEFT"/>correlacao (UUID), origem, detalhe<BR ALIGN="LEFT"/>hash_anterior, hash_evento (único)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+ user -> perfil [label=" 1 : 1", dir=none];
+ user -> ev [label=" referência por nome,\n sem chave estrangeira", style=dashed, dir=none];
+}
