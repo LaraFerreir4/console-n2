@@ -17,7 +17,7 @@ A coluna "Provado" diz onde o comportamento foi observado. O detalhe de cada lin
 | Painel, serviços, arquivos, e-mail, SSH | métricas, iniciar/parar/reiniciar serviços, FTP com SHA-256, SMTP e IMAP, comandos predefinidos e troca de hostname | no Debian |
 | DNS (BIND 9) | registros A, CNAME, MX, TXT e PTR, validação, consulta com `dig`, snapshots e restauração | no Debian; registro criado pela tela e resolvido pelo Ubuntu |
 | DHCP (Kea 2.6.3) | faixa, reservas por MAC (adicionar, alterar, remover), concessões, snapshots | no Debian; reservas testadas ao vivo em 17/12; renovação do Ubuntu a cada 15 min vista no log do Kea |
-| Backup remoto | pacote com rsync e SHA-256, retenção, agendamento diário às 02:00, restauração em 1 clique | no Debian; o cron rodou o backup das 02:00 sozinho |
+| Backup remoto | pacote com rsync e SHA-256, retenção, agendamento (configurado como diário às 02:00 pela autora; o padrão do código é desligado), restauração em 1 clique | no Debian; o cron rodou o backup das 02:00 sozinho |
 | Laboratório de VMs | clona a imagem base pelo agente do host, em segundo plano, com estados, cota por usuário e limite de memória e vCPU | criação e admissão no Debian com o agente real; RDP aberto a partir do Ubuntu por túnel SSH |
 
 Itens parciais ou não feitos:
@@ -26,7 +26,7 @@ Itens parciais ou não feitos:
 - **Identidade dos clones** (hostname e chaves SSH próprios): parcial. O console grava a identidade como propriedade do convidado, mas o script de primeira inicialização não está instalado na imagem base. Os clones anunciam o hostname da imagem.
 - **Consumo de CPU e memória por VM**: o agente mede pelos processos do VirtualBox no Windows (as métricas nativas não devolveram amostras neste ambiente). Esse caminho está coberto por teste automatizado e ainda não foi visto funcionando na tela.
 - **Limites do laboratório** (4 VMs, 2 por usuário, 3072 MB, 4 vCPUs e margem de 1024 MB no host): são valores de política escolhidos pelo projeto, não medidas.
-- **Tela de concessões do DHCP**: em 17/12 a concessão do Ubuntu apareceu como "Expirada/Libertada" com o cliente funcionando. A causa ainda não foi confirmada (suspeita: o Kea compacta o arquivo de concessões a cada hora).
+- **Tela de concessões do DHCP**: em 17/12 a concessão do Ubuntu apareceu como "Expirada/Libertada" com o cliente funcionando. A causa não foi confirmada; o código final foi ajustado para um padrão observado no arquivo de concessões e há testes automatizados; a tela corrigida não foi vista ao vivo.
 
 ## Arquitetura resumida
 
@@ -100,7 +100,7 @@ cd console && python3 -m unittest deploy/test_privop.py    # 24 testes do auxili
 python -m unittest agente/test_vbox_agent.py               # 11 testes do agente (a partir da raiz)
 ```
 
-Na última rodada no Debian (17/12/2026) o console passou nos 120 testes, com um ignorado: o teste que exige `root`, que não roda com o usuário `vboxuser`. O auxiliar passou nos 24 e o agente nos 11. Os testes do agente usam um `VBoxManage` de mentira; eles não provam a saída real do PowerShell nem o efeito dos comandos numa VM real. Isso só se confirma no host.
+Na última rodada no Debian (17/12/2026) o console passou nos 120 testes, com um ignorado: o teste que exige `root`, que não roda com o usuário `vboxuser`. O auxiliar passou nos 24. Os 11 testes do agente não foram reverificados no Debian nesta auditoria; no Windows, 4 deles falham porque o `VBoxManage` de mentira é um script bash, que o Windows não executa (limite do ambiente de teste, não do agente). Os testes do agente usam um `VBoxManage` de mentira; eles não provam a saída real do PowerShell nem o efeito dos comandos numa VM real. Isso só se confirma no host.
 
 Os roteiros de integração executados no Debian e no Ubuntu têm a saída arquivada em `docs/documentacao-oficial/evidencias/testes/`, com o inventário em `evidencias/inventario.csv`.
 
