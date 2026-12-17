@@ -16,12 +16,12 @@ Classe & Assunto \\ \midrule
 \texttt{LoginESessaoTests} & Login, bloqueio por falhas, expiração absoluta e por inatividade \\
 \texttt{AutorizacaoETrilhaTests} & Permissões por perfil e eventos \emph{negado} \\
 \texttt{ServicosTests} & Estado, ações permitidas e verificação posterior \\
-\texttt{DnsEdicaoTests} & Validação, criação, edição e restauração de registros \\
-\texttt{DnsDhcpPrivilegiosTests} & Escrita de DNS e DHCP restrita ao Administrador \\
+\texttt{DnsEdicaoTests} & Edição de registro, recusas de entrada inválida e restrição ao Administrador \\
+\texttt{DnsDhcpPrivilegiosTests} & Recarga do BIND pelo auxiliar, com reinício se falhar, e leitura das concessões do Kea \\
 \texttt{DhcpReservaTests} & Validação, alteração e remoção de reservas e avisos de concessão ativa \\
 \texttt{DhcpAplicarTests} & Gravação atômica dos dois arquivos, restauração e falha do Kea \\
 \texttt{SshTests} & Operações predefinidas, hostname e configuração \\
-\texttt{BackupTests} & Pacote, \emph{hash}, retenção, agenda e restauração \\
+\texttt{BackupTests} & Destino, permissões, nome de arquivo, retenção, \emph{cron} e envio com comandos simulados \\
 \texttt{LabTests} & Admissão por cota, memória e vCPU, estados, reconciliação, identidade, consumo, dono da instância e agente \\
 \texttt{ArquivosEEmailTests} & Validação de arquivos, e-mail e cabeçalhos \\
 \texttt{ContasETelasTests} & Criação de contas e abertura das telas \\
@@ -84,7 +84,7 @@ No laboratório, a criação de \texttt{lab-n2v7} levou 44,9 s; na amostragem a 
 O roteiro \texttt{s010} rodou às 01:07 de 17/12/2026. Ele instalou o auxiliar \arq{console-privop} em \texttt{/usr/local/sbin}, com o mesmo SHA-256 do pacote (\texttt{1fb5e8df\ldots}), e criou \arq{/etc/sudoers.d/console-n2}, validada por \texttt{visudo}; o \texttt{sudo -l} do \texttt{vboxuser} passou a listar a regra (EV-T08). A parte de inventário do mesmo roteiro, somente de leitura, trouxe quatro achados sobre o servidor. As regras antigas de \emph{sudo} ainda estavam ativas (e foram removidas depois, na Seção~\ref{sec:sudo-min}): \texttt{systemctl} com qualquer argumento, \texttt{hostnamectl}, \texttt{tar}, \texttt{chown}, \texttt{chmod}, \texttt{chpasswd}, \texttt{useradd} e \texttt{userdel}, todas sem senha. O SSH aceita senha e permite \emph{root} por chave. Não há \texttt{ufw} nem \texttt{iptables}. E há Samba (portas 139 e 445) e Dovecot (que aceita senha em texto claro nas portas 143 e 110) em escuta em todas as interfaces. Os demais achados seguem para a Seção~\ref{sec:limites}.
 
 \subsection{Backup remoto}\label{sec:carga-backup}
-O \texttt{j020} fez 39 conferências em 22 s, todas aprovadas. O \emph{backup} manual pela tela gerou \arq{backup\_n2\_20261217\_011200.tar.gz} (38,5 KB) em 1,28 s e o enviou em 0,46 s; a requisição inteira levou 1,37 s. O SHA-256 no Ubuntu foi igual ao registrado no console, o arquivo e o \texttt{.sha256} ficaram com modo 600, e o pacote não contém chave privada, \texttt{rndc.key} nem arquivo \texttt{.pem}. Depois de criar o registro DNS de teste \texttt{bkptest} (192.168.100.77, série 2026121701), a restauração (15 arquivos, 0,69 s) removeu o registro, e BIND e Kea seguiram ativos. Os três usuários do painel foram preservados, e a trilha passou de 144 para 145 eventos, com a cadeia de \emph{hashes} íntegra. Um arquivo adulterado no destino foi detectado pela verificação e removido pela tela.
+O \texttt{j020} fez 39 conferências em 22 s, todas aprovadas. O \emph{backup} manual pela tela gerou \arq{backup\_n2\_20261217\_011200.tar.gz} (38,5 KB) em 1,28 s e o enviou em 0,46 s; a requisição inteira levou 1,37 s. O SHA-256 no Ubuntu foi igual ao registrado no console, o arquivo e o \texttt{.sha256} ficaram com modo 600, e o pacote não contém chave privada, \texttt{rndc.key} nem arquivo \texttt{.pem}. Depois de criar o registro DNS de teste \texttt{bkptest} (192.168.100.77, série 2026121701), a restauração (15 arquivos, 0,69 s) removeu o registro, e BIND e Kea seguiram ativos. Os três usuários do painel foram preservados, e a trilha passou de 144 para 145 eventos, com a cadeia de \emph{hashes} íntegra. Um arquivo adulterado no destino foi detectado pela verificação e removido pela tela. A recusa de restaurar um pacote adulterado existe no código, mas não foi exercitada em teste nem ao vivo.
 
 O agendamento diário às 02:00 gravou o bloco no \emph{crontab}, e a linha do \emph{cron}, executada com ambiente mínimo, criou um pacote com origem \emph{agendado} (39,9 KB; 1,24 s para gerar e 0,41 s para enviar). A retenção de 2, numa pasta de teste, removeu os dois pacotes mais antigos. O agendamento ficou ativo no \emph{crontab} do \texttt{vboxuser} e rodou de verdade às 02:00:01 do mesmo dia, pelo \emph{cron}: o pacote \arq{backup\_n2\_20261217\_020002.tar.gz} (61,5 KB) foi gerado em 1,2 s e enviado em 0,43 s, a criação passou pelo auxiliar \texttt{console-privop}, o registro do console e a trilha trazem a origem \emph{agendado}, e o SHA-256 conferiu no Ubuntu (EV-T22).
 
@@ -133,13 +133,13 @@ T-VDI-03 & Parcial: reconciliação por tempo (330 s) e desfazer a reserva em fa
 T-VDI-04 & Dono ou Administrador por instância em teste automatizado; o agente protege a base e as VMs anteriores & \texttt{LabTests} \\
 T-SEG & Comprovado no Debian; \emph{sudo} sem senha reduzido ao auxiliar & EV-T03, EV-T04, EV-T10, EV-T12, EV-T13 \\
 T-AUD & Comprovado no Debian & EV-T03 \\
-T-DEP & Parcial: implantação em cópia isolada com testes e teste de saúde (74 e 24 em 16/12; 120 e 24 em 17/12, com estado e agendamento preservados); auxiliar instalado e regras antigas de \emph{sudo} removidas em 17/12; clone limpo do repositório \nv & EV-T05, EV-T08, EV-T12, EV-T30 \\
+T-DEP & Parcial: implantação em cópia isolada com testes e teste de saúde (74 e 24 em 16/12; 120 e 24 em 17/12, com estado e agendamento preservados); auxiliar instalado e regras antigas de \emph{sudo} removidas em 17/12; repositório publicado e conferido (\emph{commit} \texttt{bb3f9d2}); implantação a partir de clone limpo não repetida & EV-T05, EV-T08, EV-T12, EV-T30 \\
 \end{longtable}}
 
 \emph{Sem teste ao vivo} indica o que não foi repetido na versão final: a liberação e a obtenção forçadas de concessão DHCP no Ubuntu, ligar, desligar e destruir uma VM do laboratório pela tela, o HTTPS, a criação de contas Linux pelo auxiliar e a implantação a partir de um clone limpo. Depois da remoção das regras antigas de \emph{sudo} (Seção~\ref{sec:privop}), os testes de serviços, SSH e \emph{backup} passaram, o que mostra que o console opera só com o auxiliar para essas ações.
 
 \section{Rastreabilidade}
-A Tabela~\ref{tab:rastr} fecha a cadeia requisito, componente, teste e evidência pedida pelo enunciado \cite{ifce-final}. A coluna \emph{Versão} indica o pacote do console: v1 (15/12/2026), v3 (16/12) ou v8 (17/12); o \emph{commit} e a \emph{tag} do repositório remoto são \nv{}.
+A Tabela~\ref{tab:rastr} fecha a cadeia requisito, componente, teste e evidência pedida pelo enunciado \cite{ifce-final}. A coluna \emph{Versão} indica o pacote do console: v1 (15/12/2026), v3 (16/12) ou v8 (17/12); o \emph{commit} publicado é \texttt{bb3f9d2} (verificado) e a \emph{tag} de entrega ainda não existe.
 
 {\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{1.2cm}@{}}
