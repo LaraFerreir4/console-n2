@@ -12,7 +12,7 @@ Atualizado em 17/12/2026, 13:15.
 ## Pendente
 1. Testes ao vivo que não rodaram na versão final: liberação e obtenção forçadas de concessão DHCP no Ubuntu (pede `sudo` no Ubuntu), ligar, desligar e destruir VM do laboratório pela tela, HTTPS (`s030`), criação de contas Linux pelo auxiliar e implantação a partir de um clone limpo. Sem prova ao vivo: consumo por VM com o agente 4b e a causa de uma concessão do Ubuntu aparecer como expirada na tela DHCP.
 2. Capturas da interface final: ficam para o momento da publicação no GitHub e do commit, feitas com a sessão da autora (a documentação não recria capturas).
-3. URL do repositório remoto, commit e tag de entrega (hoje: não verificado).
+3. Repositório remoto: URL https://github.com/LaraFerreir4/console-n2, commit `bb3f9d2` verificado (branch `main`). A tag de entrega ainda não existe.
 4. Limpeza ao final: encaminhamento de porta 2222, chave `console-n2-lab`, instância `lab-teste02` (só com permissão), arquivos `views.py.save*` em `~/console/painel`. O agendamento diário de backup às 02:00 fica ativo, por decisão da autora.
 
 ## Não feito, por regra
