@@ -182,7 +182,7 @@ A página "Backup Remoto (rsync + SHA-256) e Restauração em 1 Clique" mostra o
 
 ![Backup remoto](../evidencias/10-backup.jpg)
 
-O pacote, segundo a própria página, inclui `db.sqlite3`, `lab_state.json`, `/etc/bind` e `/etc/kea`. Pela leitura do código do backup, o tar também carrega `rndc.key` e a chave SSH privada do `vboxuser`, então o destino precisa ser tratado como lugar de segredo.
+O pacote, segundo a própria página, inclui `db.sqlite3`, `lab_state.json`, `/etc/bind` e `/etc/kea`. Pela leitura do código do backup, o tar também carrega `rndc.key` e a chave SSH privada do `vboxuser`, então o destino precisa ser tratado como lugar de segredo. (Nota de 17/12/2026: na versão final o auxiliar `console-privop` exclui `rndc.key`, `*.private`, `id_*` e `*.pem` do pacote; ver EV-T09.)
 
 O enunciado pede hipótese de desempenho, carga controlada, métricas e comparação para o serviço exclusivo. Isso não existe ainda.
 
