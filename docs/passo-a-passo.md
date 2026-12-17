@@ -254,7 +254,7 @@ O desktop remoto dos clones ainda não funciona. Para fechar, instale `xrdp` e u
 
 ## 8. Backup remoto
 
-Escopo: `db.sqlite3`, `lab_state.json`, `/etc/bind`, `/etc/kea`. Destino: `vboxuser@192.168.100.20:/home/vboxuser/backups_n2`. A página Backup monta o `.tar.gz`, envia por rsync e confere o SHA-256 (captura 10: `backup_n2_20261214_142650.tar.gz`, 7,9 KB, "Verificado (SHA-256 OK)").
+Escopo: `db.sqlite3`, `auditoria.sqlite3`, `lab_state.json`, `/etc/bind`, `/etc/kea`. Destino: `vboxuser@192.168.100.20:/home/vboxuser/backups_n2`. A página Backup monta o `.tar.gz`, envia por rsync e confere o SHA-256 (captura 10: `backup_n2_20261214_142650.tar.gz`, 7,9 KB, "Verificado (SHA-256 OK)").
 
 O pacote contém `rndc.key` e a chave SSH privada do `vboxuser`. Trate o diretório de destino como lugar de segredo e não o copie para o Git.
 
