@@ -75,7 +75,7 @@ Muitas falhas de login (429) & Bloqueio por 5 falhas em 300 s & Aguardar a janel
 \fonteautoria
 \end{table}
 
-Para parar o console, \texttt{sudo systemctl stop console}; para consultar o estado, \texttt{systemctl status console}. Restaurar configuração de DNS ou DHCP é feito pelas páginas, escolhendo um \emph{snapshot}; a restauração de pacote de backup é do Administrador e confere o \emph{hash} antes. Se o SSH for parado por engano, o acesso é recuperado pelo console gráfico da máquina virtual no VirtualBox. Os testes se repetem com \texttt{manage.py test painel} (120 testes) e \texttt{python3 -m unittest deploy/test\_privop.py} (24 testes).
+Para parar o console, \texttt{sudo systemctl stop console}; para consultar o estado, \texttt{systemctl status console}. Restaurar configuração de DNS ou DHCP é feito pelas páginas, escolhendo um \emph{snapshot}; a restauração de pacote de backup é do Administrador e confere o \emph{hash} antes. Se o SSH for parado por engano, o acesso é recuperado pelo console gráfico da máquina virtual no VirtualBox. Os testes se repetem com \texttt{manage.py test painel} (74 testes) e \texttt{python3 -m unittest deploy/test\_privop.py} (24 testes).
 
 \section{Itens temporários do ambiente de teste}
 Durante a validação existem, e devem ser removidos ao final, um encaminhamento de porta no VirtualBox (porta 2222 do computador físico para a 22 do Debian) e uma chave SSH do executor de testes (identificada por \texttt{console-n2-lab}) em \texttt{authorized\_keys}. Ambos contrariam a condição de acesso da N1 \cite{ifce-n1}.
