@@ -1,6 +1,6 @@
 \chapter{Incrementos obrigatórios}\label{cap:incrementos}
 
-O projeto final exige quatro incrementos: DNS, DHCP, laboratório virtual sob demanda e um serviço de escolha própria \cite{ifce-final}. DNS e DHCP seguem o mesmo contrato de operação: o usuário preenche campos autorizados, o console valida, guarda a versão anterior, gera os arquivos, confere com o validador do serviço, aplica e registra na trilha (Diagrama~\ref{d08-execucao}). Uma alteração inválida é recusada e a versão válida continua em uso.
+O projeto final exige quatro incrementos: DNS, DHCP, laboratório virtual sob demanda e um serviço de escolha própria \cite{ifce-final}. DNS e DHCP seguem o mesmo contrato de operação: o usuário preenche campos autorizados, o console valida, guarda a versão anterior, gera os arquivos, confere com o validador do serviço, aplica, verifica e registra na trilha (Diagrama~\ref{d08-execucao}). Uma alteração inválida é recusada e a versão válida continua em uso.
 
 \diagrama{d08-execucao}{Ciclo de uma alteração de configuração (DNS, DHCP e SSH)}{0.98}{0.3}
 
@@ -55,7 +55,7 @@ Desktop remoto acessível pelo Ubuntu & Parcial & Tela da VM por RDP (VRDE), abe
 Reserva de capacidade e cota por usuário & Implementado & Reserva por vCPU e memória, cota por usuário e margem de memória do anfitrião; recusas e aceite ao vivo (EV-T29); limites são valores de política \\
 Acompanhamento da tarefa & Implementado & Cinco estados, de \emph{reservada} a \emph{disponível} ou \emph{incompleta}; vistos ao vivo: \emph{clonando} e \emph{disponível} (EV-T28) \\
 Recuperação de provisionamento incompleto & Parcial & Desfaz a reserva se o agente falha e reconcilia por tempo (330 s), em teste automatizado; queda real do console ou do agente não foi provocada \\
-Identidade própria do clone (hostname, chaves) & Parcial & Nome e identificador gravados como propriedade da VM (EV-T28); o script do convidado não está na imagem-base, e uma concessão .100, do MAC 08:00:27:7d:7e:fc, traz o nome \texttt{ubuntu-cliente} (EV-T27); a máquina dona desse MAC não foi identificada \\
+Identidade própria do clone (hostname, chaves) & Parcial & Nome e identificador gravados como propriedade da VM (EV-T28); o script do convidado não está na imagem-base, e a concessão .100 de um clone traz o nome \texttt{ubuntu-cliente} (EV-T27) \\
 Autorização por dono e perfil; auditoria & Implementado & Testado de forma automatizada \\
 Indicadores do host e das instâncias & Parcial & Agente informa o host; consumo por instância lido dos processos do VirtualBox, sem prova ao vivo \\
 \bottomrule
@@ -72,12 +72,12 @@ Em 15/12/2026 foram criadas duas VMs: \texttt{lab-teste01}, que recebeu o endere
 O enunciado pede um serviço adicional, único entre os projetos da turma, e registrado com o professor antes da implementação \cite{ifce-final}. A equipe escolheu o backup remoto por dedução e não há registro de validação pelo professor. O enunciado descreve o serviço como recepção de dados enviados por clientes; a implementação faz o inverso e envia o estado do próprio servidor para o Ubuntu. A diferença precisa ser lida junto com a escolha da categoria.
 
 \subsection{Funcionamento}
-O Diagrama~\ref{d14-backup} resume o ciclo. O pacote \texttt{backup\_n2\_AAAAMMDD\_HHMMSS.tar.gz} contém o banco do painel, a trilha de auditoria, o \texttt{lab\_state.json}, \texttt{/etc/bind} e \texttt{/etc/kea}. O auxiliar nunca inclui chaves privadas nem \texttt{rndc.key}. O console calcula o SHA-256 e grava um arquivo \texttt{.sha256}, envia ambos por \texttt{rsync -az --chmod=F600} sobre SSH com chave (modo \emph{BatchMode}) para \texttt{vboxuser@192.168.100.20:/home/vboxuser/backups\_n2} e executa \texttt{sha256sum -c} no destino \cite{rsyncdoc}. A retenção mantém as cópias mais recentes; o padrão é sete e o valor é configurável de 1 a 60. A remoção por excesso foi exercitada com retenção 2 (EV-T09).
+O Diagrama~\ref{d14-backup} resume o ciclo. O pacote \texttt{backup\_n2\_AAAAMMDD\_HHMMSS.tar.gz} contém o banco do painel, a trilha de auditoria, o \texttt{lab\_state.json}, \texttt{/etc/bind} e \texttt{/etc/kea}. O auxiliar nunca inclui chaves privadas nem \texttt{rndc.key}. O console calcula o SHA-256 e grava um arquivo \texttt{.sha256}, envia ambos por \texttt{rsync -az --chmod=F600} sobre SSH com chave (modo \emph{BatchMode}) para \texttt{vboxuser@192.168.100.20:/home/vboxuser/backups\_n2} e executa \texttt{sha256sum -c} no destino \cite{rsyncdoc}. A retenção mantém as sete cópias mais recentes.
 
 \diagrama{d14-backup}{Ciclo do backup remoto}{0.98}{0.3}
 
 \subsection{Agendamento, restauração e métricas}
-O agendamento escreve uma linha entre as marcas \texttt{BEGIN} e \texttt{END console-n2-backup} no \emph{crontab} do usuário, com as frequências desligado, horária, diária e semanal; o padrão é desligado. A restauração baixa o pacote, confere o \emph{hash} antes de usar e devolve \texttt{db.sqlite3}, \texttt{lab\_state.json}, \texttt{etc/bind/} e \texttt{etc/kea/}, nunca a trilha de auditoria, com limite de 200 MB; a cópia do estado anterior fica em \texttt{/var/lib/console-n2/restore-prev}. O console registra tamanho, SHA-256, integridade, origem (manual ou agendada), duração, tempo de envio e tempo de restauração.
+O agendamento escreve uma linha entre as marcas \texttt{BEGIN} e \texttt{END console-n2-backup} no \emph{crontab} do usuário, com as frequências desligado, horária, diária e semanal; o padrão é desligado. A restauração baixa o pacote, confere o \emph{hash} antes de usar e só devolve \texttt{etc/bind/} e \texttt{etc/kea/}, com limite de 200 MB. O console registra tamanho, SHA-256, integridade, origem (manual ou agendada), duração, tempo de envio e tempo de restauração.
 
 \subsection{Verificação}
 O pacote de 14/12/2026 (7,9 KB) existe no Ubuntu e pertence a uma versão anterior do motor. O enunciado também pede, para o serviço escolhido, hipótese de desempenho, carga controlada, métricas e comparação (seção 8.5); a coleta de tempos faz parte do motor, e a carga controlada foi feita só em escala reduzida. Na versão final: \rvBackup. \rvTempoBackup
